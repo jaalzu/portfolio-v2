@@ -1,17 +1,20 @@
 ---
 import BaseLayout from "../layouts/BaseLayout.astro";
-import ProjectCard from "../components/home/ProjectCard.astro";
-import SkillItem from "../components/home/SkillItem.astro";
+// import ProjectCard from "../components/home/ProjectCard.astro";
+// import SkillItem from "../components/home/SkillItem.astro";
 import Section from "../components/ui/Section.astro";
 import Footer from "../components/home/Footer.astro";
 import Hero from "../components/home/Hero.astro";
 import AboutMe from "../components/home/AboutMe.astro";
 import I18nSync from "../components/I18nSync.astro";
-
+import LinkCard from "../components/home/LinkCard.astro";
+import ComponentCard from "../components/home/showcase/ComponentCard.astro";
+import ColorPicker from "../components/home/showcase/ColorPicker.tsx";
 const copy = {
   es: {
     projectsTitle: "Proyectos",
     aboutTitle: "Mas sobre mi",
+    componentsTitle: "Componentes",
     motionTitle: "Web Motion",
     motionSub: "Principios de animaciones web",
     skillsTitle: "Agentic Skills",
@@ -24,6 +27,7 @@ const copy = {
   },
   en: {
     projectsTitle: "Projects",
+    componentsTitle: "Components", // <- nuevo
     aboutTitle: "About Me",
     motionTitle: "Web Motion",
     motionSub: "Principles of web animations",
@@ -72,32 +76,46 @@ const projects = [
       index={0}
     >
       <div class="projects-grid">
-        <SkillItem
+        <LinkCard
+          href="/motion"
           titleEs={copy.es.motionTitle}
           titleEn={copy.en.motionTitle}
-          subtitleEs={copy.es.motionSub}
-          subtitleEn={copy.en.motionSub}
-          href="/motion"
+          descriptionEs={copy.es.motionSub}
+          descriptionEn={copy.en.motionSub}
           index={0}
         />
-        <SkillItem
+        <LinkCard
+          href="/skills"
           titleEs={copy.es.skillsTitle}
           titleEn={copy.en.skillsTitle}
-          subtitleEs={copy.es.skillsSub}
-          subtitleEn={copy.en.skillsSub}
-          href="/skills"
+          descriptionEs={copy.es.skillsSub}
+          descriptionEn={copy.en.skillsSub}
           index={1}
         />
         {projects.map((project, i) => (
-          <ProjectCard
+          <LinkCard
+            href={project.liveUrl}
+            external
             title={project.title}
             descriptionEs={copy.es.projects[i]}
             descriptionEn={copy.en.projects[i]}
-            githubUrl={project.githubUrl}
-            liveUrl={project.liveUrl}
             index={i + 2}
           />
         ))}
+      </div>
+    </Section>
+
+    <Section
+      titleEs={copy.es.componentsTitle}
+      titleEn={copy.en.componentsTitle}
+      marked
+      class="components-section"
+      index={1}
+    >
+      <div class="components-grid">
+        <ComponentCard>
+          <ColorPicker client:visible />
+        </ComponentCard>
       </div>
     </Section>
 
@@ -134,6 +152,14 @@ const projects = [
     margin-bottom: var(--space-8);
   }
 
+  .components-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--space-3);
+    margin-top: var(--space-4);
+    margin-bottom: var(--space-8);
+  }
+
   @media (max-width: 768px) {
     .page {
       padding-inline: calc(var(--space-4) + var(--space-1));
@@ -143,7 +169,11 @@ const projects = [
       margin-bottom: var(--space-4);
     }
   }
-
+  @media (max-width: 560px) {
+    .components-grid {
+      grid-template-columns: 1fr;
+    }
+  }
   :global(.about-section) {
     padding-bottom: 0 !important;
     margin-bottom: 0;

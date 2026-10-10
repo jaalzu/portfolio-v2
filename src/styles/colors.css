@@ -1,0 +1,152 @@
+/* ==========================================================================
+   COLORS
+   Único archivo con colores. Orden (el último gana):
+   1. DARK (base)  2. LIGHT  3. CANALES R/G/B  4. TINT en dark  5. TINT en light
+   ========================================================================== */
+
+/* ==========================================================================
+   1. DARK (base, default)
+   ========================================================================== */
+:root {
+  --color-surface-1: oklch(0.139 0.003 246.3); /* fondo general */
+  --color-surface-2: oklch(0.191 0.0026 248); /* cards */
+  --color-surface-3: oklch(0.231 0.004 264.5); /* elevado */
+
+  --color-primary: oklch(0.72 0.13 39.865);
+  --color-primary-soft: oklch(59.867% 0.13428 40.447 / 0.682);
+
+  --color-text-heading: oklch(0.961 0 0);
+  --color-text: oklch(0.922 0 0 / 0.89);
+  --color-text-muted: oklch(0.706 0 0);
+  --color-text-disabled: oklch(0.504 0.013 274.7);
+
+  --color-border: oklch(0.33 0 0);
+  --color-border-soft: oklch(0.4 0 0 / 0.52);
+  --color-border-softer: oklch(0.4 0 0 / 0.2);
+
+  --color-blue: oklch(0.65 0.15 250);
+  --color-green: oklch(79.332% 0.23958 143.641);
+  --color-red: oklch(63.157% 0.25397 28.776);
+  --color-red-soft: oklch(67.076% 0.21654 25.176);
+  --color-warning: oklch(0.78 0.16 85);
+
+  --color-focus: var(--color-primary);
+
+  --shadow-sm: 0 1px 2px oklch(0 0 0 / 0.3);
+  --shadow-md: 0 4px 12px oklch(31.714% 0.00004 271.152 / 0.181);
+  --shadow-soft-light: 0px 12px 28px 3px oklch(45% 0.00009 271.152 / 0.1);
+  --shadow-inset-highlight:
+    inset 0 8px 20px oklch(1 0 0 / 0.035), inset 0 1px 0 oklch(1 0 0 / 0.06);
+}
+
+/* ==========================================================================
+   2. LIGHT
+   ========================================================================== */
+:root[data-theme="light"] {
+  --color-surface-1: oklch(0.972 0 0); /* fondo gris */
+  --color-surface-2: oklch(1 0 0); /* cards: blanco */
+  --color-surface-3: oklch(0.94 0 0);
+
+  --color-primary: oklch(0.58 0.15 40);
+  --color-primary-soft: oklch(0.58 0.15 40 / 0.65);
+
+  --color-text-heading: oklch(0.3 0 0);
+  --color-text: oklch(0.4 0 0);
+  --color-text-muted: oklch(0.55 0 0);
+  --color-text-disabled: oklch(0.62 0.01 274);
+
+  --color-border: oklch(0.87 0 0);
+  --color-border-soft: oklch(0.75 0 0 / 0.6);
+  --color-border-softer: oklch(0.75 0 0 / 0.35);
+
+  --color-blue: oklch(0.55 0.17 250);
+  --color-green: oklch(0.6 0.17 145);
+  --color-red: oklch(0.55 0.22 28);
+  --color-red-soft: oklch(0.6 0.2 25);
+  --color-warning: oklch(0.65 0.15 85);
+
+  --shadow-sm: 0 1px 2px oklch(0 0 0 / 0.08);
+  --shadow-md: 0 4px 12px oklch(0 0 0 / 0.08);
+  --shadow-soft-light: 0 12px 28px 3px oklch(0 0 0 / 0.06);
+  --shadow-inset-highlight: inset 0 1px 0 oklch(1 0 0 / 0.8);
+}
+
+/* ==========================================================================
+   3. CANALES R/G/B  ← acá ajustás cada color
+   h = tono · tl = luminosidad · tc = intensidad (chroma)
+   ========================================================================== */
+:root[data-tint="r"] {
+  --h: 25;
+  --tl: 0.63;
+  --tc: 0.34;
+}
+:root[data-tint="g"] {
+  --h: 145;
+  --tl: 0.9;
+  --tc: 0.21;
+}
+:root[data-tint="b"] {
+  --h: 262;
+  --tl: 0.77;
+  --tc: 0.71;
+}
+
+/* ==========================================================================
+   4. TINT en DARK
+   ========================================================================== */
+:root[data-tint] {
+  --color-surface-1: oklch(0.13 0.012 var(--h));
+  --color-surface-2: oklch(0.175 0.016 var(--h));
+  --color-surface-3: oklch(0.22 0.02 var(--h));
+
+  /* color puro: bordes, acentos, flecha, estados activos */
+  --color-primary: oklch(var(--tl) var(--tc) var(--h));
+  --color-primary-soft: oklch(var(--tl) var(--tc) var(--h) / 0.65);
+
+  /* textos: tinte suave (subí los multiplicadores de --tc para más color) */
+  --color-text-heading: oklch(calc(var(--tl)) calc(var(--tc) * 0.6) var(--h));
+  --color-text: oklch(calc(var(--tl)) calc(var(--tc) * 0.6) var(--h));
+  --color-text-muted: oklch(
+    calc(var(--tl) - 0.04) calc(var(--tc) * 0.6) var(--h)
+  );
+  --color-text-disabled: oklch(
+    calc(var(--tl) - 0.25) calc(var(--tc) * 0.4) var(--h)
+  );
+
+  --color-border: oklch(calc(var(--tl) - 0.32) calc(var(--tc) * 0.6) var(--h));
+  --color-border-soft: oklch(var(--tl) var(--tc) var(--h) / 0.1);
+  --color-border-softer: oklch(var(--tl) var(--tc) var(--h) / 0.1);
+
+  --color-blue: var(--color-primary);
+  --color-green: var(--color-primary);
+  --color-red: var(--color-primary);
+  --color-red-soft: var(--color-primary);
+  --color-warning: var(--color-primary);
+}
+
+/* ==========================================================================
+   5. TINT en LIGHT
+   ========================================================================== */
+:root[data-theme="light"][data-tint] {
+  --color-surface-1: oklch(0.972 0.008 var(--h));
+  --color-surface-2: oklch(0.995 0.003 var(--h));
+  --color-surface-3: oklch(0.94 0.012 var(--h));
+
+  --color-primary: oklch(0.55 0.2 var(--h));
+  --color-primary-soft: oklch(0.55 0.2 var(--h) / 0.65);
+
+  --color-text-heading: oklch(0.4 0.31 var(--h));
+  --color-text: oklch(0.4 0.31 var(--h));
+  --color-text-muted: oklch(0.4 0.21 var(--h));
+  --color-text-disabled: oklch(0.7 0.05 var(--h));
+
+  --color-border: oklch(0.85 0.05 var(--h));
+  --color-border-soft: oklch(0.55 0.2 var(--h) / 0.16);
+  --color-border-softer: oklch(0.55 0.2 var(--h) / 0.1);
+
+  --color-blue: var(--color-primary);
+  --color-green: var(--color-primary);
+  --color-red: var(--color-primary);
+  --color-red-soft: var(--color-primary);
+  --color-warning: var(--color-primary);
+}

@@ -1,0 +1,71 @@
+.tint-picker {
+  --pad: var(--space-2); /* cambiá solo este valor */
+  --size: 28px;
+  --gap: var(--space-2);
+
+  position: relative;
+  display: inline-flex;
+  gap: var(--gap);
+  padding: var(--pad);
+  border: 1px solid var(--color-border-softer);
+  border-radius: var(--radius-full);
+  background: var(--color-surface-2);
+}
+
+/* aro que se desliza */
+.tint-picker__ind {
+  position: absolute;
+  top: var(--pad);
+  left: var(--pad);
+  width: var(--size);
+  height: var(--size);
+  box-sizing: border-box;
+  border-radius: 50%;
+  background: transparent;
+  border: 2px solid color-mix(in oklch, var(--color-primary) 85%, transparent);
+
+  opacity: 0;
+  transform: translateX(calc(var(--i, 0) * (var(--size) + var(--gap))));
+  transition:
+    transform 0.35s cubic-bezier(0.22, 1, 0.36, 1),
+    opacity 0.2s ease,
+    border-color var(--transition-base);
+  pointer-events: none;
+}
+
+.tint-picker[data-on="true"] .tint-picker__ind {
+  opacity: 1;
+}
+
+.tint-picker button {
+  position: relative;
+  z-index: 1;
+  width: var(--size);
+  height: var(--size);
+  border-radius: 50%;
+  border: 2px solid var(--color-border);
+  background: transparent;
+  color: var(--color-text);
+  font: inherit;
+  font-size: var(--text-sm);
+  cursor: pointer;
+  transition:
+    color var(--transition-base),
+    border-color var(--transition-base);
+}
+
+.tint-picker button:hover {
+  border-color: var(--color-border-soft);
+}
+
+.tint-picker button[aria-pressed="true"] {
+  color: var(--color-text-heading);
+  border-color: transparent;
+  font-weight: var(--font-weight-semibold);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tint-picker__ind {
+    transition: none;
+  }
+}

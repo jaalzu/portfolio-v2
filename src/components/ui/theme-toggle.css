@@ -1,0 +1,72 @@
+.theme-toggle {
+  --pad: 3px;
+  --size: 34px;
+  --gap: 2px;
+
+  position: relative;
+  display: inline-flex;
+  gap: var(--gap);
+  padding: var(--pad);
+  border: 1px solid var(--color-border-softer);
+  border-radius: var(--radius-full);
+  background: var(--color-surface-2);
+}
+
+/* fondo del activo: se desliza */
+.theme-toggle__ind {
+  position: absolute;
+  top: var(--pad);
+  left: var(--pad);
+  width: var(--size);
+  height: var(--size);
+  border-radius: 50%;
+  background: var(--color-surface-3);
+  transform: translateX(calc(var(--i, 0) * (var(--size) + var(--gap))));
+  transition:
+    transform 0.35s cubic-bezier(0.22, 1, 0.36, 1),
+    background-color var(--transition-base);
+  pointer-events: none;
+}
+
+.theme-toggle button {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  place-items: center;
+  width: var(--size);
+  height: var(--size);
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  color: var(--color-text-muted);
+  cursor: pointer;
+  transition: color var(--transition-base);
+}
+
+.theme-toggle button:hover,
+.theme-toggle button[aria-pressed="true"] {
+  color: var(--color-text-heading);
+}
+
+.theme-toggle__icon {
+  width: 20px;
+  height: 20px;
+  background-color: currentColor;
+  -webkit-mask: var(--icon) center / contain no-repeat;
+  mask: var(--icon) center / contain no-repeat;
+}
+
+/* tint: el activo solo se tiñe, el hover usa el color fuerte */
+:root[data-tint] .theme-toggle__ind {
+  background: color-mix(in oklch, var(--color-primary) 18%, transparent);
+}
+
+:root[data-tint] .theme-toggle button:hover {
+  color: var(--color-primary);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .theme-toggle__ind {
+    transition: none;
+  }
+}

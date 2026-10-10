@@ -1,5 +1,6 @@
 ---
 import LanguageToggle from "../ui/LanguageToggle.astro";
+import ThemeToggle from "../ui/ThemeToggle.tsx";
 
 const copy = {
   es: {
@@ -28,6 +29,7 @@ const copy = {
 ---
 
 <div class="top-bar reveal reveal--after" style="--i: 0">
+  <ThemeToggle client:load />
   <LanguageToggle />
 </div>
 <div class="hero-identity">
@@ -129,15 +131,14 @@ const copy = {
     margin: 0;
     font-size: var(--text-md);
     font-weight: var(--font-weight-semibold);
+    color: var(--color-text-heading);
     line-height: var(--leading-tight);
   }
 
   .hero-identity__role {
     margin: 0;
     font-size: var(--text-sm);
-    letter-spacing: 0.2px;
     color: var(--color-text);
-    line-height: var(--leading-tighter);
   }
 
   .about__bio {

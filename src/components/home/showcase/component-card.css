@@ -1,0 +1,80 @@
+.cc {
+  --cc-grid: var(--color-border-softer);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  padding: var(--space-3);
+  background: var(--color-surface-2);
+  border: 1px solid transparent;
+  border-radius: var(--radius-base);
+  border-color: var(--color-border-soft);
+
+  transition:
+    background-color var(--transition-base),
+    border-color var(--transition-base);
+}
+
+:root[data-tint] .cc {
+  --cc-grid: color-mix(in oklch, var(--color-primary) 8%, transparent);
+  border-color: var(--color-border-soft);
+}
+
+/* solo en dark + tint la card baja a surface-1 */
+:root[data-tint]:not([data-theme="light"]) .cc {
+  background: var(--color-surface-1);
+}
+
+.cc__stage {
+  position: relative;
+  isolation: isolate;
+  display: grid;
+  place-items: center;
+  min-height: 160px;
+  border: 1px solid var(--color-border-soft);
+  border-radius: var(--radius-inner);
+}
+
+.cc__stage::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: inherit;
+  opacity: 0.7;
+  pointer-events: none;
+  background-image:
+    linear-gradient(var(--cc-grid) 1px, transparent 1px),
+    linear-gradient(90deg, var(--cc-grid) 1px, transparent 1px);
+  background-size: 16px 16px;
+  background-position: center;
+}
+
+.cc__footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 var(--space-1) var(--space-1);
+  font-family: var(--font-family-mono);
+  font-size: var(--text-sm);
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--color-text-heading);
+  transition: color var(--transition-base);
+}
+
+button.cc__footer {
+  width: 100%;
+  background: none;
+  border: 0;
+  cursor: pointer;
+  text-align: left;
+}
+button.cc__footer:disabled {
+  cursor: default;
+}
+
+.cc__icon {
+  width: 16px;
+  height: 16px;
+  flex-shrink: 0;
+}
