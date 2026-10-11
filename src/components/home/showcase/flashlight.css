@@ -1,0 +1,132 @@
+/* ---- overlay: el círculo de luz nace en el clic ---- */
+@property --fl-r {
+  syntax: "<length>";
+  inherits: false;
+  initial-value: 0px;
+}
+
+.flashlight-overlay {
+  --fl-r: 0px;
+  position: fixed;
+  inset: 0;
+  z-index: 9999;
+  pointer-events: none;
+  opacity: 0;
+  background: radial-gradient(
+    circle var(--fl-r) at var(--fl-x, 50%) var(--fl-y, 50%),
+    transparent 0%,
+    rgba(0, 0, 0, 0.25) 55%,
+    rgba(0, 0, 0, 0.96) 100%
+  );
+  transition:
+    opacity 0.5s ease,
+    --fl-r 0.7s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.flashlight-overlay[data-on="true"] {
+  opacity: 1;
+  --fl-r: 150px;
+}
+
+/* ---- switch tipo interruptor (rocker) ---- */
+.rocker {
+  --w: 46px;
+  --h: 84px;
+  --line: 3px;
+  --line-thin: 1px;
+  --ease: cubic-bezier(0.34, 1.4, 0.64, 1);
+
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--color-text-heading);
+  cursor: pointer;
+  perspective: 420px;
+  transition: color var(--transition-base);
+}
+
+.rocker__frame {
+  position: relative;
+  display: block;
+  width: var(--w);
+  height: var(--h);
+  padding: 4px;
+  border: var(--line) solid currentColor;
+  border-radius: 10px;
+}
+
+/* una sola pieza, sin gap */
+.rocker__paddle {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  height: 100%;
+  border: var(--line-thin) solid currentColor;
+  border-radius: 6px;
+  overflow: hidden;
+  transform-style: preserve-3d;
+  transition: transform 0.45s var(--ease);
+}
+.rocker[data-lit="true"] .rocker__paddle {
+  transform: rotateX(16deg);
+}
+.rocker[data-lit="false"] .rocker__paddle {
+  transform: rotateX(-16deg);
+}
+
+/* línea del medio: fija, fina, igual en los dos estados */
+.rocker__paddle::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 50%;
+  height: var(--line-thin);
+  background: currentColor;
+  transform: translateY(-50%);
+  pointer-events: none;
+}
+
+.rocker__half {
+  display: grid;
+  place-items: center;
+  flex: 1;
+  opacity: 0.35;
+  transition: opacity 0.35s ease;
+}
+
+/* mitad activa: opacidad total, sin fondo */
+.rocker[data-lit="true"] .rocker__half--on,
+.rocker[data-lit="false"] .rocker__half--off {
+  opacity: 1;
+}
+
+/* símbolos */
+.rocker__i {
+  width: var(--line);
+  height: 18px;
+  border-radius: 2px;
+  background: currentColor;
+}
+.rocker__o {
+  width: 15px;
+  height: 15px;
+  border: var(--line) solid currentColor;
+  border-radius: 50%;
+}
+
+:root[data-tint] .rocker:hover {
+  color: var(--color-primary);
+}
+.rocker:focus-visible {
+  outline-offset: 6px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .flashlight-overlay,
+  .rocker__paddle,
+  .rocker__half {
+    transition: none;
+  }
+}

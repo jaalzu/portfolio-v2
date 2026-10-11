@@ -47,15 +47,16 @@ export default function ColorPicker() {
             } as React.CSSProperties
           }
         >
-          <span className="tint-picker__ind" aria-hidden="true" />
+          <span className="tint-picker__dot" aria-hidden="true" />
           {CHANNELS.map((c) => (
             <button
               key={c}
               type="button"
               aria-pressed={tint === c}
+              aria-label={c.toUpperCase()}
               onClick={() => set(tint === c ? null : c)}
             >
-              {c.toUpperCase()}
+              <span className="tint-picker__label">{c.toUpperCase()}</span>
             </button>
           ))}
         </div>

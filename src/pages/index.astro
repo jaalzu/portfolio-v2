@@ -10,6 +10,9 @@ import I18nSync from "../components/I18nSync.astro";
 import LinkCard from "../components/home/LinkCard.astro";
 import ComponentCard from "../components/home/showcase/ComponentCard.astro";
 import ColorPicker from "../components/home/showcase/ColorPicker.tsx";
+import Flashlight from "../components/home/showcase/Flashlight.tsx";
+import FortuneCookie from "../components/home/showcase/FortuneCookie.astro";
+
 const copy = {
   es: {
     projectsTitle: "Proyectos",
@@ -113,8 +116,14 @@ const projects = [
       index={1}
     >
       <div class="components-grid">
-        <ComponentCard>
+        <ComponentCard size="md">
           <ColorPicker client:visible />
+        </ComponentCard>
+        <ComponentCard size="sm">
+          <Flashlight client:visible />
+        </ComponentCard>
+        <ComponentCard>
+          <FortuneCookie />
         </ComponentCard>
       </div>
     </Section>
@@ -154,8 +163,10 @@ const projects = [
 
   .components-grid {
     display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: var(--space-3);
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    grid-auto-rows: 240px;
+    grid-auto-flow: dense;
+    gap: var(--space-4);
     margin-top: var(--space-4);
     margin-bottom: var(--space-8);
   }
@@ -169,9 +180,10 @@ const projects = [
       margin-bottom: var(--space-4);
     }
   }
+
   @media (max-width: 560px) {
     .components-grid {
-      grid-template-columns: 1fr;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
     }
   }
   :global(.about-section) {

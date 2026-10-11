@@ -1,7 +1,13 @@
 ---
 import "./component-card.css";
+
+interface Props {
+  size?: "sm" | "md" | "tall" | "lg";
+  class?: string;
+}
+const { size = "md", class: className } = Astro.props;
 ---
 
-<div class="cc reveal">
+<div class:list={["cc", "reveal", `cc--${size}`, className]}>
   <slot />
 </div>

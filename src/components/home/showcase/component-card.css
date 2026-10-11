@@ -1,3 +1,14 @@
+/* tamaños (la grilla define columnas y alto de fila en index.astro) */
+.cc--sm {
+  grid-column: span 1;
+}
+.cc--md {
+  grid-column: span 2;
+}
+.cc--lg {
+  grid-column: span 3;
+  grid-row: span 2;
+}
 .cc {
   --cc-grid: var(--color-border-softer);
   display: flex;
@@ -8,7 +19,7 @@
   border: 1px solid transparent;
   border-radius: var(--radius-base);
   border-color: var(--color-border-soft);
-
+  height: 100%;
   transition:
     background-color var(--transition-base),
     border-color var(--transition-base);
@@ -29,7 +40,8 @@
   isolation: isolate;
   display: grid;
   place-items: center;
-  min-height: 160px;
+  flex: 1;
+  min-height: 0;
   border: 1px solid var(--color-border-soft);
   border-radius: var(--radius-inner);
 }
@@ -40,8 +52,8 @@
   inset: 0;
   z-index: -1;
   border-radius: inherit;
-  opacity: 0.7;
   pointer-events: none;
+  opacity: 0.7;
   background-image:
     linear-gradient(var(--cc-grid) 1px, transparent 1px),
     linear-gradient(90deg, var(--cc-grid) 1px, transparent 1px);
@@ -55,8 +67,9 @@
   justify-content: space-between;
   padding: 0 var(--space-1) var(--space-1);
   font-family: var(--font-family-mono);
+  font-weight: var(--font-weight-semibold);
   font-size: var(--text-sm);
-  letter-spacing: 0.18em;
+  letter-spacing: 0.15em;
   text-transform: uppercase;
   color: var(--color-text-heading);
   transition: color var(--transition-base);
