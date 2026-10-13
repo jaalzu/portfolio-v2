@@ -1,0 +1,130 @@
+@keyframes revealUp {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.link-card.reveal {
+  opacity: 0;
+  animation: revealUp 0.6s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+  animation-delay: calc(650ms + var(--i, 0) * 90ms);
+}
+
+html.no-home-intro .link-card.reveal {
+  animation: none !important;
+  opacity: 1 !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .link-card.reveal {
+    animation: none;
+    opacity: 1;
+  }
+}
+
+/* marco exterior, pegado al interior (2px) — siempre visible para que el
+   hover no "aparezca de golpe" y ambas líneas se vean iguales de sutiles */
+.link-card {
+  --hover-line: var(--color-border-softer);
+  display: block;
+  padding: 2px;
+  background: var(--color-surface-2);
+  border: 1px solid var(--color-border-softer);
+  border-radius: var(--radius-base);
+  color: inherit;
+  text-decoration: none;
+  transition:
+    border-color var(--transition-base),
+    background-color var(--transition-base);
+}
+
+/* recuadro interior: logo a la izquierda, texto a la derecha */
+.link-card__inner {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  padding: var(--space-3) var(--space-4);
+  border: 1px solid var(--color-border-softer);
+  border-radius: var(--radius-inner);
+  transition: border-color var(--transition-base);
+}
+
+/* hover muy leve, en los dos bordes */
+.link-card:hover,
+.link-card:focus-visible {
+  border-color: var(--hover-line);
+}
+.link-card:hover .link-card__inner,
+.link-card:focus-visible .link-card__inner {
+  border-color: var(--hover-line);
+}
+
+.link-card__logo {
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  width: 28px;
+  height: 28px;
+  color: var(--color-text-heading);
+}
+
+.link-card__logo img,
+.link-card__logo svg {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+
+.link-card__title {
+  flex: 1;
+  min-width: 0;
+  margin: 0;
+  font-size: var(--text-base);
+  font-weight: var(--font-weight-medium);
+  line-height: var(--leading-tight);
+  letter-spacing: 0.2px;
+  color: var(--color-text-heading);
+}
+
+.link-card__arrow {
+  width: 14px;
+  height: 14px;
+  flex-shrink: 0;
+  background-color: var(--color-text-heading);
+  -webkit-mask: url("/skills/arrow.svg") center / contain no-repeat;
+  mask: url("/skills/arrow.svg") center / contain no-repeat;
+  opacity: 0;
+  transform: translateX(-6px);
+  transition:
+    opacity var(--transition-base),
+    transform var(--transition-base);
+}
+
+.link-card:hover .link-card__arrow,
+.link-card:focus-visible .link-card__arrow {
+  opacity: 1;
+  transform: translateX(0);
+}
+
+/* ---- tinte ---- */
+:root[data-tint] .link-card {
+  --hover-line: color-mix(in oklch, var(--color-primary) 30%, transparent);
+  border-color: var(--color-border-softer);
+}
+:root[data-tint]:not([data-theme="light"]) .link-card {
+  background: transparent;
+}
+:root[data-tint] .link-card__arrow {
+  background-color: var(--color-primary);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .link-card__arrow {
+    transition: none;
+  }
+}

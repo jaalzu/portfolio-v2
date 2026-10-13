@@ -1,0 +1,59 @@
+---
+import { Image } from "astro:assets";
+import "../../showcase/component-card.css";
+import "./polaroid-wall.css";
+import bus from "@/assets/pwall/bus.jpg";
+import bussun from "@/assets/pwall/bussun.jpg";
+import me from "@/assets/pwall/me.jpg";
+import mebw from "@/assets/pwall/meb&w.jpg";
+import syre from "@/assets/pwall/syre.jpg";
+import syre2 from "@/assets/pwall/syre2.jpg";
+
+// para sumar fotos, agregá más imports acá
+const photos = [bus, bussun, me, mebw, syre, syre2];
+
+// se repite el set para que la tira cubra siempre el ancho (bucle sin saltos)
+const REPEAT = 4;
+const strip = Array.from({ length: REPEAT }, (_, r) =>
+  photos.map((src, i) => ({ src, i, key: `${r}-${i}`, dup: r > 0 })),
+).flat();
+---
+
+<div class="pwall" data-pwall data-repeat={REPEAT}>
+  <div class="cc__stage pwall__stage">
+    <div class="pwall__track" data-track>
+      <div class="pwall__string" aria-hidden="true"></div>
+      {strip.map(({ src, i, key, dup }) => (
+        <figure
+          class="pwall__item"
+          data-key={key}
+          aria-hidden={dup ? "true" : undefined}
+        >
+          <span class="pwall__pin" aria-hidden="true"></span>
+          <span class="pwall__polaroid">
+            <Image
+              class="pwall__photo"
+              src={src}
+              alt={dup ? "" : `Foto ${i + 1}`}
+              width={480}
+              height={480}
+              quality={90}
+              loading={dup ? "lazy" : "eager"}
+              decoding="async"
+              draggable="false"
+            />
+          </span>
+        </figure>
+      ))}
+    </div>
+  </div>
+
+  <div class="cc__footer">
+    <span class="lang-es">Galería</span>
+    <span class="lang-en">Gallery</span>
+  </div>
+</div>
+
+<script>
+  import "./polaroid-wall.ts";
+</script>

@@ -9,6 +9,11 @@
   grid-column: span 3;
   grid-row: span 2;
 }
+
+.cc.cc--full {
+  grid-column: 1 / -1;
+  height: 330px;
+}
 .cc {
   --cc-grid: var(--color-border-softer);
   display: flex;

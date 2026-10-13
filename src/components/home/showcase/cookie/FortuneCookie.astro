@@ -1,0 +1,210 @@
+---
+/**
+ * FortuneCookie.astro
+ * Va dentro de <ComponentCard>. Renderiza .cc__stage + .cc__footer
+ * (estilos de component-card.css), igual que tus otros showcases.
+ *
+ * Son dos mitades separadas abajo (hueco que se ensancha) y unidas solo arriba.
+ * Click 1-3: grietas finas en la unión. Click 4: se separan arriba
+ * y el papelito sube por detrás de la galleta.
+ * Click otra vez sobre la galleta: vuelve a empezar (sin botón de reinicio).
+ *
+ * Estilos:  ./fortune-cookie.css
+ * Lógica:   ./fortune-cookie.ts
+ *
+ * Solo tokens de colors.css -> respeta dark / light / tints.
+ * Frases: arrays alineados por índice (es[i] <-> en[i]).
+ */
+import "./fortune-cookie.css";
+
+interface Props {
+  fortunes?: { es: readonly string[]; en: readonly string[] };
+}
+
+const defaults = {
+  es: [
+    "Un viaje de mil millas comienza con un solo paso.",
+    "Caé siete veces, levantate ocho.",
+    "El mejor momento para plantar un árbol fue hace veinte años. El segundo mejor es hoy.",
+    "No temas ir despacio; temé quedarte quieto.",
+    "La paciencia es amarga, pero su fruto es dulce.",
+    "Quien mueve una montaña empieza cargando piedras pequeñas.",
+    "Lo que hoy te cuesta esfuerzo, mañana será tu fortaleza.",
+    "La puerta que buscás se abre desde adentro: empezá.",
+    "Un corazón en calma vale más que un tesoro.",
+    "Lo que sembrás con constancia, lo cosechás con alegría.",
+    "No esperes el momento perfecto: tomá el momento y hacelo perfecto.",
+    "Las grandes obras nacen de pequeños comienzos.",
+  ],
+  en: [
+    "A journey of a thousand miles begins with a single step.",
+    "Fall seven times, stand up eight.",
+    "The best time to plant a tree was twenty years ago. The second best time is today.",
+    "Do not fear going slowly; fear only standing still.",
+    "Patience is bitter, but its fruit is sweet.",
+    "He who moves a mountain begins by carrying away small stones.",
+    "What costs you effort today will be your strength tomorrow.",
+    "The door you are looking for opens from the inside: begin.",
+    "A calm heart is worth more than a treasure.",
+    "What you sow with constancy, you reap with joy.",
+    "Don't wait for the perfect moment: take the moment and make it perfect.",
+    "Great works are born of small beginnings.",
+  ],
+} as const;
+
+const { fortunes = defaults } = Astro.props;
+---
+
+<div
+  class="fortune"
+  data-fortune
+  data-stage="0"
+  data-fortunes={JSON.stringify(fortunes)}
+>
+  <div class="cc__stage">
+    <div class="scene">
+      <!-- el papel va DETRÁS de la galleta: sube por la abertura -->
+      <div class="paper" role="status" aria-live="polite" aria-hidden="true">
+        <p class="paper__text"></p>
+      </div>
+
+      <button type="button" class="cookie-btn" aria-label="Romper la galleta">
+        <svg viewBox="0 0 300 160" aria-hidden="true" focusable="false">
+          <g class="cookie">
+            <!-- lóbulo izquierdo -->
+            <g class="half half-l">
+              <path
+                class="fill fill-l"
+                d="M 144.0 56.9 C 128.3 57.3 112.6 73.0 110.9 95.6 C 110.0 113.9 119.6 130.5 136.1 137.9 C 138.7 139.6 143.1 139.2 146.6 137.9 C 141.4 118.3 138.3 90.4 140.5 74.7 L 143.5 68.6 L 141.8 63.4 Z"
+              ></path>
+              <path
+                class="line"
+                d="M 144.0 56.9 C 128.3 57.3 112.6 73.0 110.9 95.6 C 110.0 113.9 119.6 130.5 136.1 137.9 C 138.7 139.6 143.1 139.2 146.6 137.9 C 141.4 118.3 138.3 90.4 140.5 74.7"
+              ></path>
+              <path
+                class="rim"
+                d="M 120.5 79.1 C 117.8 87.8 117.8 97.4 120.5 107.0"
+              ></path>
+              <path
+                class="line edge"
+                d="M 140.5 74.7 L 143.5 68.6 L 141.8 63.4 L 144.0 56.9"
+              ></path>
+            </g>
+
+            <!-- solapa derecha -->
+            <g class="half half-r">
+              <path
+                class="fill fill-r"
+                d="M 144.0 56.9 C 163.1 56.4 179.7 66.9 181.4 81.7 C 184.1 102.6 176.2 125.3 162.3 144.0 C 144.8 122.6 139.6 90.4 140.5 74.7 L 143.5 68.6 L 141.8 63.4 Z"
+              ></path>
+              <path
+                class="line"
+                d="M 144.0 56.9 C 163.1 56.4 179.7 66.9 181.4 81.7 C 184.1 102.6 176.2 125.3 162.3 144.0 C 144.8 122.6 139.6 90.4 140.5 74.7"
+              ></path>
+              <path
+                class="rim"
+                d="M 170.1 71.2 C 176.2 79.1 177.1 90.4 175.3 100.9"
+              ></path>
+              <path
+                class="line edge"
+                d="M 140.5 74.7 L 143.5 68.6 L 141.8 63.4 L 144.0 56.9"
+              ></path>
+            </g>
+
+            <!-- grietas finas, una etapa por click -->
+            <g class="cracks">
+              <g class="crack crack-1">
+                <path
+                  pathLength="1"
+                  d="M 140.5 74.7 L 143.5 68.6 L 141.8 63.4"></path>
+                <path pathLength="1" d="M 143.5 68.6 L 149.2 67.8"></path>
+              </g>
+              <g class="crack crack-2">
+                <path pathLength="1" d="M 141.8 63.4 L 144.0 56.9"></path>
+                <path pathLength="1" d="M 141.8 63.4 L 137.0 61.7"></path>
+              </g>
+              <g class="crack crack-3">
+                <path
+                  pathLength="1"
+                  d="M 138.7 95.6 L 132.7 99.1 L 130.9 105.2"></path>
+                <path
+                  pathLength="1"
+                  d="M 146.2 113.9 L 153.6 112.2 L 156.2 107.0"></path>
+              </g>
+            </g>
+
+            <g class="crumbs crumbs-1">
+              <circle
+                class="crumb"
+                cx="142.2"
+                cy="66.0"
+                r="1.2"
+                style="--dx:-9px;--dy:10px"></circle>
+              <circle
+                class="crumb"
+                cx="143.1"
+                cy="70.4"
+                r="1.2"
+                style="--dx:10px;--dy:12px"></circle>
+              <circle
+                class="crumb"
+                cx="141.4"
+                cy="73.0"
+                r="1.2"
+                style="--dx:-6px;--dy:14px"></circle>
+            </g>
+            <g class="crumbs crumbs-2">
+              <circle
+                class="crumb"
+                cx="142.7"
+                cy="60.8"
+                r="1.2"
+                style="--dx:-10px;--dy:8px"></circle>
+              <circle
+                class="crumb"
+                cx="144.0"
+                cy="58.2"
+                r="1.2"
+                style="--dx:9px;--dy:6px"></circle>
+              <circle
+                class="crumb"
+                cx="141.8"
+                cy="63.4"
+                r="1.2"
+                style="--dx:-4px;--dy:12px"></circle>
+            </g>
+            <g class="crumbs crumbs-3">
+              <circle
+                class="crumb"
+                cx="134.8"
+                cy="97.8"
+                r="1.2"
+                style="--dx:-10px;--dy:10px"></circle>
+              <circle
+                class="crumb"
+                cx="150.1"
+                cy="113.1"
+                r="1.2"
+                style="--dx:10px;--dy:9px"></circle>
+              <circle
+                class="crumb"
+                cx="131.8"
+                cy="103.0"
+                r="1.2"
+                style="--dx:-8px;--dy:8px"></circle>
+            </g>
+          </g>
+        </svg>
+      </button>
+    </div>
+  </div>
+
+  <!-- solo el título: sin botón de reinicio -->
+  <div class="cc__footer">
+    <span class="fortune__title">Galleta de la fortuna</span>
+  </div>
+</div>
+
+<script>
+  import "./fortune-cookie.ts";
+</script>

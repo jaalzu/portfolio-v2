@@ -197,11 +197,11 @@ html::view-transition-new(root) {
 }
 
 :root[data-tint] .link-card {
-  border-color: var(--color-border-soft);
+  border-color: var(--color-border-softer);
 }
 
 :root[data-tint] .link-card:is(:hover, :focus-visible) {
-  border-color: color-mix(in oklch, var(--color-primary) 70%, transparent);
+  border-color: color-mix(in oklch, var(--color-primary) 30%, transparent);
 }
 
 :root[data-tint] .link-card__desc {

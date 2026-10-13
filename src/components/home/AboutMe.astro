@@ -1,7 +1,4 @@
 ---
-import Gallery from "./Gallery/Gallery.astro";
-import { provinceImages } from "../../data/chaco";
-
 const copy = {
   es: {
     lead: "Nací y crecí en ",
@@ -24,7 +21,6 @@ const copy = {
   <p class="about__text about__text--lead">
     <span class="about__line lang-es">{copy.es.lead}</span>
     <span class="about__line lang-en">{copy.en.lead}</span>
-    <Gallery images={[...provinceImages]} />.{" "}
     <span class="about__line lang-es">{copy.es.line}</span>
     <span class="about__line lang-en">{copy.en.line}</span>
   </p>
@@ -70,6 +66,4 @@ const copy = {
 
     color: var(--color-text);
   }
-
-
 </style>

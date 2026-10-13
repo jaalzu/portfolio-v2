@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import gsap from "gsap";
 import type { Body } from "planck";
+import SwapText from "./SwapText";
 import "../home/showcase/component-card.css";
 import "./self-destruct.css";
 
@@ -15,16 +16,16 @@ const BLOCKS = [
 
 // Textos que se parten en palabras
 const TEXTS = [
+  ".hero__title",
+  ".hero__desc",
+  ".hero__links",
   ".hero-identity__name",
-  ".hero-identity__role",
-  ".about__bio",
-  ".about__links",
   ".about__text",
   ".section__title-text",
 ];
 
 // Contenedores de los que cae cada hijo visible por separado
-const CONTAINERS = [".top-bar"];
+const CONTAINERS = [".top-bar__actions"];
 
 // ---- sensación (tocá acá) ----
 const PPM = 50; // píxeles por metro
@@ -33,18 +34,20 @@ const FRICTION = 0.7;
 const DENSITY = 1;
 const STEP = 1 / 60;
 const PRESS_MS = 1500; // lo que tarda en hundirse; igual al 1.5s del CSS
+const TOLD_MS = 2000; // cuándo cambia el texto a "¡Te lo dije!"
+
 type Phase = "idle" | "fallen";
 type Part = { x: number; y: number; w: number; h: number };
 type Piece = {
   el: HTMLElement;
   cx: number;
   cy: number;
-  hw: number; // medio ancho (px)
-  hh: number; // medio alto (px)
+  hw: number;
+  hh: number;
   radius: number;
   circle: boolean;
-  parts?: Part[]; // silueta (varias cajas) en vez de una sola
-  body: Body | null; // null hasta que se suelta
+  parts?: Part[];
+  body: Body | null;
 };
 
 // hijos con caja real (atraviesa display:contents, como astro-island)
@@ -169,12 +172,14 @@ export default function SelfDestruct() {
   const [phase, setPhase] = useState<Phase>("idle");
   const [mounted, setMounted] = useState(false);
   const [pressing, setPressing] = useState(false);
+  const [told, setTold] = useState(false);
   const phaseRef = useRef<Phase>("idle");
   const stop = useRef<null | (() => Piece[])>(null);
   const piecesRef = useRef<Piece[]>([]);
   const undoRef = useRef<(() => void)[]>([]);
   const firedRef = useRef(false);
   const holdTimer = useRef<number>(0);
+  const toldTimer = useRef<number>(0);
 
   useEffect(() => setMounted(true), []);
 
@@ -201,7 +206,9 @@ export default function SelfDestruct() {
     if (phaseRef.current !== "idle") return;
     if (matchMedia("(prefers-reduced-motion: reduce)").matches) {
       firedRef.current = false;
+      clearTimeout(toldTimer.current);
       setPressing(false);
+      setTold(false);
       return;
     }
 
@@ -274,7 +281,7 @@ export default function SelfDestruct() {
 
     // suelo, techo y paredes (estáticos)
     const T = 600;
-    const statics = world.createBody(); // static por defecto
+    const statics = world.createBody();
     statics.createFixture(
       new Box(
         m(docW * 1.5),
@@ -369,7 +376,6 @@ export default function SelfDestruct() {
 
     const down = (e: PointerEvent) => {
       if ((e.target as HTMLElement).closest?.(".fall-rebuild")) return;
-      // el DOM ya sabe qué hay bajo el puntero (con rotación y capas)
       let n = e.target as HTMLElement | null;
       let found: Piece | undefined;
       while (n && !(found = byEl.get(n))) n = n.parentElement;
@@ -382,14 +388,14 @@ export default function SelfDestruct() {
     const startDrag = (e: PointerEvent) => {
       if (!cand?.body) return;
       held = cand;
-      held.el.style.zIndex = "10"; // por encima de todo
+      held.el.style.zIndex = "10";
       root.classList.add("is-dragging");
       const body = held.body!;
       body.setAwake(true);
       joint = world.createJoint(
         new MouseJoint(
           {
-            maxForce: 600 * body.getMass(), // fuerza limitada: no dispara la pila
+            maxForce: 600 * body.getMass(),
             frequencyHz: 5,
             dampingRatio: 0.9,
           },
@@ -411,7 +417,6 @@ export default function SelfDestruct() {
       }
       if (joint && held?.body) {
         held.body.setAwake(true);
-        // el agarre nunca saca la pieza del documento
         const tx = Math.min(Math.max(e.pageX, 0), docW);
         const ty = Math.min(Math.max(e.pageY, 0), floorY);
         joint.setTarget(new Vec2(m(tx), m(ty)));
@@ -432,7 +437,6 @@ export default function SelfDestruct() {
       root.classList.remove("is-dragging");
     };
 
-    // solo bloquea el click si realmente arrastraste
     const click = (e: MouseEvent) => {
       if (moved) {
         e.preventDefault();
@@ -494,12 +498,14 @@ export default function SelfDestruct() {
         reset();
         go("idle");
         firedRef.current = false;
+        clearTimeout(toldTimer.current);
         setPressing(false);
+        setTold(false);
       },
     });
 
     pieces.forEach((p, i) => {
-      if (!p.body) return; // nunca se soltó: ya está en su lugar
+      if (!p.body) return;
       const pos = p.body.getPosition();
       const s = {
         x: pos.x * PPM - p.cx,
@@ -524,10 +530,12 @@ export default function SelfDestruct() {
     });
   }
 
+  // ---- botón: un click, se hunde despacio y después explota ----
   const press = () => {
     if (phaseRef.current !== "idle" || firedRef.current) return;
     firedRef.current = true;
     setPressing(true);
+    toldTimer.current = window.setTimeout(() => setTold(true), TOLD_MS);
     holdTimer.current = window.setTimeout(() => {
       destroy();
     }, PRESS_MS);
@@ -536,6 +544,7 @@ export default function SelfDestruct() {
   useEffect(
     () => () => {
       clearTimeout(holdTimer.current);
+      clearTimeout(toldTimer.current);
       stop.current?.();
       stop.current = null;
       reset();
@@ -558,8 +567,19 @@ export default function SelfDestruct() {
       </div>
 
       <div className="cc__footer bigred-label">
-        <span className="lang-es">No aprietes el botón</span>
-        <span className="lang-en">Don't push the button</span>
+        <SwapText
+          index={told ? 1 : 0}
+          items={[
+            <>
+              <span className="lang-es">No aprietes el botón</span>
+              <span className="lang-en">Don't push the button</span>
+            </>,
+            <>
+              <span className="lang-es">¡Te lo dije!</span>
+              <span className="lang-en">I told you!!</span>
+            </>,
+          ]}
+        />
       </div>
 
       {mounted &&

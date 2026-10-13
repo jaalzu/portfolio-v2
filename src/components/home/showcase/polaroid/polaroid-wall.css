@@ -1,0 +1,115 @@
+.pwall {
+  --pw: clamp(145px, 26vw, 175px); /* un poco más grandes (antes 160 max) */
+  --gap: 48px;
+  --light: oklch(0.9 0.13 85);
+  --paper: #fff; /* las polaroids son siempre blancas */
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  height: 100%;
+}
+
+:root[data-tint] .pwall {
+  --light: var(--color-primary);
+  --paper: color-mix(in oklch, #fff 85%, var(--color-primary));
+}
+
+.pwall__stage {
+  position: relative;
+  flex: 1; /* ocupa todo el alto que sobra dentro de la card */
+  min-height: 0;
+  overflow: hidden;
+  display: block;
+}
+
+/* el tendal completo: cuerda + luces + fotos se mueven juntos */
+.pwall__track {
+  position: absolute;
+  top: var(--space-5);
+  left: 0;
+  display: flex;
+  align-items: flex-start;
+  gap: var(--gap);
+  width: max-content;
+  padding-left: var(--space-5);
+  will-change: transform;
+}
+
+/* cuerda y luces: cubren todo el largo de la tira */
+.pwall__string {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 1px;
+  background: var(--color-border);
+}
+
+.pwall__string::after {
+  content: "";
+  position: absolute;
+  inset: -3px 0 auto 0;
+  height: 7px;
+  background: radial-gradient(circle, var(--light) 0 2.5px, transparent 3px) 0
+    0 / 64px 7px repeat-x;
+  filter: drop-shadow(0 0 7px var(--light));
+  animation: pwall-twinkle 3.2s ease-in-out infinite;
+}
+
+@keyframes pwall-twinkle {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.85;
+  }
+}
+
+/* polaroid colgada (en flujo normal, sin posicionar por JS) */
+.pwall__item {
+  position: relative;
+  flex-shrink: 0;
+  width: var(--pw);
+  margin: 0;
+  padding-top: 14px;
+}
+
+.pwall__pin {
+  position: absolute;
+  top: -6px;
+  left: 50%;
+  z-index: 2;
+  width: 9px;
+  height: 22px;
+  translate: -50% 0;
+  border-radius: 2px;
+  background: color-mix(
+    in oklch,
+    var(--color-text-muted) 70%,
+    var(--color-surface-1)
+  );
+  box-shadow: 0 1px 2px rgb(0 0 0 / 0.35);
+}
+
+.pwall__polaroid {
+  display: flex;
+  flex-direction: column;
+  padding: 7px 7px 26px;
+  background: var(--paper);
+  box-shadow: 0 6px 14px rgb(0 0 0 / 0.35);
+}
+
+.pwall__photo {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 1;
+  object-fit: cover;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pwall__string::after {
+    animation: none;
+  }
+}

@@ -1,5 +1,11 @@
 import { useEffect, useState } from "react";
 import "./theme-toggle.css";
+import {
+  applyLangToRoot,
+  persistLang,
+  rootLang,
+  type Lang,
+} from "../../lib/lang";
 
 type Pref = "system" | "light" | "dark";
 
@@ -17,9 +23,11 @@ const OPTIONS: { value: Pref; label: string; icon: string }[] = [
 
 export default function ThemeToggle() {
   const [pref, setPref] = useState<Pref>("system");
+  const [lang, setLang] = useState<Lang>("es");
 
   useEffect(() => {
     setPref((document.documentElement.dataset.themePref as Pref) ?? "system");
+    setLang(rootLang());
   }, []);
 
   const choose = (next: Pref) => {
@@ -34,11 +42,25 @@ export default function ThemeToggle() {
     0,
     OPTIONS.findIndex((o) => o.value === pref),
   );
+
+  const toggleLang = () => {
+    const next: Lang = lang === "es" ? "en" : "es";
+    applyLangToRoot(next);
+    persistLang(next);
+    setLang(next);
+    document.dispatchEvent(
+      new CustomEvent("langchange", { detail: { lang: next } }),
+    );
+  };
+
+  const langLabel =
+    lang === "es" ? "Switch language to English" : "Cambiar idioma a español";
+
   return (
     <div
       className="theme-toggle"
       role="group"
-      aria-label="Tema"
+      aria-label="Tema e idioma"
       style={{ "--i": index } as React.CSSProperties}
     >
       <span className="theme-toggle__ind" aria-hidden="true" />
@@ -48,7 +70,6 @@ export default function ThemeToggle() {
           type="button"
           aria-pressed={pref === o.value}
           aria-label={o.label}
-          title={o.label}
           onClick={() => choose(o.value)}
         >
           <span
@@ -56,8 +77,27 @@ export default function ThemeToggle() {
             style={{ "--icon": `url(${o.icon})` } as React.CSSProperties}
             aria-hidden="true"
           />
+          <span className="theme-toggle__tip" aria-hidden="true">
+            {o.label}
+          </span>
         </button>
       ))}
+      <span className="theme-toggle__divider" aria-hidden="true" />
+      <button
+        type="button"
+        className="theme-toggle__lang"
+        aria-label={langLabel}
+        onClick={toggleLang}
+      >
+        <span
+          className="theme-toggle__icon"
+          style={{ "--icon": "url(/theme/translate.svg)" } as React.CSSProperties}
+          aria-hidden="true"
+        />
+        <span className="theme-toggle__tip" aria-hidden="true">
+          {langLabel}
+        </span>
+      </button>
     </div>
   );
 }

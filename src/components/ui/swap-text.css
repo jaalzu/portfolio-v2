@@ -1,0 +1,56 @@
+.swap {
+  display: inline-grid;
+  /* aire arriba y abajo para que la máscara no corte el texto */
+  padding-block: 0.45em;
+  margin-block: -0.45em;
+  overflow: hidden;
+  mask-image: linear-gradient(
+    to bottom,
+    transparent,
+    black 30%,
+    black 70%,
+    transparent
+  );
+  -webkit-mask-image: linear-gradient(
+    to bottom,
+    transparent,
+    black 30%,
+    black 70%,
+    transparent
+  );
+}
+
+.swap__item {
+  grid-area: 1 / 1;
+  white-space: nowrap;
+  transition:
+    transform 0.5s cubic-bezier(0.22, 1, 0.36, 1),
+    opacity 0.35s ease,
+    filter 0.5s ease;
+}
+
+.swap__item[data-pos="on"] {
+  transform: translateY(0);
+  opacity: 1;
+  filter: blur(0);
+}
+
+/* el anterior sale hacia arriba */
+.swap__item[data-pos="before"] {
+  transform: translateY(-120%);
+  opacity: 0;
+  filter: blur(2px);
+}
+
+/* el siguiente espera abajo */
+.swap__item[data-pos="after"] {
+  transform: translateY(120%);
+  opacity: 0;
+  filter: blur(2px);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .swap__item {
+    transition: none;
+  }
+}

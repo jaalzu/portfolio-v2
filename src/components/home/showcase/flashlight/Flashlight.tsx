@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { createPortal } from "react-dom";
-import "../showcase/component-card.css";
+import "../../showcase/component-card.css";
 import "./flashlight.css";
 
 function setPos(x: number, y: number) {

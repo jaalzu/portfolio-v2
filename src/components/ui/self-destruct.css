@@ -8,6 +8,11 @@
 .bigred-label {
   justify-content: center;
   text-align: center;
+  width: 100%;
+}
+.bigred-label .swap__item {
+  text-align: center;
+  white-space: normal; /* por si en inglés no entra en una línea */
 }
 /* ---- botón rojo redondo ---- */
 .big-red {

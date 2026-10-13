@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
-import "../showcase/component-card.css";
+import "../../showcase/component-card.css";
 import "./color-picker.css";
-
+import SwapText from "../../../ui/SwapText";
 type Tint = "r" | "g" | "b" | null;
 const CHANNELS = ["r", "g", "b"] as const;
 
@@ -15,10 +15,7 @@ function applyTint(t: Tint) {
   if ("startViewTransition" in document && !reduce)
     document.startViewTransition(run);
   else run();
-  try {
-    if (t) localStorage.setItem("tint", t);
-    else localStorage.removeItem("tint");
-  } catch {}
+  // Sin persistencia: el tinte vive solo en el DOM y se pierde al recargar.
 }
 
 export default function ColorPicker() {
@@ -68,17 +65,19 @@ export default function ColorPicker() {
         disabled={!tint}
         onClick={() => set(null)}
       >
-        {tint ? (
-          <>
-            <span className="lang-es">Volver a gris</span>
-            <span className="lang-en">Bring back grayscale</span>
-          </>
-        ) : (
-          <>
-            <span className="lang-es">Elegí un color</span>
-            <span className="lang-en">Pick a color</span>
-          </>
-        )}
+        <SwapText
+          index={tint ? 1 : 0}
+          items={[
+            <>
+              <span className="lang-es">Elegí un color</span>
+              <span className="lang-en">Pick a color</span>
+            </>,
+            <>
+              <span className="lang-es">Volver a gris</span>
+              <span className="lang-en">Bring back grayscale</span>
+            </>,
+          ]}
+        />
         <svg
           className="cc__icon"
           viewBox="0 0 24 24"

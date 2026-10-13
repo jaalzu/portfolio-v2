@@ -40,6 +40,7 @@
   background: transparent;
   color: var(--color-text-muted);
   cursor: pointer;
+  overflow: visible;
   transition: color var(--transition-base);
 }
 
@@ -54,6 +55,51 @@
   background-color: currentColor;
   -webkit-mask: var(--icon) center / contain no-repeat;
   mask: var(--icon) center / contain no-repeat;
+}
+
+.theme-toggle__divider {
+  width: 1px;
+  height: 20px;
+  align-self: center;
+  flex: none;
+  margin-inline: 4px;
+  background-color: var(--color-border-soft);
+  opacity: 1;
+}
+
+.theme-toggle__lang {
+  /* hereda el estilo base de .theme-toggle button */
+}
+
+/* mismo tooltip que el del nombre, pero centrado debajo del icono */
+.theme-toggle__tip {
+  position: absolute;
+  top: calc(100% + 10px);
+  left: 50%;
+  z-index: 20;
+  min-width: max-content;
+  background: var(--color-surface-3);
+  border: 1px solid var(--color-border-soft);
+  color: var(--color-text);
+  font-size: var(--text-sm);
+  font-weight: var(--font-weight-regular);
+  padding: var(--space-1) var(--space-3);
+  border-radius: var(--radius-sm);
+  white-space: nowrap;
+  opacity: 0;
+  transform: translate(-50%, 4px);
+  pointer-events: none;
+  transition:
+    opacity 200ms ease,
+    transform 200ms ease;
+  transition-delay: 0s;
+}
+
+.theme-toggle button:hover .theme-toggle__tip,
+.theme-toggle button:focus-visible .theme-toggle__tip {
+  opacity: 1;
+  transform: translate(-50%, 0);
+  transition-delay: 200ms;
 }
 
 /* tint: el activo solo se tiñe, el hover usa el color fuerte */
