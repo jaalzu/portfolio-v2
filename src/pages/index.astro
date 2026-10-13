@@ -12,6 +12,7 @@ import ComponentCard from "../components/home/showcase/ComponentCard.astro";
 import ColorPicker from "../components/home/showcase/ColorPicker.tsx";
 import Flashlight from "../components/home/showcase/Flashlight.tsx";
 import FortuneCookie from "../components/home/showcase/FortuneCookie.astro";
+import SelfDestruct from "../components/ui/SelfDestruct.tsx";
 
 const copy = {
   es: {
@@ -124,6 +125,10 @@ const projects = [
         </ComponentCard>
         <ComponentCard>
           <FortuneCookie />
+        </ComponentCard>
+
+        <ComponentCard size="sm" fall={false}>
+          <SelfDestruct client:visible />
         </ComponentCard>
       </div>
     </Section>

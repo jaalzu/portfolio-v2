@@ -1,0 +1,160 @@
+.bigred-wrap {
+  flex: 1;
+  display: grid;
+  place-items: center;
+  min-height: 0;
+}
+
+.bigred-label {
+  justify-content: center;
+  text-align: center;
+}
+/* ---- botón rojo redondo ---- */
+.big-red {
+  --size: 92px;
+  --btn: var(--color-red);
+  --btn-dark: color-mix(in oklch, var(--btn) 55%, black);
+  --btn-light: color-mix(in oklch, var(--btn) 70%, white);
+  -webkit-tap-highlight-color: transparent;
+  touch-action: manipulation;
+  position: relative;
+  width: var(--size);
+  height: var(--size);
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  cursor: pointer;
+  /* base/aro metálico */
+  background: color-mix(in oklch, var(--color-text-heading) 25%, transparent);
+  box-shadow:
+    0 0 0 3px color-mix(in oklch, var(--color-text-heading) 35%, transparent),
+    0 6px 0 var(--btn-dark),
+    0 10px 14px rgb(0 0 0 / 0.35);
+  transition:
+    transform 0.12s ease,
+    box-shadow 0.12s ease;
+}
+
+/* la tapa roja */
+.big-red::before {
+  content: "";
+  position: absolute;
+  inset: 6px;
+  border-radius: 50%;
+  background: radial-gradient(
+    circle at 35% 30%,
+    var(--btn-light),
+    var(--btn) 55%,
+    var(--btn-dark)
+  );
+  box-shadow: inset 0 -4px 8px rgb(0 0 0 / 0.25);
+  transition: transform 0.12s ease;
+}
+
+.big-red[data-pressing="true"] {
+  transform: translateY(5px);
+  box-shadow:
+    0 0 0 3px color-mix(in oklch, var(--color-text-heading) 35%, transparent),
+    0 1px 0 var(--btn-dark),
+    0 3px 6px rgb(0 0 0 / 0.35);
+  transition:
+    transform 1.5s cubic-bezier(0.55, 0, 0.25, 1),
+    box-shadow 1.5s cubic-bezier(0.55, 0, 0.25, 1);
+  pointer-events: none; /* ya no se puede volver a clickear */
+}
+
+.big-red[data-pressing="true"]::before {
+  transform: scale(0.97);
+  transition: transform 1.5s cubic-bezier(0.55, 0, 0.25, 1);
+}
+
+/* con tinte: toma el color del canal */
+:root[data-tint] .big-red {
+  --btn: var(--color-primary);
+}
+
+.big-red:focus-visible {
+  outline-offset: 6px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .big-red,
+  .big-red::before {
+    transition: none;
+  }
+}
+/* botón fijo de reconstruir */
+/* botón de reconstruir: fijo, arriba, ícono + texto */
+.fall-rebuild {
+  position: fixed;
+  top: var(--space-4);
+  left: 50%;
+  translate: -50% 0;
+  z-index: 10000;
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  padding: var(--space-2) var(--space-4);
+  border: 1px solid var(--color-border-soft);
+  border-radius: var(--radius-full);
+  background: var(--color-surface-2);
+  color: var(--color-text-heading);
+  font: inherit;
+  font-family: var(--font-family-mono);
+  font-size: var(--text-xs);
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  cursor: pointer;
+  transition: border-color var(--transition-base);
+}
+
+.fall-rebuild:hover {
+  border-color: var(--color-border);
+}
+
+/* palabras partidas */
+.fall-word {
+  display: inline-block;
+}
+
+/* estado caído */
+.is-fallen {
+  user-select: none;
+  -webkit-user-select: none;
+}
+.is-fallen body {
+  overflow: clip;
+}
+
+/* indicador de drag */
+.is-fallen .fall-word,
+.is-fallen .link-card,
+.is-fallen .cc,
+.is-fallen .site-footer__ascii,
+.is-fallen .top-bar > * {
+  cursor: grab;
+}
+
+.is-dragging,
+.is-dragging * {
+  cursor: grabbing !important;
+}
+
+/* capas: ASCII (fondo) < cards < palabras y controles */
+.is-fallen .site-footer__ascii {
+  position: relative;
+  z-index: 1;
+}
+
+.is-fallen .link-card,
+.is-fallen .cc {
+  position: relative;
+  z-index: 2;
+}
+
+.is-fallen .fall-word,
+.is-fallen .top-bar > *,
+.is-fallen .top-bar astro-island > * {
+  position: relative;
+  z-index: 3;
+}

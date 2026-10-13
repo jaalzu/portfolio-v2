@@ -4,10 +4,14 @@ import "./component-card.css";
 interface Props {
   size?: "sm" | "md" | "tall" | "lg";
   class?: string;
+  fall?: boolean;
 }
-const { size = "md", class: className } = Astro.props;
+const { size = "md", class: className, fall = true } = Astro.props;
 ---
 
-<div class:list={["cc", "reveal", `cc--${size}`, className]}>
+<div
+  class:list={["cc", "reveal", `cc--${size}`, className]}
+  data-fall={fall ? "" : undefined}
+>
   <slot />
 </div>
