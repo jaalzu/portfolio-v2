@@ -23,7 +23,7 @@
   background: var(--color-surface-2);
   border: 1px solid transparent;
   border-radius: var(--radius-base);
-  border-color: var(--color-border-soft);
+  border-color: var(--color-border-softer);
   height: 100%;
   transition:
     background-color var(--transition-base),
@@ -32,7 +32,7 @@
 
 :root[data-tint] .cc {
   --cc-grid: color-mix(in oklch, var(--color-primary) 8%, transparent);
-  border-color: var(--color-border-soft);
+  border-color: var(--color-border-softer);
 }
 
 /* solo en dark + tint la card baja a surface-1 */
@@ -47,7 +47,7 @@
   place-items: center;
   flex: 1;
   min-height: 0;
-  border: 1px solid var(--color-border-soft);
+  border: 1px solid var(--color-border-softer);
   border-radius: var(--radius-inner);
 }
 

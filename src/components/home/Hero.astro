@@ -11,8 +11,8 @@ const copy = {
     orWord: "o escribime por",
   },
   en: {
-    titleA: "Frontend developer",
-    titleB: "crafting websites and designs.",
+    titleA: "Crafting interfaces",
+    titleB: "with engineer and taste",
     desc: "From prototype to user, I turn ideas into distinctive, accessible web experiences for everyone, backed by consistent and scalable systems.",
     githubIntro: "My code on",
     orWord: "or reach me on",
@@ -36,6 +36,8 @@ const copy = {
 </div>
 
 <div class="hero">
+  <span class="glow" aria-hidden="true"></span>
+  <span class="glow1" aria-hidden="true"></span>
   <h1 class="hero__title reveal reveal--after" style="--i: 1">
     <span class="lang-es">
       {copy.es.titleA}
@@ -49,32 +51,36 @@ const copy = {
     </span>
   </h1>
 
-  <p class="hero__desc reveal reveal--after" style="--i: 2">
-    <span class="lang-es">{copy.es.desc}</span>
-    <span class="lang-en">{copy.en.desc}</span>
-  </p>
+  <div class="hero-card reveal reveal--after" style="--i: 2">
+    <div class="hero-card__inner">
+      <p class="hero__desc">
+        <span class="lang-es">{copy.es.desc}</span>
+        <span class="lang-en">{copy.en.desc}</span>
+      </p>
 
-  <p class="hero__links reveal reveal--after" style="--i: 3">
-    <span class="lang-es">{copy.es.githubIntro}</span>
-    <span class="lang-en">{copy.en.githubIntro}</span>{" "}
-    <a
-      href="https://github.com/jaalzu"
-      class="hero__link link link--flex"
-      target="_blank"
-      rel="noopener noreferrer"
-    >
-      <span>GitHub</span>
-    </a>{" "}
-    <span class="lang-es">{copy.es.orWord}</span>
-    <span class="lang-en">{copy.en.orWord}</span>{" "}
-    <a
-      href="https://www.linkedin.com/in/javier-alz%C3%BA-332ab2261/"
-      class="hero__link link link--flex"
-      target="_blank"
-      rel="noopener noreferrer"
-    >
-      <span>LinkedIn</span>
-    </a>
-    .
-  </p>
+      <p class="hero__links">
+        <span class="lang-es">{copy.es.githubIntro}</span>
+        <span class="lang-en">{copy.en.githubIntro}</span>{" "}
+        <a
+          href="https://github.com/jaalzu"
+          class="hero__link link link--flex"
+          target="_blank"
+          rel="noopener noreferrer"
+        >
+          <span>GitHub</span>
+        </a>{" "}
+        <span class="lang-es">{copy.es.orWord}</span>
+        <span class="lang-en">{copy.en.orWord}</span>{" "}
+        <a
+          href="https://www.linkedin.com/in/javier-alz%C3%BA-332ab2261/"
+          class="hero__link link link--flex"
+          target="_blank"
+          rel="noopener noreferrer"
+        >
+          <span>LinkedIn</span>
+        </a>
+        .
+      </p>
+    </div>
+  </div>
 </div>

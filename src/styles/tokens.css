@@ -23,7 +23,7 @@
   --text-lg: clamp(1.3rem, 1.35rem + 0.9vw, 1.37rem);
   --text-xl: clamp(1.4rem, 1.1rem + 1.3vw, 1.7rem);
   --text-title: clamp(1.2rem, 0.95rem + 1.2vw, 1.5rem);
-  --text-display: clamp(1.75rem, 1rem + 3.5vw, 2.75rem);
+  --text-display: clamp(2.5rem, 1rem + 4.5vw, 4rem);
 
   --font-weight-light: 300;
   --font-weight-regular: 400;

@@ -95,7 +95,7 @@
 .pwall__polaroid {
   display: flex;
   flex-direction: column;
-  padding: 7px 7px 26px;
+  padding: 7px 7px 17px;
   background: var(--paper);
   box-shadow: 0 6px 14px rgb(0 0 0 / 0.35);
 }

@@ -5,7 +5,6 @@ import BaseLayout from "../layouts/BaseLayout.astro";
 import Section from "../components/ui/Section.astro";
 import Footer from "../components/home/Footer.astro";
 import Hero from "../components/home/Hero.astro";
-import AboutMe from "../components/home/AboutMe.astro";
 import I18nSync from "../components/I18nSync.astro";
 import LinkCard from "../components/home/LinkCard.astro";
 import ComponentCard from "../components/home/showcase/ComponentCard.astro";
@@ -14,7 +13,7 @@ import ColorPicker from "../components/home/showcase/colorpicker/ColorPicker.tsx
 import Flashlight from "../components/home/showcase/flashlight/Flashlight.tsx";
 import FortuneCookie from "../components/home/showcase/cookie/FortuneCookie.astro";
 import SelfDestruct from "../components/ui/SelfDestruct.tsx";
-
+import GlobeWire from "../components/home/showcase/globe2/GlobeWire.tsx";
 const copy = {
   es: {
     projectsTitle: "Proyectos",
@@ -149,20 +148,15 @@ const projects = [
         <ComponentCard size="sm" fall={false}>
           <SelfDestruct client:visible />
         </ComponentCard>
+
+        <ComponentCard size="md">
+          <GlobeWire client:idle />
+        </ComponentCard>
+
         <ComponentCard size="full" class="cc--standalone">
           <PolaroidWall />
         </ComponentCard>
       </div>
-    </Section>
-
-    <Section
-      titleEs={copy.es.aboutTitle}
-      titleEn={copy.en.aboutTitle}
-      marked
-      class="about-section"
-      index={1}
-    >
-      <AboutMe />
     </Section>
   </main>
   <Footer coverSrc="./portft1.webp" email="javieralzuu@gmail.com" />
