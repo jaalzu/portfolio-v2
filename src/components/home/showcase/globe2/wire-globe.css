@@ -1,7 +1,7 @@
 .wire {
   position: relative;
   width: 100%;
-  max-width: 360px;
+  max-width: 280px;
   aspect-ratio: 1;
   margin-inline: auto;
   user-select: none;
@@ -18,32 +18,32 @@
   transition: opacity 0.5s ease;
 }
 
-/* Labels posicionados por JS (siguen al punto proyectado) */
+/* Marcas posicionadas por JS (siguen al punto proyectado). Sin fondo ni contenedor. */
 .wire__label {
   position: absolute;
   top: 0;
   left: 0;
   z-index: 1;
-  padding: 2px var(--space-2);
-  border: 1px solid var(--color-border-soft);
-  border-radius: var(--radius-full);
-  background: var(--color-surface-2);
-  color: var(--color-text);
-  font-family: var(--font-family-mono);
-  font-size: var(--text-xs);
-  line-height: var(--leading-normal);
-  letter-spacing: 0.02em;
-  white-space: nowrap;
+  display: flex;
+  line-height: 0;
   pointer-events: none;
   opacity: 0;
   will-change: transform;
   transition: opacity 0.25s ease;
 }
 
-.wire__label--km {
-  background: var(--color-primary);
-  border-color: transparent;
-  color: var(--color-surface-1);
+.wire__flag {
+  width: 18px;
+  height: 13.5px;
+  border-radius: 2px;
+  box-shadow: 0 0 0 1px var(--color-border-soft);
+}
+
+.wire__pin {
+  width: 18px;
+  height: 18px;
+  color: var(--color-primary);
+  filter: drop-shadow(0 1px 2px oklch(0 0 0 / 0.35));
 }
 
 @media (prefers-reduced-motion: reduce) {

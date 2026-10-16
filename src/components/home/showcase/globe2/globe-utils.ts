@@ -2,16 +2,15 @@ import { useEffect, useState } from "react";
 
 export type RGB = { r: number; g: number; b: number };
 type V3 = [number, number, number];
-type LatLng = { lat: number; lng: number };
+export type LatLng = { lat: number; lng: number };
 
 /* ---------- Ubicaciones ---------- */
 export const ME: LatLng = { lat: -27.4511, lng: -58.9867 }; // Resistencia, Chaco
-export const VISITOR: LatLng = { lat: 40.4168, lng: -3.7038 }; // Madrid (ficticio)
 
 const RAD = Math.PI / 180;
 
 /* ---------- Geo ---------- */
-function haversineKm(a: LatLng, b: LatLng): number {
+export function haversineKm(a: LatLng, b: LatLng): number {
   const R = 6371;
   const dLat = (b.lat - a.lat) * RAD;
   const dLng = (b.lng - a.lng) * RAD;
@@ -21,12 +20,11 @@ function haversineKm(a: LatLng, b: LatLng): number {
   return 2 * R * Math.asin(Math.sqrt(h));
 }
 
-export const distanceKm = haversineKm(ME, VISITOR);
-
-export const fmtKm = (n: number) =>
+/** 10116 -> "10.116" (es) o "10,116" (en) */
+export const fmtKm = (n: number, sep = ".") =>
   Math.round(n)
     .toString()
-    .replace(/\B(?=(\d{3})+(?!\d))/g, ".");
+    .replace(/\B(?=(\d{3})+(?!\d))/g, sep);
 
 function toVec(p: LatLng): V3 {
   const la = p.lat * RAD;
@@ -55,12 +53,98 @@ function vecToLatLng(v: V3): LatLng {
   return { lat: Math.asin(v[1]) / RAD, lng: Math.atan2(v[0], v[2]) / RAD };
 }
 
-/** punto sobre el círculo máximo entre ME (t=0) y VISITOR (t=1) */
-export const pointAlong = (t: number): LatLng =>
-  vecToLatLng(slerp(toVec(ME), toVec(VISITOR), t));
+/** punto sobre el círculo máximo entre a (t=0) y b (t=1) */
+export const pointBetween = (a: LatLng, b: LatLng, t: number): LatLng =>
+  vecToLatLng(slerp(toVec(a), toVec(b), t));
 
-/** alias por compatibilidad con versiones viejas de GlobeCobe */
-export const midpoint: LatLng = pointAlong(0.5);
+/* ---------- Visitante real (geolocalización por IP) ---------- */
+export type Visitor = LatLng;
+
+/** Debajo de esta distancia se considera "mismo lugar" y no se dibuja arco */
+export const NEAR_KM = 50;
+
+const GEO_URL = "https://get.geojs.io/v1/ip/geo.json"; // HTTPS + CORS, sin key
+const CACHE_KEY = "visitor-geo";
+
+let visitorPromise: Promise<Visitor | null> | null = null;
+
+/** Coordenadas válidas y que no sean (0,0): muchas APIs devuelven eso cuando no saben */
+const validCoords = (v: any): v is Visitor =>
+  v &&
+  Number.isFinite(v.lat) &&
+  Number.isFinite(v.lng) &&
+  Math.abs(v.lat) <= 90 &&
+  Math.abs(v.lng) <= 180 &&
+  !(v.lat === 0 && v.lng === 0);
+
+function fetchVisitor(): Promise<Visitor | null> {
+  visitorPromise ??= (async () => {
+    // Solo en desarrollo, para probar: ?geo=40.41,-3.70
+    if (import.meta.env.DEV) {
+      const q = new URLSearchParams(location.search).get("geo");
+      if (q) {
+        const [lat, lng] = q.split(",").map(Number);
+        if (validCoords({ lat, lng })) return { lat, lng };
+      }
+    }
+    try {
+      const cached = sessionStorage.getItem(CACHE_KEY);
+      if (cached) {
+        const v = JSON.parse(cached);
+        if (validCoords(v)) return v as Visitor;
+      }
+    } catch {}
+
+    const ctrl = new AbortController();
+    const timeout = setTimeout(() => ctrl.abort(), 4000);
+    try {
+      const res = await fetch(GEO_URL, { signal: ctrl.signal });
+      if (!res.ok) return null;
+      const d = await res.json();
+      const lat = parseFloat(d.latitude);
+      const lng = parseFloat(d.longitude);
+      const v: Visitor = { lat, lng };
+      if (!validCoords(v)) return null;
+      try {
+        sessionStorage.setItem(CACHE_KEY, JSON.stringify(v));
+      } catch {}
+      return v;
+    } catch {
+      return null; // adblock, sin red, timeout…
+    } finally {
+      clearTimeout(timeout);
+    }
+  })();
+  return visitorPromise;
+}
+
+/** null mientras carga o si falla: el componente decide qué mostrar */
+export function useVisitor(): {
+  visitor: Visitor | null;
+  status: "loading" | "ready" | "unavailable";
+} {
+  const [state, setState] = useState<{
+    visitor: Visitor | null;
+    status: "loading" | "ready" | "unavailable";
+  }>({ visitor: null, status: "loading" });
+
+  useEffect(() => {
+    let alive = true;
+    fetchVisitor().then((v) => {
+      if (alive)
+        setState(
+          v
+            ? { visitor: v, status: "ready" }
+            : { visitor: null, status: "unavailable" },
+        );
+    });
+    return () => {
+      alive = false;
+    };
+  }, []);
+
+  return state;
+}
 
 /* ---------- Paleta desde tokens CSS ---------- */
 // WebGL no entiende oklch() ni var(). Resolvemos el token con getComputedStyle
@@ -89,26 +173,16 @@ function resolveToken(name: string): RGB {
 }
 
 export interface Palette {
-  surface2: RGB;
-  surface3: RGB;
   primary: RGB;
-  border: RGB;
   muted: RGB;
-  isLight: boolean;
 }
 
 function readPalette(): Palette {
   return {
-    surface2: resolveToken("--color-surface-2"),
-    surface3: resolveToken("--color-surface-3"),
     primary: resolveToken("--color-primary"),
-    border: resolveToken("--color-border"),
     muted: resolveToken("--color-text-muted"),
-    isLight: document.documentElement.dataset.theme === "light",
   };
 }
-
-export const rgbArr = (c: RGB): V3 => [c.r, c.g, c.b];
 
 /** Se actualiza cuando cambia data-tint o data-theme en <html> */
 export function usePalette(): Palette | null {

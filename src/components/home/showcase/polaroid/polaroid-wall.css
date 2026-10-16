@@ -98,6 +98,9 @@
   padding: 7px 7px 17px;
   background: var(--paper);
   box-shadow: 0 6px 14px rgb(0 0 0 / 0.35);
+  /* pivote: la pinza, un poco por encima del borde de la foto.
+     La rotación la aplica polaroid-wall.ts */
+  transform-origin: 50% -4px;
 }
 
 .pwall__photo {

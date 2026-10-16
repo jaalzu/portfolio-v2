@@ -15,21 +15,21 @@ import "./wire-globe.css";
 import GlobeMeta from "./GlobeMeta";
 import {
   ME,
-  VISITOR,
-  distanceKm,
-  fmtKm,
-  pointAlong,
+  NEAR_KM,
+  haversineKm,
+  pointBetween,
   usePalette,
+  useVisitor,
   type RGB,
+  type Visitor,
 } from "./globe-utils";
 
-/** Hacia dónde mira al inicio: 0 = Chaco, 0.5 = punto medio, 1 = visitante */
+/** Hacia dónde mira al llegar el visitante: 0 = Chaco, 0.5 = punto medio, 1 = visitante */
 const FOCUS = 0.5;
-/** Duración de la animación inicial del recorrido */
+/** Duración de la animación del recorrido */
 const INTRO_MS = 1800;
-
-/** "dots": puntos de tierra, se ve el otro lado a través del globo (estilo Originkit)
- *  "lines": contornos de continentes + grilla (estilo alambre) */
+/** "dots": puntos de tierra, se ve el otro lado a través del globo
+ *  "lines": contornos de continentes + grilla */
 const LAND_STYLE: "dots" | "lines" = "dots";
 /** Separación entre puntos en grados (menos = más densos) */
 const DOT_STEP = 2.4;
@@ -70,21 +70,69 @@ function buildDots(step: number): [number, number][] {
   return out;
 }
 
+/** Bandera de Argentina inline: sin requests ni dependencias */
+function ArFlag() {
+  return (
+    <svg className="wire__flag" viewBox="0 0 16 12" aria-hidden="true">
+      <rect width="16" height="12" fill="#74acdf" />
+      <rect y="4" width="16" height="4" fill="#fff" />
+      <circle cx="8" cy="6" r="1.3" fill="#f6b40e" />
+    </svg>
+  );
+}
+
+function PinIcon() {
+  return (
+    <svg
+      className="wire__pin"
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="2"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      aria-hidden="true"
+    >
+      <path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z" />
+      <circle cx="12" cy="10" r="3" />
+    </svg>
+  );
+}
+
 const graticule = geoGraticule().step([15, 15])();
 const A: [number, number] = [ME.lng, ME.lat];
-const B: [number, number] = [VISITOR.lng, VISITOR.lat];
-const route = geoInterpolate(A, B);
-const lift = 0.05 + 0.22 * (geoDistance(A, B) / Math.PI);
+
+type Route = {
+  B: [number, number];
+  at: (t: number) => [number, number];
+  lift: number;
+  /** cantidad de puntos de la línea punteada */
+  count: number;
+};
+const makeRoute = (v: Visitor): Route => {
+  const B: [number, number] = [v.lng, v.lat];
+  const angle = geoDistance(A, B);
+  return {
+    B,
+    at: geoInterpolate(A, B),
+    lift: 0.05 + 0.22 * (angle / Math.PI),
+    count: Math.max(8, Math.round(angle * 26)),
+  };
+};
 
 export default function GlobeWire() {
   const palette = usePalette();
   const paletteRef = useRef(palette);
   paletteRef.current = palette;
 
+  const { visitor, status } = useVisitor();
+  const visitorRef = useRef<Visitor | null>(null);
+  visitorRef.current = visitor;
+  const arriveRef = useRef<() => void>(() => {});
+
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const meRef = useRef<HTMLSpanElement>(null);
   const userRef = useRef<HTMLSpanElement>(null);
-  const kmRef = useRef<HTMLSpanElement>(null);
   const scheduleRef = useRef<() => void>(() => {});
 
   useEffect(() => {
@@ -92,23 +140,32 @@ export default function GlobeWire() {
     const ctx = canvas.getContext("2d")!;
     const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
 
-    const f = pointAlong(FOCUS);
-    const view = { yaw: -f.lng, pitch: clamp(-f.lat, -75, 75) };
-    let progress = reduce ? 1 : 0;
+    // Arranca mirando a Chaco; cuando llega el visitante gira hacia la ruta
+    const view = { yaw: -ME.lng, pitch: clamp(-ME.lat, -75, 75) };
+    let rt: Route | null = null;
+    let progress = 0;
+    let inView = false;
+    let introStarted = false;
+    let touched = false;
+    let alive = true;
     let size = 0;
     let dpr = 1;
     const dotPts = LAND_STYLE === "dots" ? buildDots(DOT_STEP) : [];
     const dotBuf = new Float32Array(dotPts.length * 3);
 
+    // "center": la bandera queda centrada en el punto; "tip": la punta del pin toca el punto
     const place = (
       el: HTMLElement | null,
       x: number,
       y: number,
       visible: boolean,
       k = 1,
+      anchor: "center" | "tip" = "tip",
     ) => {
       if (!el) return;
-      el.style.transform = `translate(${x}px, ${y}px) translate(-50%, -150%)`;
+      el.style.transform = `translate(${x}px, ${y}px) translate(-50%, ${
+        anchor === "tip" ? "-100%" : "-50%"
+      })`;
       el.style.opacity = visible ? String(k) : "0";
     };
 
@@ -227,77 +284,39 @@ export default function GlobeWire() {
         return d < Math.PI / 2 || (1 + h) * Math.sin(d) > 1;
       };
 
-      const upto = Math.floor(progress * N);
-      const pts: { x: number; y: number; f: boolean }[] = [];
-      for (let i = 0; i <= upto; i++) {
-        const t = i / N;
-        const h = lift * Math.sin(Math.PI * t);
-        const [lng, lat] = route(t);
-        const [x, y] = toScreen(lng, lat, h);
-        pts.push({ x, y, f: isFront(lng, lat, h) });
-      }
-      if (progress > 0 && progress < 1) {
-        const h = lift * Math.sin(Math.PI * progress);
-        const [lng, lat] = route(progress);
-        const [x, y] = toScreen(lng, lat, h);
-        pts.push({ x, y, f: isFront(lng, lat, h) });
-      }
-
-      ctx.lineCap = "round";
-      ctx.lineJoin = "round";
-      for (const [w, a] of [
-        [5, 0.14],
-        [1.75, 1],
-      ] as const) {
-        ctx.lineWidth = w;
-        for (let i = 1; i < pts.length; i++) {
-          const s = pts[i - 1];
-          const e = pts[i];
-          ctx.strokeStyle = rgba(pal.primary, (s.f && e.f ? 1 : 0.22) * a);
+      // Línea de puntos sobre el círculo máximo; cada punto aparece cuando el recorrido llega a él
+      if (rt) {
+        const { at, lift, count } = rt;
+        for (let i = 1; i < count; i++) {
+          const t = i / count;
+          if (t > progress) break;
+          const h = lift * Math.sin(Math.PI * t);
+          const [lng, lat] = at(t);
+          const [x, y] = toScreen(lng, lat, h);
+          ctx.fillStyle = rgba(pal.primary, isFront(lng, lat, h) ? 1 : 0.22);
           ctx.beginPath();
-          ctx.moveTo(s.x, s.y);
-          ctx.lineTo(e.x, e.y);
-          ctx.stroke();
+          ctx.arc(x, y, 1.7, 0, TAU);
+          ctx.fill();
         }
       }
 
-      if (progress > 0 && progress < 1 && pts.length) {
-        const hd = pts[pts.length - 1];
-        ctx.fillStyle = rgba(pal.primary, hd.f ? 1 : 0.3);
-        ctx.beginPath();
-        ctx.arc(hd.x, hd.y, 3, 0, TAU);
-        ctx.fill();
-      }
+      /* ---------- Marcas: mi bandera y el pin del visitante (HTML, sin punto) ---------- */
+      const marks: [[number, number], HTMLElement | null, "center" | "tip"][] =
+        [[A, meRef.current, "center"]];
+      if (rt) marks.push([rt.B, userRef.current, "tip"]);
+      else place(userRef.current, 0, 0, false);
 
-      /* ---------- Pines + labels ---------- */
-      const pins: [[number, number], HTMLElement | null][] = [
-        [A, meRef.current],
-        [B, userRef.current],
-      ];
-      for (const [[lng, lat], el] of pins) {
+      for (const [[lng, lat], el, anchor] of marks) {
         const [x, y] = toScreen(lng, lat, 0);
-        const fr = geoDistance([lng, lat], center) < Math.PI / 2;
-        ctx.strokeStyle = rgba(pal.primary, fr ? 0.4 : 0.12);
-        ctx.lineWidth = 1;
-        ctx.beginPath();
-        ctx.arc(x, y, 9, 0, TAU);
-        ctx.stroke();
-        ctx.fillStyle = rgba(pal.primary, fr ? 1 : 0.3);
-        ctx.beginPath();
-        ctx.arc(x, y, 3.5, 0, TAU);
-        ctx.fill();
-        place(el, x, y, fr);
+        place(
+          el,
+          x,
+          y,
+          geoDistance([lng, lat], center) < Math.PI / 2,
+          1,
+          anchor,
+        );
       }
-
-      const [pl, pt] = route(0.5);
-      const [kx, ky] = toScreen(pl, pt, lift);
-      place(
-        kmRef.current,
-        kx,
-        ky + 8,
-        isFront(pl, pt, lift),
-        progress > 0.98 ? 1 : 0,
-      );
 
       canvas.style.opacity = "1";
     };
@@ -312,6 +331,63 @@ export default function GlobeWire() {
     };
     scheduleRef.current = schedule;
 
+    // Animación genérica: step(k) con k de 0 a 1, redibuja en cada frame
+    const tween = (ms: number, delay: number, step: (k: number) => void) => {
+      const t0 = performance.now() + delay;
+      const loop = (now: number) => {
+        if (!alive) return;
+        const k = clamp((now - t0) / ms, 0, 1);
+        step(k);
+        draw();
+        if (k < 1) requestAnimationFrame(loop);
+      };
+      requestAnimationFrame(loop);
+    };
+
+    // El recorrido se anima una vez: cuando hay visitante Y la card está en pantalla
+    const tryIntro = () => {
+      if (!rt || !inView || introStarted) return;
+      introStarted = true;
+      if (reduce) {
+        progress = 1;
+        schedule();
+        return;
+      }
+      tween(INTRO_MS, 300, (k) => {
+        progress = easeInOut(k);
+      });
+    };
+
+    // Llegó (o cambió) el visitante: arma la ruta y gira hacia ella
+    arriveRef.current = () => {
+      const v = visitorRef.current;
+      if (!v) return;
+      const near = haversineKm(ME, v) < NEAR_KM;
+      rt = near ? null : makeRoute(v);
+      progress = 0;
+      introStarted = false;
+
+      if (!touched) {
+        const f = near ? ME : pointBetween(ME, v, FOCUS);
+        const to = { yaw: -f.lng, pitch: clamp(-f.lat, -75, 75) };
+        const from = { ...view };
+        const dYaw = ((to.yaw - from.yaw + 540) % 360) - 180; // camino corto
+        if (reduce) {
+          view.yaw = to.yaw;
+          view.pitch = to.pitch;
+        } else {
+          tween(900, 0, (k) => {
+            if (touched) return;
+            const e = easeInOut(k);
+            view.yaw = from.yaw + dYaw * e;
+            view.pitch = from.pitch + (to.pitch - from.pitch) * e;
+          });
+        }
+      }
+      tryIntro();
+      schedule();
+    };
+
     const resize = () => {
       const w = canvas.clientWidth;
       if (!w) return;
@@ -325,34 +401,22 @@ export default function GlobeWire() {
     ro.observe(canvas);
     resize();
 
-    // El recorrido se anima una vez, cuando la card entra en pantalla
-    let introRaf = 0;
-    let io: IntersectionObserver | null = null;
-    if (!reduce) {
-      io = new IntersectionObserver(
-        ([e]) => {
-          if (!e.isIntersecting) return;
-          io?.disconnect();
-          const start = performance.now() + 300;
-          const step = (now: number) => {
-            const k = clamp((now - start) / INTRO_MS, 0, 1);
-            progress = easeInOut(k);
-            draw();
-            if (k < 1) introRaf = requestAnimationFrame(step);
-          };
-          introRaf = requestAnimationFrame(step);
-        },
-        { threshold: 0.3 },
-      );
-      io.observe(canvas);
-    }
+    const io = new IntersectionObserver(
+      ([e]) => {
+        inView = e.isIntersecting;
+        if (inView) tryIntro();
+      },
+      { threshold: 0.3 },
+    );
+    io.observe(canvas);
 
-    // Drag: único movimiento del globo
+    // Drag: único movimiento "manual" del globo
     let dragging = false;
     let lastX = 0;
     let lastY = 0;
     const down = (e: PointerEvent) => {
       dragging = true;
+      touched = true;
       lastX = e.clientX;
       lastY = e.clientY;
       canvas.style.cursor = "grabbing";
@@ -372,22 +436,34 @@ export default function GlobeWire() {
     canvas.addEventListener("pointerdown", down);
     window.addEventListener("pointermove", move, { passive: true });
     window.addEventListener("pointerup", up, { passive: true });
+    window.addEventListener("pointercancel", up, { passive: true });
+
+    // Si el visitante ya estaba resuelto (cache / navegación), arma la ruta ya
+    arriveRef.current();
 
     return () => {
+      alive = false;
       if (pending) cancelAnimationFrame(pending);
-      if (introRaf) cancelAnimationFrame(introRaf);
-      io?.disconnect();
+      io.disconnect();
       ro.disconnect();
       canvas.removeEventListener("pointerdown", down);
       window.removeEventListener("pointermove", move);
       window.removeEventListener("pointerup", up);
+      window.removeEventListener("pointercancel", up);
     };
   }, []);
 
-  // Cambio de tinte/tema: solo redibuja (no hay que recrear nada)
+  // Llegó el visitante
+  useEffect(() => {
+    arriveRef.current();
+  }, [visitor]);
+
+  // Cambio de tinte/tema: solo redibuja
   useEffect(() => {
     scheduleRef.current();
   }, [palette]);
+
+  const km = visitor ? haversineKm(ME, visitor) : null;
 
   return (
     <>
@@ -398,19 +474,20 @@ export default function GlobeWire() {
             className="wire__canvas"
             aria-label="Globo con la ruta entre Chaco y el visitante"
           />
-          <span ref={meRef} className="wire__label">
-            Chaco
+          <span
+            ref={meRef}
+            className="wire__label"
+            role="img"
+            aria-label="Chaco, Argentina"
+          >
+            <ArFlag />
           </span>
-          <span ref={userRef} className="wire__label">
-            <span className="lang-es">Vos</span>
-            <span className="lang-en">You</span>
-          </span>
-          <span ref={kmRef} className="wire__label wire__label--km">
-            {fmtKm(distanceKm)} km
+          <span ref={userRef} className="wire__label" aria-hidden="true">
+            <PinIcon />
           </span>
         </div>
       </div>
-      <GlobeMeta />
+      <GlobeMeta km={km} status={status} />
     </>
   );
 }

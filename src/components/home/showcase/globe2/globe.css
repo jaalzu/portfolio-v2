@@ -1,71 +1,10 @@
-.globe {
-  position: relative;
-  width: 100%;
-  max-width: 310px;
-  aspect-ratio: 1;
-  margin-inline: auto;
-  user-select: none;
-}
-
-.globe__canvas {
-  width: 100%;
-  height: 100%;
-  display: block;
-  cursor: grab;
-  /* permite scrollear la página verticalmente en mobile */
-  touch-action: pan-y;
-  opacity: 0;
-  transition: opacity 0.5s ease;
-}
-
-/* ---------- Océano transparente ----------
-   Dark: screen vuelve invisible lo negro. Light: multiply vuelve invisible lo blanco. */
-.globe__canvas--clear {
-  mix-blend-mode: screen;
-}
-:root[data-theme="light"] .globe__canvas--clear {
-  mix-blend-mode: screen;
-}
-
-/* ---------- Tags con CSS Anchor Positioning ---------- */
-.globe__tag {
-  display: none;
-  padding: 1px var(--space-2);
-  border: 1px solid var(--color-border-softer);
-  border-radius: var(--radius-full);
-  background: var(--color-surface-2);
-  color: var(--color-text);
-  font-family: var(--font-family-mono);
-  font-size: var(--text-xs);
-  line-height: var(--leading-normal);
-  letter-spacing: 0.01em;
-  white-space: nowrap;
-  pointer-events: none;
-}
-
-.globe__tag--km {
-  background: var(--color-primary);
-  border-color: transparent;
-  color: var(--color-surface-1);
-}
-
-@supports (top: anchor(top)) {
-  .globe__tag {
-    display: block;
-    position: absolute;
-    bottom: anchor(top);
-    left: anchor(center);
-    translate: -50% 0;
-    margin-bottom: var(--space-1);
-    transition: opacity 0.3s ease;
-  }
-}
-
-/* ---------- Footer ---------- */
+/* Footer de la card del globo */
 .globe__meta {
   display: flex;
   justify-content: center;
-  padding: var(--space-3) var(--space-4);
+  text-align: center;
+  text-wrap: balance;
+  padding: var(--space-1) var(--space-4);
   color: var(--color-text-muted);
   font-family: var(--font-family-mono);
   font-size: var(--text-sm);
@@ -74,11 +13,4 @@
 .globe__meta strong {
   color: var(--color-primary);
   font-weight: var(--font-weight-medium);
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .globe__canvas,
-  .globe__tag {
-    transition: none;
-  }
 }
