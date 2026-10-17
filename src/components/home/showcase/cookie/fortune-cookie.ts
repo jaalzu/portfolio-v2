@@ -60,12 +60,11 @@ function init(root: HTMLElement) {
 
   let stage = 0;
   let idx = 0;
-  let lastIdx = -1;
 
   const render = () => {
     const t = I18N[getLang()];
     const broken = root.hasAttribute("data-broken");
-    btn.setAttribute("aria-label", broken ? t.again : t.label);
+    btn.setAttribute("aria-label", broken ? t.opened : t.label);
     title.textContent = t.title;
     paperText.textContent = fortunes[getLang()]?.[idx] ?? "";
   };
@@ -94,28 +93,9 @@ function init(root: HTMLElement) {
     );
   };
 
-  const pickFortune = () => {
-    const len = fortunes.es.length;
-    do {
-      idx = Math.floor(Math.random() * len);
-    } while (idx === lastIdx && len > 1);
-    lastIdx = idx;
-  };
-
-  const restart = () => {
-    stage = 0;
-    root.dataset.stage = "0";
-    root.removeAttribute("data-broken");
-    paper.setAttribute("aria-hidden", "true");
-    render();
-  };
-
   btn.addEventListener("click", () => {
-    // ya abierta: un click más y vuelve a empezar
-    if (root.hasAttribute("data-broken")) {
-      restart();
-      return;
-    }
+    // ya abierta: no se vuelve a armar hasta recargar
+    if (root.hasAttribute("data-broken")) return;
 
     if (stage < MAX_CRACKS) {
       stage += 1;
@@ -124,7 +104,7 @@ function init(root: HTMLElement) {
       return;
     }
 
-    pickFortune();
+    idx = Math.floor(Math.random() * fortunes.es.length);
     root.setAttribute("data-broken", "");
     paper.setAttribute("aria-hidden", "false");
     render();

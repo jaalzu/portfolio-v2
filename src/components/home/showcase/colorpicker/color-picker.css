@@ -7,7 +7,7 @@
   display: inline-flex;
   gap: var(--gap);
   padding: var(--pad);
-  border: 1px solid var(--color-border-softer);
+  border: 1px solid var(--color-border-soft);
   border-radius: var(--radius-full);
   background: var(--color-surface-2);
 }

@@ -18,54 +18,50 @@
 .big-red {
   --size: 92px;
   --btn: var(--color-red);
-  --btn-dark: color-mix(in oklch, var(--btn) 55%, black);
-  --btn-light: color-mix(in oklch, var(--btn) 70%, white);
+  --btn-dark: color-mix(in oklch, var(--btn) 60%, black);
+  --ring: var(--color-border);
   -webkit-tap-highlight-color: transparent;
   touch-action: manipulation;
   position: relative;
   width: var(--size);
   height: var(--size);
   padding: 0;
-  border: 0;
+  border: 1px solid var(--color-border-softer);
   border-radius: 50%;
   cursor: pointer;
-  /* base/aro metálico */
-  background: color-mix(in oklch, var(--color-text-heading) 25%, transparent);
+  /* base: igual que el contenedor del picker */
+  background: var(--color-surface-2);
+  /* aro de 2px (como las casillas) + "tallo" de profundidad */
   box-shadow:
-    0 0 0 3px color-mix(in oklch, var(--color-text-heading) 35%, transparent),
-    0 6px 0 var(--btn-dark),
-    0 10px 14px rgb(0 0 0 / 0.35);
+    0 0 0 2px var(--ring),
+    0 6px 0 var(--ring),
+    0 6px 0 2px var(--ring);
   transition:
     transform 0.12s ease,
-    box-shadow 0.12s ease;
+    box-shadow 0.12s ease,
+    --ring 0.25s ease;
 }
 
-/* la tapa roja */
+/* la tapa: plana, con borde fino en vez de degradado */
 .big-red::before {
   content: "";
   position: absolute;
   inset: 6px;
   border-radius: 50%;
-  background: radial-gradient(
-    circle at 35% 30%,
-    var(--btn-light),
-    var(--btn) 55%,
-    var(--btn-dark)
-  );
-  box-shadow: inset 0 -4px 8px rgb(0 0 0 / 0.25);
+  background: var(--btn);
+  box-shadow: inset 0 0 0 1px var(--btn-dark);
   transition: transform 0.12s ease;
 }
 
 .big-red[data-pressing="true"] {
   transform: translateY(5px);
   box-shadow:
-    0 0 0 3px color-mix(in oklch, var(--color-text-heading) 35%, transparent),
-    0 1px 0 var(--btn-dark),
-    0 3px 6px rgb(0 0 0 / 0.35);
+    0 0 0 2px var(--ring),
+    0 1px 0 var(--ring),
+    0 1px 0 2px var(--ring);
   transition:
     transform 1.5s cubic-bezier(0.55, 0, 0.25, 1),
     box-shadow 1.5s cubic-bezier(0.55, 0, 0.25, 1);
-  pointer-events: none; /* ya no se puede volver a clickear */
 }
 
 .big-red[data-pressing="true"]::before {
@@ -100,7 +96,7 @@
   align-items: center;
   gap: var(--space-2);
   padding: var(--space-2) var(--space-4);
-  border: 1px solid var(--color-border-soft);
+  border: 1px solid var(--color-border-softer);
   border-radius: var(--radius-full);
   background: var(--color-surface-2);
   color: var(--color-text-heading);

@@ -1,5 +1,6 @@
 ---
 import ThemeToggle from "../ui/ThemeToggle.tsx";
+import Tooltip from "../ui/Tooltip.astro";
 import "./hero.css";
 
 const copy = {
@@ -22,13 +23,9 @@ const copy = {
 
 <div class="top-bar reveal reveal--after" style="--i: 0">
   <p class="hero-identity__name">
-    <a class="name-tooltip" href="/">
-      <span class="name-tooltip__text">Javier Alzú</span>
-      <span class="name-tooltip__bubble" role="tooltip">
-        <span class="lang-es">un humano.</span>
-        <span class="lang-en">a human.</span>
-      </span>
-    </a>
+    <Tooltip text="un humano." textEn="a human." placement="bottom" align="start">
+      <a class="name-tooltip" href="/">Javier Alzú</a>
+    </Tooltip>
   </p>
   <div class="top-bar__actions">
     <ThemeToggle client:load />

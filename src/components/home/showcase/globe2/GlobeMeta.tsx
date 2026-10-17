@@ -1,13 +1,14 @@
+// GlobeMeta.tsx
 import { NEAR_KM, fmtKm } from "./globe-utils";
+import type { GlobeTexts, Lang } from "./globe-texts";
 
 interface Props {
-  /** null = todavía no se sabe */
   km: number | null;
   status?: "loading" | "ready" | "unavailable";
+  texts: Record<Lang, GlobeTexts>;
 }
 
-export default function GlobeMeta({ km, status = "ready" }: Props) {
-  // Todavía consultando: reserva el espacio para que la card no salte
+export default function GlobeMeta({ km, status = "ready", texts }: Props) {
   if (status === "loading") {
     return (
       <div className="globe__meta" aria-hidden="true">
@@ -16,39 +17,28 @@ export default function GlobeMeta({ km, status = "ready" }: Props) {
     );
   }
 
-  // Sin ubicación del visitante: me presento
-  if (status === "unavailable" || km === null) {
-    return (
-      <div className="globe__meta">
-        <span className="lang-es">Soy de Chaco, Argentina</span>
-        <span className="lang-en">I'm from Chaco, Argentina</span>
-      </div>
-    );
-  }
-
-  if (km < NEAR_KM) {
-    return (
-      <div className="globe__meta">
-        <span className="lang-es">
-          Soy de Chaco, Argentina. Parece que estás cerca.
-        </span>
-        <span className="lang-en">
-          I'm from Chaco, Argentina. Looks like you're nearby.
-        </span>
-      </div>
-    );
-  }
+  const langs = Object.keys(texts) as Lang[];
 
   return (
     <div className="globe__meta">
-      <span className="lang-es">
-        Soy de Chaco, Argentina, a unos <strong>{fmtKm(km)} km</strong> de vos
-        según tu IP.
-      </span>
-      <span className="lang-en">
-        I'm from Chaco, Argentina, roughly <strong>{fmtKm(km, ",")} km</strong>{" "}
-        from you, based on your IP.
-      </span>
+      {langs.map((l) => {
+        const t = texts[l];
+        return (
+          <span key={l} className={`lang-${l}`}>
+            {status === "unavailable" || km === null ? (
+              t.unavailable
+            ) : km < NEAR_KM ? (
+              t.near
+            ) : (
+              <>
+                {t.far.before}
+                <strong>{fmtKm(km, t.thousands)} km</strong>
+                {t.far.after}
+              </>
+            )}
+          </span>
+        );
+      })}
     </div>
   );
 }

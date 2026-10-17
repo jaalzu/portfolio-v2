@@ -69,45 +69,64 @@ const CACHE_KEY = "visitor-geo";
 let visitorPromise: Promise<Visitor | null> | null = null;
 
 /** Coordenadas válidas y que no sean (0,0): muchas APIs devuelven eso cuando no saben */
-const validCoords = (v: any): v is Visitor =>
-  v &&
-  Number.isFinite(v.lat) &&
-  Number.isFinite(v.lng) &&
-  Math.abs(v.lat) <= 90 &&
-  Math.abs(v.lng) <= 180 &&
-  !(v.lat === 0 && v.lng === 0);
+const validCoords = (v: unknown): v is Visitor => {
+  if (typeof v !== "object" || v === null) return false;
+  const { lat, lng } = v as Record<string, unknown>;
+  return (
+    typeof lat === "number" &&
+    typeof lng === "number" &&
+    Number.isFinite(lat) &&
+    Number.isFinite(lng) &&
+    Math.abs(lat) <= 90 &&
+    Math.abs(lng) <= 180 &&
+    !(lat === 0 && lng === 0)
+  );
+};
+
+function readCache(): Visitor | null {
+  try {
+    const raw = sessionStorage.getItem(CACHE_KEY);
+    const v: unknown = raw ? JSON.parse(raw) : null;
+    return validCoords(v) ? v : null;
+  } catch {
+    return null; // storage bloqueado o JSON roto
+  }
+}
+
+function writeCache(v: Visitor) {
+  try {
+    sessionStorage.setItem(CACHE_KEY, JSON.stringify(v));
+  } catch {
+    /* storage no disponible: no pasa nada */
+  }
+}
 
 function fetchVisitor(): Promise<Visitor | null> {
   visitorPromise ??= (async () => {
-    // Solo en desarrollo, para probar: ?geo=40.41,-3.70
     if (import.meta.env.DEV) {
       const q = new URLSearchParams(location.search).get("geo");
       if (q) {
         const [lat, lng] = q.split(",").map(Number);
-        if (validCoords({ lat, lng })) return { lat, lng };
+        const v = { lat, lng };
+        if (validCoords(v)) return v;
       }
     }
-    try {
-      const cached = sessionStorage.getItem(CACHE_KEY);
-      if (cached) {
-        const v = JSON.parse(cached);
-        if (validCoords(v)) return v as Visitor;
-      }
-    } catch {}
+
+    const cached = readCache();
+    if (cached) return cached;
 
     const ctrl = new AbortController();
     const timeout = setTimeout(() => ctrl.abort(), 4000);
     try {
       const res = await fetch(GEO_URL, { signal: ctrl.signal });
       if (!res.ok) return null;
-      const d = await res.json();
-      const lat = parseFloat(d.latitude);
-      const lng = parseFloat(d.longitude);
-      const v: Visitor = { lat, lng };
+      const d: { latitude?: string; longitude?: string } = await res.json();
+      const v = {
+        lat: parseFloat(d.latitude ?? ""),
+        lng: parseFloat(d.longitude ?? ""),
+      };
       if (!validCoords(v)) return null;
-      try {
-        sessionStorage.setItem(CACHE_KEY, JSON.stringify(v));
-      } catch {}
+      writeCache(v);
       return v;
     } catch {
       return null; // adblock, sin red, timeout…
@@ -175,12 +194,18 @@ function resolveToken(name: string): RGB {
 export interface Palette {
   primary: RGB;
   muted: RGB;
+  border: RGB;
+  borderSoft: RGB;
+  surface: RGB;
 }
 
 function readPalette(): Palette {
   return {
     primary: resolveToken("--color-primary"),
     muted: resolveToken("--color-text-muted"),
+    border: resolveToken("--color-border"),
+    borderSoft: resolveToken("--color-border-softer"),
+    surface: resolveToken("--color-surface-2"),
   };
 }
 

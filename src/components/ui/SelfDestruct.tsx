@@ -571,8 +571,8 @@ export default function SelfDestruct() {
           index={told ? 1 : 0}
           items={[
             <>
-              <span className="lang-es">No aprietes el botón</span>
-              <span className="lang-en">Don't push the button</span>
+              <span className="lang-es">No presionar</span>
+              <span className="lang-en">Don't push</span>
             </>,
             <>
               <span className="lang-es">¡Te lo dije!</span>

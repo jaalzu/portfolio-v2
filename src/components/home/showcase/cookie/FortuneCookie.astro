@@ -30,10 +30,10 @@ const defaults = {
     "La paciencia es amarga, pero su fruto es dulce.",
     "Quien mueve una montaña empieza cargando piedras pequeñas.",
     "Lo que hoy te cuesta esfuerzo, mañana será tu fortaleza.",
-    "La puerta que buscás se abre desde adentro: empezá.",
+    "Lo que buscás también te está buscando a vos.",
     "Un corazón en calma vale más que un tesoro.",
     "Lo que sembrás con constancia, lo cosechás con alegría.",
-    "No esperes el momento perfecto: tomá el momento y hacelo perfecto.",
+    "Confiá en tu instinto.",
     "Las grandes obras nacen de pequeños comienzos.",
   ],
   en: [
@@ -44,10 +44,11 @@ const defaults = {
     "Patience is bitter, but its fruit is sweet.",
     "He who moves a mountain begins by carrying away small stones.",
     "What costs you effort today will be your strength tomorrow.",
-    "The door you are looking for opens from the inside: begin.",
+    "What you are looking for is also looking for you.",
+
     "A calm heart is worth more than a treasure.",
     "What you sow with constancy, you reap with joy.",
-    "Don't wait for the perfect moment: take the moment and make it perfect.",
+    "Trust your instincts.",
     "Great works are born of small beginnings.",
   ],
 } as const;
@@ -116,7 +117,8 @@ const { fortunes = defaults } = Astro.props;
               <g class="crack crack-1">
                 <path
                   pathLength="1"
-                  d="M 140.5 74.7 L 143.5 68.6 L 141.8 63.4"></path>
+                  d="M 140.5 74.7 L 143.5 68.6 L 141.8 63.4"
+                ></path>
                 <path pathLength="1" d="M 143.5 68.6 L 149.2 67.8"></path>
               </g>
               <g class="crack crack-2">
@@ -126,10 +128,12 @@ const { fortunes = defaults } = Astro.props;
               <g class="crack crack-3">
                 <path
                   pathLength="1"
-                  d="M 138.7 95.6 L 132.7 99.1 L 130.9 105.2"></path>
+                  d="M 138.7 95.6 L 132.7 99.1 L 130.9 105.2"
+                ></path>
                 <path
                   pathLength="1"
-                  d="M 146.2 113.9 L 153.6 112.2 L 156.2 107.0"></path>
+                  d="M 146.2 113.9 L 153.6 112.2 L 156.2 107.0"
+                ></path>
               </g>
             </g>
 
@@ -139,19 +143,22 @@ const { fortunes = defaults } = Astro.props;
                 cx="142.2"
                 cy="66.0"
                 r="1.2"
-                style="--dx:-9px;--dy:10px"></circle>
+                style="--dx:-9px;--dy:10px"
+              ></circle>
               <circle
                 class="crumb"
                 cx="143.1"
                 cy="70.4"
                 r="1.2"
-                style="--dx:10px;--dy:12px"></circle>
+                style="--dx:10px;--dy:12px"
+              ></circle>
               <circle
                 class="crumb"
                 cx="141.4"
                 cy="73.0"
                 r="1.2"
-                style="--dx:-6px;--dy:14px"></circle>
+                style="--dx:-6px;--dy:14px"
+              ></circle>
             </g>
             <g class="crumbs crumbs-2">
               <circle
@@ -159,19 +166,22 @@ const { fortunes = defaults } = Astro.props;
                 cx="142.7"
                 cy="60.8"
                 r="1.2"
-                style="--dx:-10px;--dy:8px"></circle>
+                style="--dx:-10px;--dy:8px"
+              ></circle>
               <circle
                 class="crumb"
                 cx="144.0"
                 cy="58.2"
                 r="1.2"
-                style="--dx:9px;--dy:6px"></circle>
+                style="--dx:9px;--dy:6px"
+              ></circle>
               <circle
                 class="crumb"
                 cx="141.8"
                 cy="63.4"
                 r="1.2"
-                style="--dx:-4px;--dy:12px"></circle>
+                style="--dx:-4px;--dy:12px"
+              ></circle>
             </g>
             <g class="crumbs crumbs-3">
               <circle
@@ -179,19 +189,22 @@ const { fortunes = defaults } = Astro.props;
                 cx="134.8"
                 cy="97.8"
                 r="1.2"
-                style="--dx:-10px;--dy:10px"></circle>
+                style="--dx:-10px;--dy:10px"
+              ></circle>
               <circle
                 class="crumb"
                 cx="150.1"
                 cy="113.1"
                 r="1.2"
-                style="--dx:10px;--dy:9px"></circle>
+                style="--dx:10px;--dy:9px"
+              ></circle>
               <circle
                 class="crumb"
                 cx="131.8"
                 cy="103.0"
                 r="1.2"
-                style="--dx:-8px;--dy:8px"></circle>
+                style="--dx:-8px;--dy:8px"
+              ></circle>
             </g>
           </g>
         </svg>

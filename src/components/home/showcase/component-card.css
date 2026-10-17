@@ -24,10 +24,12 @@
   border: 1px solid transparent;
   border-radius: var(--radius-base);
   border-color: var(--color-border-softer);
+  box-shadow: var(--shadow-card);
   height: 100%;
   transition:
     background-color var(--transition-base),
-    border-color var(--transition-base);
+    border-color var(--transition-base),
+    box-shadow var(--transition-base);
 }
 
 :root[data-tint] .cc {

@@ -1,7 +1,7 @@
 .pwall {
-  --pw: clamp(145px, 26vw, 175px); /* un poco más grandes (antes 160 max) */
+  --pw: clamp(145px, 26vw, 175px);
   --gap: 48px;
-  --light: oklch(0.9 0.13 85);
+  --light: oklch(0.9 0.13 85); /* sin tinte: luz cálida normal */
   --paper: #fff; /* las polaroids son siempre blancas */
   display: flex;
   flex-direction: column;
@@ -9,6 +9,7 @@
   height: 100%;
 }
 
+/* con tinte, las luces toman el color del sistema */
 :root[data-tint] .pwall {
   --light: var(--color-primary);
   --paper: color-mix(in oklch, #fff 85%, var(--color-primary));
@@ -25,7 +26,7 @@
 /* el tendal completo: cuerda + luces + fotos se mueven juntos */
 .pwall__track {
   position: absolute;
-  top: var(--space-5);
+  top: var(--space-8);
   left: 0;
   display: flex;
   align-items: flex-start;
@@ -35,38 +36,136 @@
   will-change: transform;
 }
 
-/* cuerda y luces: cubren todo el largo de la tira */
+/* cuerda: cubre todo el largo de la tira. Los focos los genera el JS */
 .pwall__string {
   position: absolute;
   top: 0;
   left: 0;
   right: 0;
   height: 1px;
+  z-index: 1; /* por encima de las fotos (el brillo las ilumina), debajo de la pinza */
+  pointer-events: none;
   background: var(--color-border);
 }
 
-.pwall__string::after {
-  content: "";
+/* ---------- foco navideño (chiquito: lo que se nota es la luz) ---------- */
+.pwall__bulb {
   position: absolute;
-  inset: -3px 0 auto 0;
-  height: 7px;
-  background: radial-gradient(circle, var(--light) 0 2.5px, transparent 3px) 0
-    0 / 64px 7px repeat-x;
-  filter: drop-shadow(0 0 7px var(--light));
-  animation: pwall-twinkle 3.2s ease-in-out infinite;
+  bottom: 0; /* antes: top: 0 → ahora se apoya sobre la cuerda */
+  width: 6px;
+  height: 11px;
+  translate: -50% 0;
+  scale: 1 -1; /* da vuelta el foco: casquillo abajo, ampolla arriba */
 }
 
-@keyframes pwall-twinkle {
+/* casquillo */
+.pwall__bulb::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 50%;
+  width: 4px;
+  height: 3px;
+  translate: -50% 0;
+  border-radius: 1px 1px 2px 2px;
+  background: color-mix(
+    in oklch,
+    var(--color-text-muted) 60%,
+    var(--color-surface-1)
+  );
+}
+
+/* ampolla en gota: angosta arriba, redonda abajo (apagada = vidrio oscuro teñido) */
+.pwall__glass {
+  position: absolute;
+  top: 2px;
+  left: 0;
+  width: 6px;
+  height: 9px;
+  border-radius: 35% 35% 50% 50% / 25% 25% 75% 75%;
+  background: color-mix(in oklch, var(--light) 22%, var(--color-surface-3));
+}
+
+/* capa encendida + halo. Se anima solo su opacidad */
+.pwall__glass::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: color-mix(in oklch, var(--light) 70%, #fff);
+  box-shadow:
+    0 0 5px 1px var(--light),
+    0 0 14px 4px color-mix(in oklch, var(--light) 70%, transparent),
+    0 0 30px 9px color-mix(in oklch, var(--light) 35%, transparent);
+  opacity: 1;
+}
+
+/* ---------- secuencias ---------- */
+.pwall[data-lights="chase"] .pwall__glass::before {
+  animation: bulb-chase 1.2s linear infinite;
+  animation-delay: calc(var(--ph) * -1.2s);
+}
+.pwall[data-lights="alt"] .pwall__glass::before {
+  animation: bulb-alt 1.4s steps(1, end) infinite;
+  animation-delay: calc(var(--p) * -0.7s);
+}
+.pwall[data-lights="wave"] .pwall__glass::before {
+  animation: bulb-wave 2.4s ease-in-out infinite;
+  animation-delay: calc(var(--ph) * -2.4s);
+}
+.pwall[data-lights="breathe"] .pwall__glass::before {
+  animation: bulb-wave 3.2s ease-in-out infinite;
+}
+.pwall[data-lights="blink"] .pwall__glass::before {
+  animation: bulb-alt 1.1s steps(1, end) infinite;
+}
+.pwall[data-lights="twinkle"] .pwall__glass::before {
+  animation: bulb-twinkle calc(1.4s + var(--r) * 2.2s) ease-in-out infinite;
+  animation-delay: calc(var(--r) * -3s);
+}
+.pwall[data-lights="off"] .pwall__glass::before {
+  opacity: 0;
+}
+
+@keyframes bulb-chase {
   0%,
+  20% {
+    opacity: 1;
+  }
+  35%,
   100% {
+    opacity: 0.1;
+  }
+}
+@keyframes bulb-alt {
+  0% {
     opacity: 1;
   }
   50% {
-    opacity: 0.85;
+    opacity: 0.08;
+  }
+}
+@keyframes bulb-wave {
+  0%,
+  100% {
+    opacity: 0.12;
+  }
+  50% {
+    opacity: 1;
+  }
+}
+@keyframes bulb-twinkle {
+  0%,
+  100% {
+    opacity: 0.15;
+  }
+  45%,
+  55% {
+    opacity: 1;
   }
 }
 
-/* polaroid colgada (en flujo normal, sin posicionar por JS) */
+/* ---------- polaroid colgada ---------- */
 .pwall__item {
   position: relative;
   flex-shrink: 0;
@@ -110,9 +209,81 @@
   aspect-ratio: 1;
   object-fit: cover;
 }
+/* ---------- footer: "Galería" + controles de luces al final ---------- */
+.pwall .cc__footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.pwall__controls {
+  display: flex;
+  align-items: center;
+  margin-left: auto;
+  /* el área táctil es de 44px: se compensa para no agrandar el footer
+     ni alejar el icono del borde */
+  margin-block: calc(var(--space-3) * -1);
+  margin-right: calc(var(--space-3) * -1);
+}
+
+/* separador finito y opaco */
+.pwall__divider {
+  width: 1px;
+  height: var(--space-4);
+  background: var(--color-border-softer);
+}
+
+/* área táctil de 44×44; el icono es más chico y queda centrado */
+.pwall__lights {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius-full);
+  background: none;
+  color: var(--color-text-muted);
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  transition:
+    color var(--transition-base),
+    opacity var(--transition-base);
+}
+.pwall__lights:hover {
+  color: var(--light);
+}
+.pwall__lights:focus-visible {
+  outline: var(--focus-ring-width) solid var(--color-focus);
+  outline-offset: calc(var(--focus-ring-offset) * -4);
+}
+
+/* apagadas: el botón de modo se atenúa y el de power queda marcado */
+.pwall[data-lights="off"] .pwall__lights[data-lights-btn] {
+  opacity: var(--opacity-muted);
+}
+.pwall__lights[data-lights-power][aria-pressed="false"] {
+  color: var(--color-text-disabled);
+}
+
+/* iconos: public/lightbulb.svg y public/power.svg como máscara, heredan el color */
+.pwall__lights-icon,
+.pwall__power-icon {
+  width: 1.35rem;
+  height: 1.35rem;
+  background: currentColor;
+}
+.pwall__lights-icon {
+  -webkit-mask: url("/lightbulb.svg") center / contain no-repeat;
+  mask: url("/lightbulb.svg") center / contain no-repeat;
+}
+.pwall__power-icon {
+  -webkit-mask: url("/power.svg") center / contain no-repeat;
+  mask: url("/power.svg") center / contain no-repeat;
+}
 
 @media (prefers-reduced-motion: reduce) {
-  .pwall__string::after {
-    animation: none;
+  .pwall .pwall__glass::before {
+    animation: none !important;
   }
 }

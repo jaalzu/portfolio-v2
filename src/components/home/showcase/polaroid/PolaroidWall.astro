@@ -1,5 +1,6 @@
 ---
 import { Image } from "astro:assets";
+import Tooltip from "@/components/ui/Tooltip.astro";
 import "../../showcase/component-card.css";
 import "./polaroid-wall.css";
 import bus from "@/assets/pwall/bus.jpg";
@@ -51,6 +52,36 @@ const strip = Array.from({ length: REPEAT }, (_, r) =>
   <div class="cc__footer">
     <span class="lang-es">Galería</span>
     <span class="lang-en">Gallery</span>
+    <div class="pwall__controls">
+      <Tooltip
+        text="Secuencia"
+        textEn="Sequence"
+        placement="top"
+        align="center"
+      >
+        <button
+          type="button"
+          class="pwall__lights"
+          data-lights-btn
+          aria-label="Secuencia / Sequence"
+        >
+          <span class="pwall__lights-icon" aria-hidden="true"></span>
+        </button>
+      </Tooltip>
+      <span class="pwall__divider" aria-hidden="true"></span>
+      <Tooltip placement="top" align="center">
+        <button
+          type="button"
+          class="pwall__lights"
+          data-lights-power
+          aria-pressed="true"
+          aria-label="Off"
+        >
+          <span class="pwall__power-icon" aria-hidden="true"></span>
+        </button>
+        <span slot="content" data-power-text>Off</span>
+      </Tooltip>
+    </div>
   </div>
 </div>
 

@@ -2,6 +2,7 @@
  * polaroid-wall.ts
  * Scroll horizontal con la rueda del mouse, con inercia y bucle sin saltos.
  * Las polaroids cuelgan de su pinza y se balancean como péndulos al moverse la tira.
+ * Luces navideñas de un solo color (--light) con secuencias; el botón las rota.
  * Se importa desde PolaroidWall.astro.
  */
 
@@ -13,6 +14,21 @@ const LEAN = 0.0001; // cuánto se inclina hacia atrás mientras la tira se muev
 const MAX = 0.21; // ángulo máximo en radianes (~15°): "levemente"
 const L = 120; // largo del péndulo en px
 
+// ---- luces ----
+const GROUP = 12; // los patrones se repiten cada 12 focos (divisible por 2, 3, 4, 6)
+const BULBS_PER_PHOTO = 2; // focos por foto (aprox.; se redondea a múltiplos de GROUP)
+
+type Preset = { es: string; en: string; anim: string };
+const PRESETS: Preset[] = [
+  { es: "Fija", en: "Steady", anim: "steady" },
+  { es: "Persecución", en: "Chase", anim: "chase" },
+  { es: "Alternadas", en: "Alternate", anim: "alt" },
+  { es: "Ola", en: "Wave", anim: "wave" },
+  { es: "Respirar", en: "Breathe", anim: "breathe" },
+  { es: "Parpadeo", en: "Blink", anim: "blink" },
+  { es: "Titilar", en: "Twinkle", anim: "twinkle" },
+];
+
 function initPolaroidWall() {
   document.querySelectorAll<HTMLElement>("[data-pwall]").forEach((wall) => {
     if (wall.dataset.ready) return;
@@ -20,6 +36,10 @@ function initPolaroidWall() {
 
     const stage = wall.querySelector<HTMLElement>(".pwall__stage")!;
     const track = wall.querySelector<HTMLElement>("[data-track]")!;
+    const string = wall.querySelector<HTMLElement>(".pwall__string")!;
+    const btn = wall.querySelector<HTMLButtonElement>("[data-lights-btn]");
+    const power = wall.querySelector<HTMLButtonElement>("[data-lights-power]");
+    const powerText = wall.querySelector<HTMLElement>("[data-power-text]");
     const items = track.querySelectorAll(".pwall__item");
     const repeat = Number(wall.dataset.repeat) || 4;
     const per = items.length / repeat;
@@ -55,6 +75,78 @@ function initPolaroidWall() {
       return step * per;
     };
 
+    // ---------- luces ----------
+    let preset = 0;
+    let on = true;
+    let builtKey = "";
+
+    const applyPreset = () => {
+      const p = PRESETS[preset];
+      wall.dataset.lights = on ? p.anim : "off";
+      if (btn) {
+        btn.setAttribute(
+          "aria-label",
+          `Secuencia / Sequence: ${p.es} / ${p.en}`,
+        );
+      }
+      if (power) {
+        power.setAttribute("aria-label", on ? "Off" : "On");
+        power.setAttribute("aria-pressed", String(on));
+      }
+      if (powerText) powerText.textContent = on ? "Off" : "On";
+    };
+
+    const buildBulbs = () => {
+      const c = cycle();
+      const first = items[0] as HTMLElement;
+      const pin0 = first.offsetLeft + first.offsetWidth / 2;
+      // cantidad por ciclo: múltiplo de GROUP para que el bucle no tenga costura
+      const count = Math.max(
+        GROUP,
+        Math.round((per * BULBS_PER_PHOTO) / GROUP) * GROUP,
+      );
+      const sp = c / count;
+      const total = track.offsetWidth;
+
+      // si nada cambió, no reconstruimos (así no se reinician las animaciones)
+      const key = `${sp.toFixed(2)}|${total}`;
+      if (key === builtKey) return;
+      builtKey = key;
+
+      const kMin = Math.floor(-pin0 / sp - 0.5);
+      const kMax = Math.ceil((total - pin0) / sp);
+
+      string.textContent = "";
+      const frag = document.createDocumentFragment();
+
+      for (let k = kMin; k <= kMax; k++) {
+        const x = pin0 + (k + 0.5) * sp; // justo entre pinzas
+        if (x < 0 || x > total) continue;
+        const idx = ((k % GROUP) + GROUP) % GROUP;
+        const el = document.createElement("i");
+        el.className = "pwall__bulb";
+        el.style.left = `${x}px`;
+        el.style.setProperty("--ph", (idx / GROUP).toFixed(4)); // fase 0..1
+        el.style.setProperty("--p", String(idx % 2)); // paridad
+        el.style.setProperty("--r", ((idx * 0.618034) % 1).toFixed(3)); // "azar" estable
+        el.innerHTML = '<b class="pwall__glass"></b>';
+        frag.appendChild(el);
+      }
+      string.appendChild(frag);
+    };
+
+    btn?.addEventListener("click", () => {
+      preset = (preset + 1) % PRESETS.length;
+      on = true;
+      applyPreset();
+    });
+
+    power?.addEventListener("click", () => {
+      on = !on;
+      applyPreset();
+    });
+
+    // ---------- tira ----------
     const render = () => {
       const c = cycle();
       const x = ((current % c) + c) % c;
@@ -120,7 +212,12 @@ function initPolaroidWall() {
     };
 
     render();
-    addEventListener("resize", render);
+    buildBulbs();
+    applyPreset();
+    addEventListener("resize", () => {
+      render();
+      buildBulbs();
+    });
 
     // la rueda solo actúa con el mouse encima
     stage.addEventListener(
