@@ -1,0 +1,185 @@
+/* ==========================================================================
+   Contenedor: tarjeta lisa a lo ancho (borde suave, sin grilla)
+   ========================================================================== */
+.rxc {
+  position: relative;
+  z-index: 1;
+  grid-column: 1 / -1; /* por si queda dentro de .components-grid */
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2) var(--space-4);
+  padding: var(--space-3) var(--space-4);
+  border: 1px solid
+    color-mix(in oklch, var(--color-border-soft) 55%, transparent);
+  border-radius: var(--radius-base);
+  background: var(--color-surface-2);
+}
+
+.rxc__text {
+  margin: 0;
+  font-family: var(--font-family-enfasis);
+  font-size: var(--text-base);
+  font-weight: var(--font-weight-regular);
+  line-height: var(--leading-tight);
+  color: var(--color-text);
+}
+
+/* ==========================================================================
+   Pills (medidas de la referencia: h-8, gap-1.5, pl-2 pr-2.5, 13px/500)
+   ========================================================================== */
+.rxp-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+}
+
+.rxp {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 34px;
+  padding: 0 10px 0 var(--space-2);
+  border: 1px solid var(--color-border-softer);
+  border-radius: var(--radius-full);
+  background: transparent;
+  color: var(--color-text);
+  font: inherit;
+  font-size: 15px;
+  font-weight: var(--font-weight-medium);
+  line-height: 1;
+  cursor: pointer;
+  outline: none;
+  user-select: none;
+  -webkit-tap-highlight-color: transparent;
+  touch-action: manipulation;
+  transition:
+    background-color 200ms ease,
+    border-color 200ms ease,
+    box-shadow 200ms ease;
+}
+
+.rxp[aria-pressed="true"] {
+  border-color: color-mix(in oklch, var(--color-primary) 55%, transparent);
+  background: color-mix(in oklch, var(--color-primary) 12%, transparent);
+  box-shadow: 0 0 0 1px
+    color-mix(in oklch, var(--color-primary) 30%, transparent);
+}
+.rxp:focus-visible {
+  outline: 2px solid var(--color-primary);
+  outline-offset: 2px;
+}
+
+/* caja del emoji: 24px (el emoji de 120px se escala dentro, ver emojis.css) */
+.rxp__emoji {
+  position: relative;
+  flex: none;
+  width: 25px;
+  height: 25px;
+}
+
+/* ---- número que "rueda" ---- */
+.rxp__num {
+  position: relative;
+  display: inline-flex;
+  justify-content: center;
+  height: 1.25em;
+  min-width: 1ch;
+  overflow: hidden;
+  font-variant-numeric: tabular-nums;
+}
+.rxp__digit {
+  display: inline-block;
+  line-height: 1.25em;
+}
+.rxp__digit--out {
+  position: absolute;
+  inset: 0;
+  text-align: center;
+}
+.rxp__digit--in[data-dir="1"] {
+  animation: rxp-in-up 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.rxp__digit--in[data-dir="-1"] {
+  animation: rxp-in-down 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.rxp__digit--out[data-dir="1"] {
+  animation: rxp-out-up 0.28s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+.rxp__digit--out[data-dir="-1"] {
+  animation: rxp-out-down 0.28s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+@keyframes rxp-in-up {
+  from {
+    opacity: 0;
+    transform: translateY(100%);
+  }
+}
+@keyframes rxp-in-down {
+  from {
+    opacity: 0;
+    transform: translateY(-100%);
+  }
+}
+@keyframes rxp-out-up {
+  to {
+    opacity: 0;
+    transform: translateY(-100%);
+  }
+}
+@keyframes rxp-out-down {
+  to {
+    opacity: 0;
+    transform: translateY(100%);
+  }
+}
+
+/* ---- partículas al activar ---- */
+.rxp__burst {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+.rxp__dot {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 4px;
+  height: 4px;
+  margin: -2px 0 0 -2px;
+  border-radius: 50%;
+  background: red;
+  opacity: 0;
+  animation: rxp-burst 0.6s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+.rxp__dot:nth-child(even) {
+  background: var(--color-primary);
+}
+@keyframes rxp-burst {
+  0% {
+    opacity: 0;
+    transform: translate(0, 0) scale(0.4);
+  }
+  25% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+    transform: translate(var(--tx), var(--ty)) scale(0.4);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .rxp,
+  .rxp__digit,
+  .rxp__dot {
+    animation: none !important;
+    transition: none;
+  }
+  .rxp__digit--out {
+    display: none;
+  }
+}

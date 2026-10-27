@@ -13,6 +13,8 @@ import ColorPicker from "../components/home/showcase/colorpicker/ColorPicker.tsx
 import Flashlight from "../components/home/showcase/flashlight/Flashlight.tsx";
 import FortuneCookie from "../components/home/showcase/cookie/FortuneCookie.astro";
 import SelfDestruct from "../components/ui/SelfDestruct.tsx";
+import Reactions from "../components/home/showcase/reactions/Reactions.tsx";
+
 import GlobeWire from "../components/home/showcase/globe2/GlobeWire.tsx";
 const copy = {
   es: {
@@ -157,6 +159,10 @@ const projects = [
           <PolaroidWall />
         </ComponentCard>
       </div>
+
+      <div class="reactions-row">
+        <Reactions client:visible />
+      </div>
     </Section>
   </main>
   <Footer coverSrc="./portft1.webp" email="javieralzuu@gmail.com" />
@@ -188,9 +194,11 @@ const projects = [
     grid-auto-flow: dense;
     gap: var(--space-4);
     margin-top: var(--space-4);
+    margin-bottom: var(--space-4);
+  }
+  .reactions-row {
     margin-bottom: var(--space-8);
   }
-
   @media (max-width: 768px) {
     .page {
       padding-inline: calc(var(--space-4) + var(--space-1));
