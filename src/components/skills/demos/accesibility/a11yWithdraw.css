@@ -1,4 +1,4 @@
-:global(.a11y-demo__stage) {
+.a11y-demo__stage {
   padding: var(--space-12) var(--space-17);
   display: flex;
   justify-content: center;
@@ -129,7 +129,7 @@
 }
 
 @media (max-width: 560px) {
-  :global(.a11y-demo__stage) {
+  .a11y-demo__stage {
     padding: var(--space-8) var(--space-4);
   }
 }
