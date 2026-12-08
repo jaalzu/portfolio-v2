@@ -1,0 +1,219 @@
+@keyframes revealUp {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.reveal {
+  opacity: 0;
+  animation: revealUp 0.6s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+  animation-delay: calc(var(--i, 0) * 90ms);
+}
+.reveal--after {
+  animation-delay: calc(300ms + var(--i, 0) * 110ms);
+}
+
+html.no-home-intro .reveal {
+  animation: none !important;
+  opacity: 1 !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .reveal {
+    animation: none;
+    opacity: 1;
+  }
+}
+
+/* ---- barra superior ---- */
+.top-bar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: var(--space-2);
+  margin-top: 1rem;
+  margin-bottom: var(--space-20);
+}
+
+.top-bar__actions {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.hero-identity__name {
+  margin: 0;
+  display: flex;
+  align-items: center;
+  min-height: 42px;
+  font-size: var(--text-md);
+  font-weight: var(--font-weight-semibold);
+  color: var(--color-text-heading);
+  line-height: var(--leading-tight);
+}
+
+.name-tooltip {
+  color: inherit;
+  text-decoration: none;
+}
+
+.name-tooltip:focus {
+  outline: none;
+}
+.name-tooltip:focus-visible {
+  outline: var(--focus-ring-width) solid var(--color-focus);
+  outline-offset: var(--focus-ring-offset);
+}
+
+/* ---- hero ---- */
+.hero {
+  position: relative;
+}
+
+.glow {
+  position: absolute;
+  z-index: 0;
+  width: 300px;
+  height: 300px;
+  top: 60px;
+  left: 30px;
+  background: radial-gradient(circle, var(--color-text) 0%, transparent 70%);
+  opacity: 0.035;
+  filter: blur(15px);
+  border-radius: 50%;
+  pointer-events: none;
+}
+
+.glow1 {
+  position: absolute;
+  z-index: 0;
+  width: 120px;
+  height: 120px;
+  top: 60px;
+  left: 40px;
+  background: radial-gradient(circle, var(--color-text) 0%, transparent 70%);
+  opacity: 0.015;
+  filter: blur(10px);
+  border-radius: 50%;
+  pointer-events: none;
+}
+
+.hero__title {
+  position: relative;
+  z-index: 1;
+  margin: 0;
+  font-family: var(--font-family-base);
+  font-size: var(--text-display);
+  font-weight: 400;
+  line-height: 1;
+  letter-spacing: -0.03em;
+  padding-bottom: 2rem;
+  color: var(--color-text-heading);
+  max-inline-size: 20ch;
+}
+
+.hero__badges {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  margin: var(--space-2) 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.hero__badge {
+  padding: 2px 14px;
+  border-radius: var(--radius-full);
+  border: 1px solid var(--color-border-softer);
+  background: var(--color-surface-2);
+  box-shadow: inset 0 0 8px rgba(255, 255, 255, 0.03);
+  font-family: var(--font-family-mono);
+  font-size: var(--text-sm);
+  color: var(--color-text);
+  letter-spacing: 0.01em;
+}
+
+:root[data-tint] .hero__badge {
+  border-color: color-mix(in oklch, var(--color-primary) 15%, transparent);
+  box-shadow: inset 0 0 8px
+    color-mix(in oklch, var(--color-primary) 8%, transparent);
+}
+
+.hero-card {
+  margin-top: 9rem !important;
+}
+
+.hero__desc {
+  margin: 0;
+  max-inline-size: 60ch;
+  font-family: var(--font-family-base);
+  font-size: var(--text-base);
+  font-weight: 400;
+  line-height: var(--leading-relaxed);
+}
+
+.hero__links {
+  margin: 0;
+  padding-top: var(--space-3);
+  border-top: 1px dotted var(--color-border-softer);
+  font-family: var(--font-family-base);
+  font-size: var(--text-sm);
+  font-weight: 400;
+  line-height: var(--leading-relaxed);
+  color: var(--color-text);
+}
+
+.hero__link {
+  color: var(--color-text-heading);
+}
+
+/* ---- hero card: mismo sistema que link-card / showcase ----
+   marco exterior pegado al interior (2px) + recuadro interior.
+   Usa solo tokens --color-*, así el tinte (r/g/b) y light/dark
+   se aplican solos vía colors.css */
+.hero-card {
+  margin: var(--space-12) 0 0;
+  padding: 1px;
+  border: 1px solid var(--color-border-softer);
+  border-radius: var(--radius-base);
+  background-color: var(--color-surface-2);
+  box-shadow: var(--shadow-card);
+  transition:
+    border-color var(--transition-base),
+    background-color var(--transition-base),
+    box-shadow var(--transition-base);
+}
+
+.hero-card__inner {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+  padding: var(--space-4);
+  border-radius: var(--radius-inner);
+  transition: border-color var(--transition-base);
+}
+
+/* ---- tinte: igual que las demás cards ---- */
+:root[data-tint] .hero-card {
+  border-color: var(--color-border-softer);
+}
+:root[data-tint]:not([data-theme="light"]) .hero-card {
+  background: transparent;
+}
+
+@media (max-width: 768px) {
+  .top-bar {
+    padding-top: var(--space-8);
+    margin-bottom: var(--space-12);
+  }
+  .hero__title {
+    line-height: 1.1em;
+  }
+}

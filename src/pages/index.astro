@@ -1,17 +1,25 @@
 ---
 import BaseLayout from "../layouts/BaseLayout.astro";
-import ProjectCard from "../components/home/ProjectCard.astro";
-import SkillItem from "../components/home/SkillItem.astro";
+// import ProjectCard from "../components/home/ProjectCard.astro";
+// import SkillItem from "../components/home/SkillItem.astro";
 import Section from "../components/ui/Section.astro";
 import Footer from "../components/home/Footer.astro";
 import Hero from "../components/home/Hero.astro";
-import AboutMe from "../components/home/AboutMe.astro";
 import I18nSync from "../components/I18nSync.astro";
+import LinkCard from "../components/home/LinkCard.astro";
+import ComponentCard from "../components/home/showcase/ComponentCard.astro";
+import PolaroidWall from "../components/home/showcase/polaroid/PolaroidWall.astro";
+import ColorPicker from "../components/home/showcase/colorpicker/ColorPicker.tsx";
+import Flashlight from "../components/home/showcase/flashlight/Flashlight.tsx";
+import FortuneCookie from "../components/home/showcase/cookie/FortuneCookie.astro";
+import SelfDestruct from "../components/ui/SelfDestruct.tsx";
 
+import GlobeWire from "../components/home/showcase/globe2/GlobeWire.tsx";
 const copy = {
   es: {
     projectsTitle: "Proyectos",
     aboutTitle: "Mas sobre mi",
+    componentsTitle: "Componentes",
     motionTitle: "Web Motion",
     motionSub: "Principios de animaciones web",
     skillsTitle: "Agentic Skills",
@@ -24,6 +32,7 @@ const copy = {
   },
   en: {
     projectsTitle: "Projects",
+    componentsTitle: "Components", // <- nuevo
     aboutTitle: "About Me",
     motionTitle: "Web Motion",
     motionSub: "Principles of web animations",
@@ -40,19 +49,18 @@ const copy = {
 const projects = [
   {
     title: "TratoLibre",
-    githubUrl: "https://github.com/jaalzu/tratolibre",
     liveUrl: "https://tratolibre.vercel.app/",
+    logo: "/projects/tl.svg",
+    descEs: "Marketplace de artículos nuevos y usados.",
+    descEn: "Marketplace for new and second-hand items.",
   },
   {
     title: "PickYourColor",
-    githubUrl: "https://github.com/jaalzu/PickYourColory",
     liveUrl:
       "https://pick-your-color.vercel.app/?colors=000000-FFFFFF-92b9b9-6420c2-cecece",
-  },
-  {
-    title: "JavaCourses",
-    githubUrl: "https://github.com/jaalzu/courses-webapp",
-    liveUrl: "https://courses-webapp-delta.vercel.app/login",
+    logo: "/projects/pyk.svg",
+    descEs: "Elegí colores y fuentes en tiempo real.",
+    descEn: "Pick your colors and fonts in real time.",
   },
 ];
 ---
@@ -64,51 +72,109 @@ const projects = [
       <Hero />
     </Section>
 
-    <Section
-      titleEs={copy.es.projectsTitle}
-      titleEn={copy.en.projectsTitle}
-      marked
-      class="projects-section"
-      index={0}
-    >
+    <Section class="projects-section" index={0}>
       <div class="projects-grid">
-        <SkillItem
+        <LinkCard
+          href="https://github.com/jaalzu"
+          external
+          title="SireUI"
+          descEs="Colección de componentes UI accesibles y primitivos interactivos listos para usar, construidos con tokens limpios y motion."
+          descEn="A growing collection of accessible, copy-paste UI components and interactive primitives built with clean tokens and motion."
+          featured
+          index={0}
+        >
+          <span
+            slot="logo"
+            class="link-card__logo-mask"
+            style="--logo: url('/projects/javui.svg')"
+            aria-hidden="true"
+          ></span>
+        </LinkCard>
+
+        <LinkCard
+          href="/motion"
           titleEs={copy.es.motionTitle}
           titleEn={copy.en.motionTitle}
-          subtitleEs={copy.es.motionSub}
-          subtitleEn={copy.en.motionSub}
-          href="/motion"
-          index={0}
-        />
-        <SkillItem
+          descEs={copy.es.motionSub}
+          descEn={copy.en.motionSub}
+          index={1}
+        >
+          <svg
+            slot="logo"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="1.5"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            aria-hidden="true"
+          >
+            <path d="M3 12c3-8 6-8 9 0s6 8 9 0" />
+          </svg>
+        </LinkCard>
+
+        <LinkCard
+          href="/skills"
           titleEs={copy.es.skillsTitle}
           titleEn={copy.en.skillsTitle}
-          subtitleEs={copy.es.skillsSub}
-          subtitleEn={copy.en.skillsSub}
-          href="/skills"
-          index={1}
-        />
+          descEs={copy.es.skillsSub}
+          descEn={copy.en.skillsSub}
+          index={2}
+        >
+          <svg
+            slot="logo"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="1.5"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            aria-hidden="true"
+          >
+            <path d="m13 2-9 12h7l-1 8 9-12h-7z" />
+          </svg>
+        </LinkCard>
+
         {projects.map((project, i) => (
-          <ProjectCard
+          <LinkCard
+            href={project.liveUrl}
+            external
             title={project.title}
-            descriptionEs={copy.es.projects[i]}
-            descriptionEn={copy.en.projects[i]}
-            githubUrl={project.githubUrl}
-            liveUrl={project.liveUrl}
-            index={i + 2}
+            descEs={project.descEs}
+            descEn={project.descEn}
+            logo={project.logo}
+            index={i + 3}
           />
         ))}
       </div>
     </Section>
 
-    <Section
-      titleEs={copy.es.aboutTitle}
-      titleEn={copy.en.aboutTitle}
-      marked
-      class="about-section"
-      index={1}
-    >
-      <AboutMe />
+    <Section class="components-section" index={1}>
+      <div class="components-grid">
+        <ComponentCard size="md">
+          <ColorPicker client:visible />
+        </ComponentCard>
+
+        <ComponentCard size="md">
+          <GlobeWire client:idle />
+        </ComponentCard>
+
+        <ComponentCard size="sm">
+          <Flashlight client:visible />
+        </ComponentCard>
+
+        <ComponentCard size="md">
+          <FortuneCookie />
+        </ComponentCard>
+
+        <ComponentCard size="sm">
+          <SelfDestruct client:visible />
+        </ComponentCard>
+
+        <ComponentCard size="full" class="cc--standalone">
+          <PolaroidWall />
+        </ComponentCard>
+      </div>
     </Section>
   </main>
   <Footer coverSrc="./portft1.webp" email="javieralzuu@gmail.com" />
@@ -125,25 +191,41 @@ const projects = [
     max-width: var(--content-max-width);
     margin-inline: auto;
   }
-
   .projects-grid {
-    display: flex;
-    flex-direction: column;
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: var(--space-3);
-    margin-top: var(--space-4);
-    margin-bottom: var(--space-8);
+    margin-top: 0;
+    margin-bottom: 0;
   }
 
+  .components-grid {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    grid-auto-rows: minmax(240px, auto);
+    grid-auto-flow: dense;
+    gap: var(--space-4);
+    margin-top: 0;
+    margin-bottom: var(--space-4);
+  }
   @media (max-width: 768px) {
     .page {
       padding-inline: calc(var(--space-4) + var(--space-1));
     }
 
     .projects-grid {
-      margin-bottom: var(--space-4);
+      margin-bottom: 0;
     }
   }
 
+  @media (max-width: 560px) {
+    .projects-grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+    .components-grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
   :global(.about-section) {
     padding-bottom: 0 !important;
     margin-bottom: 0;

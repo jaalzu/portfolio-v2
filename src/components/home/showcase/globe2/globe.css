@@ -1,0 +1,16 @@
+/* Footer de la card del globo */
+.globe__meta {
+  display: flex;
+  justify-content: center;
+  text-align: center;
+  text-wrap: balance;
+  padding: var(--space-1) var(--space-4);
+  color: var(--color-text-muted);
+  font-family: var(--font-family-mono);
+  font-size: var(--text-sm);
+}
+
+.globe__meta strong {
+  color: var(--color-primary);
+  font-weight: var(--font-weight-medium);
+}

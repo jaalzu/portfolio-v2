@@ -1,0 +1,169 @@
+.bigred-wrap {
+  flex: 1;
+  display: grid;
+  place-items: center;
+  min-height: 0;
+}
+
+.bigred-label {
+  justify-content: center;
+  text-align: center;
+  width: 100%;
+}
+.bigred-label .swap__item {
+  text-align: center;
+  white-space: normal; /* por si en inglés no entra en una línea */
+}
+/* ---- botón rojo redondo ---- */
+.big-red {
+  --size: 92px;
+  --btn: var(--color-red);
+  --btn-dark: color-mix(in oklch, var(--btn) 60%, black);
+  --ring: var(--color-border);
+  -webkit-tap-highlight-color: transparent;
+  touch-action: manipulation;
+  position: relative;
+  width: var(--size);
+  height: var(--size);
+  padding: 0;
+  border: 1px solid var(--color-border-softer);
+  border-radius: 50%;
+  cursor: pointer;
+  /* base: igual que el contenedor del picker */
+  background: var(--color-surface-2);
+  /* aro de 2px (como las casillas) + "tallo" de profundidad */
+  box-shadow:
+    0 0 0 2px var(--ring),
+    0 6px 0 var(--ring),
+    0 6px 0 2px var(--ring);
+  transition:
+    transform 0.12s ease,
+    box-shadow 0.12s ease,
+    --ring 0.25s ease;
+}
+
+/* la tapa: plana, con borde fino en vez de degradado */
+.big-red::before {
+  content: "";
+  position: absolute;
+  inset: 6px;
+  border-radius: 50%;
+  background: var(--btn);
+  box-shadow: inset 0 0 0 1px var(--btn-dark);
+  transition: transform 0.12s ease;
+}
+
+/* con tinte: toma el color del canal */
+:root[data-tint] .big-red {
+  --btn: var(--color-primary);
+}
+
+.big-red:active {
+  transform: translateY(4px);
+  box-shadow:
+    0 0 0 2px var(--ring),
+    0 2px 0 var(--ring),
+    0 2px 0 2px var(--ring);
+}
+
+.big-red:focus-visible {
+  outline-offset: 6px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .big-red,
+  .big-red::before {
+    transition: none;
+  }
+}
+/* botón fijo de reconstruir */
+/* botón de reconstruir: fijo, arriba, ícono + texto */
+.fall-rebuild {
+  position: fixed;
+  top: var(--space-4);
+  left: 50%;
+  translate: -50% calc(-100% - var(--space-8));
+  opacity: 0;
+  pointer-events: none;
+  z-index: 10000;
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  padding: var(--space-2) var(--space-4);
+  border: 1px solid var(--color-border-softer);
+  border-radius: var(--radius-full);
+  background: var(--color-surface-2);
+  color: var(--color-text-heading);
+  font: inherit;
+  font-family: var(--font-family-mono);
+  font-size: var(--text-xs);
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  cursor: pointer;
+  transition:
+    translate 0.35s cubic-bezier(0.22, 1, 0.36, 1),
+    opacity 0.25s ease,
+    border-color var(--transition-base);
+}
+
+.fall-rebuild.is-visible {
+  translate: -50% 0;
+  opacity: 1;
+  pointer-events: auto;
+}
+
+.fall-rebuild:hover {
+  border-color: var(--color-border);
+}
+
+/* palabras partidas */
+.fall-word {
+  display: inline-block;
+}
+
+/* estado caído */
+.is-fallen {
+  user-select: none;
+  -webkit-user-select: none;
+}
+.is-fallen .glow,
+.is-fallen .glow1 {
+  opacity: 0;
+  transition: opacity 0.4s ease;
+}
+.is-fallen body {
+  overflow: clip;
+}
+
+/* indicador de drag */
+.is-fallen .fall-word,
+.is-fallen .link-card,
+.is-fallen .cc,
+.is-fallen .site-footer__ascii,
+.is-fallen .top-bar > * {
+  cursor: grab;
+}
+
+.is-dragging,
+.is-dragging * {
+  cursor: grabbing !important;
+}
+
+/* capas: ASCII (fondo) < cards < palabras y controles */
+.is-fallen .site-footer__ascii {
+  position: relative;
+  z-index: 1;
+}
+
+.is-fallen .link-card,
+.is-fallen .cc {
+  position: relative;
+  z-index: 2;
+}
+
+.is-fallen .fall-word,
+.is-fallen .top-bar > *,
+.is-fallen .top-bar astro-island > * {
+  position: relative;
+  z-index: 3;
+}

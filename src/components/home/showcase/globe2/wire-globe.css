@@ -1,0 +1,53 @@
+.wire {
+  position: relative;
+  width: 100%;
+  max-width: 280px;
+  aspect-ratio: 1;
+  margin-inline: auto;
+  user-select: none;
+}
+
+.wire__canvas {
+  width: 100%;
+  height: 100%;
+  display: block;
+  cursor: grab;
+  /* permite scrollear la página verticalmente en mobile */
+  touch-action: pan-y;
+  opacity: 0;
+  transition: opacity 0.5s ease;
+}
+
+/* Marcas posicionadas por JS (siguen al punto proyectado). Sin fondo ni contenedor. */
+.wire__label {
+  position: absolute;
+  top: 0;
+  left: 0;
+  z-index: 1;
+  display: flex;
+  line-height: 0;
+  pointer-events: none;
+  opacity: 0;
+  will-change: transform;
+  transition: opacity 0.25s ease;
+}
+
+.wire__flag {
+  width: 18px;
+  height: 13.5px;
+  border-radius: 2px;
+  box-shadow: 0 0 0 1px var(--color-border);
+}
+
+.wire__pin {
+  width: 18px;
+  height: 18px;
+  color: var(--color-primary);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .wire__canvas,
+  .wire__label {
+    transition: none;
+  }
+}

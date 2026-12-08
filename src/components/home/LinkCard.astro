@@ -1,0 +1,62 @@
+---
+import "./link-card.css";
+
+interface Props {
+  href: string;
+  external?: boolean;
+  title?: string;
+  titleEs?: string;
+  titleEn?: string;
+  desc?: string;
+  descEs?: string;
+  descEn?: string;
+  logo?: string;
+  index?: number;
+  featured?: boolean;
+}
+
+const {
+  href,
+  external = false,
+  title,
+  titleEs,
+  titleEn,
+  desc,
+  descEs,
+  descEn,
+  logo,
+  index = 0,
+  featured = false,
+} = Astro.props;
+
+const hasDesc = Boolean(desc || descEs || descEn);
+---
+
+<a
+  href={href}
+  class:list={["link-card", "reveal", featured && "link-card--featured"]}
+  style={`--i: ${index}`}
+  target={external ? "_blank" : undefined}
+  rel={external ? "noopener noreferrer" : undefined}
+>
+  <span class="link-card__inner">
+    <span class="link-card__logo" aria-hidden="true">
+      <slot name="logo">
+        {logo && <img src={logo} alt="" width="28" height="28" />}
+      </slot>
+    </span>
+    <span class="link-card__text">
+      <h3 class="link-card__title">
+        <span class="lang-es">{titleEs ?? title}</span>
+        <span class="lang-en">{titleEn ?? title}</span>
+      </h3>
+      {hasDesc && (
+        <span class="link-card__desc">
+          <span class="lang-es">{descEs ?? desc}</span>
+          <span class="lang-en">{descEn ?? desc}</span>
+        </span>
+      )}
+    </span>
+    <span class="link-card__arrow" aria-hidden="true"></span>
+  </span>
+</a>

@@ -1,0 +1,218 @@
+/*
+ * fortune-cookie.css
+ * Al ser un .css importado (no un <style> de Astro) es global, así que TODOS los
+ * selectores cuelgan de .fortune para no pisar nada del resto del sitio.
+ */
+
+/* el wrapper no genera caja: .cc__stage y .cc__footer quedan hijos directos de .cc */
+.fortune {
+  display: contents;
+
+  /* mismo tono en ambos lados: cerrada se ve una sola pieza */
+  --ck-left: var(--color-surface-3);
+  --ck-right: var(--ck-left);
+  --ck-line: var(--color-border);
+}
+
+/* todo queda adentro de la escena: nada se sale de la card.
+   alto: 300/160 (antes 300/180). Si querés ajustar, cambiá este número
+   y el segundo valor del viewBox del svg (160) para que coincidan. */
+.fortune .scene {
+  position: relative;
+  width: min(100%, 18rem);
+  margin-block: var(--space-1);
+  aspect-ratio: 300 / 160;
+  container-type: inline-size;
+  overflow: hidden;
+}
+
+/* ---------- botón que envuelve el svg (encima del papel) ---------- */
+.fortune .cookie-btn {
+  appearance: none;
+  position: relative;
+  z-index: 1;
+  display: block;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+.fortune .cookie-btn:focus-visible {
+  outline: 2px solid var(--color-focus);
+  outline-offset: -2px;
+  border-radius: 1rem;
+}
+
+.fortune .cookie-btn svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  fill: none;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+/* ---------- galleta ---------- */
+.fortune .cookie {
+  transform-box: view-box;
+  transform-origin: 150px 144px;
+  transition:
+    translate 0.25s ease,
+    scale 0.15s ease;
+}
+
+.fortune .cookie-btn:active .cookie {
+  scale: 0.98;
+}
+
+.fortune .fill {
+  stroke-width: 1; /* tapa la costura entre las dos mitades */
+}
+.fortune .fill-l {
+  fill: var(--ck-left);
+  stroke: var(--ck-left);
+}
+.fortune .fill-r {
+  fill: var(--ck-right);
+  stroke: var(--ck-right);
+}
+.fortune .line {
+  stroke: var(--color-primary);
+  stroke-width: 1.3;
+}
+.fortune .rim {
+  stroke: var(--color-primary);
+  stroke-width: 1;
+}
+.fortune .edge {
+  opacity: 0;
+}
+
+/* ---------- grietas finas (se dibujan con dashoffset) ---------- */
+.fortune .cracks {
+  transition: opacity 0.12s ease;
+}
+.fortune .crack path {
+  stroke: var(--color-primary);
+  stroke-width: 1.1;
+  stroke-dasharray: 1 2;
+  stroke-dashoffset: 1.02;
+  transition: stroke-dashoffset 0.3s ease-out;
+}
+.fortune .crack path + path {
+  transition-delay: 0.12s;
+}
+.fortune:not([data-stage="0"]) .crack-1 path,
+.fortune:not([data-stage="0"]):not([data-stage="1"]) .crack-2 path,
+.fortune[data-stage="3"] .crack-3 path {
+  stroke-dashoffset: 0;
+}
+
+/* ---------- migas ---------- */
+.fortune .crumb {
+  fill: var(--color-primary);
+  stroke: none;
+  opacity: 0;
+}
+.fortune[data-stage="1"] .crumbs-1 .crumb,
+.fortune[data-stage="2"] .crumbs-2 .crumb,
+.fortune[data-stage="3"] .crumbs-3 .crumb {
+  animation: fortune-crumb 0.6s ease-out both;
+}
+@keyframes fortune-crumb {
+  from {
+    opacity: 1;
+    transform: translate(0, 0);
+  }
+  to {
+    opacity: 0;
+    transform: translate(var(--dx), var(--dy));
+  }
+}
+
+/* ---------- apertura: se rompe la unión de arriba ---------- */
+.fortune .half {
+  transform-box: view-box;
+  transition: transform 0.55s cubic-bezier(0.3, 1.3, 0.5, 1);
+}
+/* abajo ya están separadas; giran sobre su punta inferior y se abren arriba */
+.fortune .half-l {
+  transform-origin: 146.6px 137.9px;
+}
+.fortune .half-r {
+  transform-origin: 162.3px 144px;
+}
+.fortune[data-broken] .half-l {
+  transform: translate(-1.5px, 1px) rotate(-5deg);
+}
+.fortune[data-broken] .half-r {
+  transform: translate(1.5px, 1px) rotate(5deg);
+}
+.fortune[data-broken] .edge {
+  opacity: 1;
+}
+.fortune[data-broken] .cracks,
+.fortune[data-broken] .crumbs {
+  opacity: 0;
+}
+
+/* ---------- papelito: liso, blanco, sin bordes, sube por detrás ---------- */
+.fortune .paper {
+  position: absolute;
+  z-index: 0;
+  left: 50%;
+  top: 21%; /* mismo punto que antes (34/160) ahora que la escena es más baja */
+  width: 78%;
+  padding: 0.5em 0.9em;
+  box-sizing: border-box;
+  background: var(--color-text-heading);
+  color: var(--color-surface-1);
+  font-size: clamp(0.62rem, 3.6cqw, 0.8rem);
+  line-height: 1.3;
+  text-align: center;
+  pointer-events: none;
+
+  opacity: 0;
+  /* arranca chiquito, escondido detrás de la galleta, a la altura de la abertura */
+  transform: translate(-50%, calc(-50% + 14cqw)) scale(0.2, 0.1);
+  transition:
+    transform 0.6s cubic-bezier(0.2, 0.9, 0.25, 1),
+    opacity 0.15s ease;
+}
+
+.fortune[data-broken] .cookie-btn {
+  cursor: default;
+}
+.fortune[data-broken] .cookie-btn:active .cookie {
+  scale: 1;
+}
+/* en light el "blanco" se confunde con la card: gris elevado + sombra */
+:root[data-theme="light"] .fortune .paper {
+  background: var(--color-surface-3);
+  color: var(--color-text-heading);
+  box-shadow: var(--shadow-md);
+}
+.fortune .paper__text {
+  margin: 0;
+  text-wrap: balance;
+}
+.fortune[data-broken] .paper {
+  opacity: 1;
+  transform: translate(-50%, -50%) scale(1) rotate(-1.5deg);
+  transition-delay: 0.12s;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .fortune *,
+  .fortune *::before {
+    transition-duration: 0.01ms !important;
+    transition-delay: 0s !important;
+    animation-duration: 0.01ms !important;
+    animation-delay: 0s !important;
+  }
+}

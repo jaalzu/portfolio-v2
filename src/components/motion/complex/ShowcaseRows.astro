@@ -15,4 +15,25 @@ import CowAbduction from "./cow/CowAbduction.astro";
   <div data-inview>
     <CowAbduction />
   </div>
+  <p class="showcase-closing">
+    <span class="lang-es">
+      Con estos fundamentos podés armar casi lo que sea — esto es apenas una
+      muestra de lo que podés lograr combinando timing, física e intención.
+    </span>
+    <span class="lang-en">
+      With these fundamentals, you can build almost anything — this is just a
+      glimpse of what's possible when you combine timing, physics, and intent.
+    </span>
+  </p>
 </MotionBlock>
+
+<style>
+  .showcase-closing {
+    margin: var(--space-8) auto 0;
+    max-width: 58ch;
+    text-align: center;
+    font-size: var(--text-sm);
+    line-height: var(--leading-relaxed);
+    color: var(--color-text-muted);
+  }
+</style>

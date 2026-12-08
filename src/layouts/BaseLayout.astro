@@ -16,7 +16,13 @@ const { title, description = "Portfolio javalzu" } = Astro.props;
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta name="description" content={description} />
-    <link rel="icon" type="image/png" href="/favicon.png" />
+    <!-- Inline favicon: avoids a cross-origin subresource request to the dev
+         server, which Astro blocks with "Blocked cross-origin request". -->
+    <link
+      rel="icon"
+      type="image/svg+xml"
+      href="data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%20146%20146'%3E%3Ccircle%20cx='73'%20cy='73'%20r='73'%20fill='%23c15f3c'/%3E%3C/svg%3E"
+    />
     <meta property="image" content="/og.png" />
     <meta property="og:image" content="/og.png" />
     <title>{title}</title>
@@ -62,12 +68,51 @@ const { title, description = "Portfolio javalzu" } = Astro.props;
         }
       })();
     </script>
-    <script>
-      document.addEventListener("astro:before-swap", (event) => {
-        if (sessionStorage.getItem("home-intro-played") === "1") {
-          event.newDocument.documentElement.classList.add("no-home-intro");
-        }
-      });
+    <script is:inline>
+      (function () {
+        const mq = matchMedia("(prefers-color-scheme: light)");
+
+        const readPref = () => {
+          try {
+            const t = localStorage.getItem("theme");
+            return t === "light" || t === "dark" ? t : "system";
+          } catch {
+            return "system";
+          }
+        };
+        // El tinte NO persiste: vive solo en el DOM y se pierde al recargar.
+        // Limpieza de restos viejos por si quedó guardado en visitas anteriores.
+        try {
+          localStorage.removeItem("tint");
+        } catch {}
+
+        const apply = (el) => {
+          const pref = readPref();
+          el.dataset.themePref = pref;
+          el.dataset.theme =
+            pref === "system" ? (mq.matches ? "light" : "dark") : pref;
+        };
+
+        // la usa el componente ThemeToggle
+        window.__applyTheme = (pref) => {
+          try {
+            if (pref === "system") localStorage.removeItem("theme");
+            else localStorage.setItem("theme", pref);
+          } catch {}
+          apply(document.documentElement);
+        };
+
+        apply(document.documentElement);
+        mq.addEventListener("change", () => apply(document.documentElement));
+        document.addEventListener("astro:before-swap", (e) => {
+          apply(e.newDocument.documentElement);
+          // Mantener el tinte al navegar dentro de la sesión (sin recargar),
+          // sin persistirlo: al recargar se pierde igual.
+          const tint = document.documentElement.dataset.tint;
+          if (tint === "r" || tint === "g" || tint === "b")
+            e.newDocument.documentElement.dataset.tint = tint;
+        });
+      })();
     </script>
   </head>
   <body>

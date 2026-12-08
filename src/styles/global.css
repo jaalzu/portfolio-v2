@@ -1,4 +1,5 @@
 @import "./tokens.css";
+@import "./colors.css";
 
 /* ==========================================================================
    GLOBAL
@@ -34,8 +35,8 @@ html {
   overflow-x: clip;
 }
 
-body {
-  overflow-x: clip;
+html[data-theme="light"] {
+  color-scheme: light;
 }
 
 img {
@@ -50,10 +51,12 @@ a {
 /* ---- Document ---- */
 body {
   margin: 0;
+  overflow-x: clip;
   font-family: var(--font-family-base);
   font-weight: var(--font-weight-regular);
   font-size: var(--text-base);
   line-height: var(--leading-relaxed);
+  color: var(--color-text);
   background-color: var(--color-surface-1);
   -webkit-font-smoothing: antialiased;
   -webkit-text-size-adjust: 100%;
@@ -154,20 +157,20 @@ html::view-transition-new(root) {
 .top-fade {
   position: fixed;
   inset: 0 0 auto 0;
-  height: 5rem;
+  height: 2.5rem;
   z-index: 100;
   pointer-events: none;
 
   /* oscurecido suave */
   background: linear-gradient(
     to bottom,
-    color-mix(in srgb, var(--color-surface-1) 70%, transparent),
+    color-mix(in srgb, var(--color-surface-1) 35%, transparent),
     transparent
   );
 
   /* blur */
-  backdrop-filter: blur(6px);
-  -webkit-backdrop-filter: blur(6px);
+  backdrop-filter: blur(2px);
+  -webkit-backdrop-filter: blur(2px);
 
   /* hace que el blur se desvanezca hacia abajo */
   mask-image: linear-gradient(to bottom, #000 20%, transparent);
@@ -180,11 +183,35 @@ html::view-transition-new(root) {
     transform: none;
     transition: none;
   }
-}
 
-@media (prefers-reduced-motion: reduce) {
   .reveal {
     animation: none;
     opacity: 1;
   }
+}
+
+/* ---- Tint ---- */
+/* cards transparentes con borde de color (solo en oscuro) */
+:root[data-tint]:not([data-theme="light"]) .link-card {
+  background: transparent;
+}
+
+:root[data-tint] .link-card {
+  border-color: var(--color-border-softer);
+}
+
+:root[data-tint] .link-card:is(:hover, :focus-visible) {
+  border-color: color-mix(in oklch, var(--color-primary) 30%, transparent);
+}
+
+:root[data-tint] .link-card__desc {
+  opacity: 1;
+}
+
+:root[data-tint] .link-card__sep {
+  opacity: 1;
+  color: var(--color-text-muted);
+}
+:root[data-tint] .link-card__arrow {
+  background-color: var(--color-primary);
 }

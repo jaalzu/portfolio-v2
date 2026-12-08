@@ -82,10 +82,15 @@ const groundLine = `::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::
 ---
 
 <footer class="site-footer">
-  <div class="site-footer__ascii" aria-hidden="true">
+  <div
+    class="site-footer__ascii"
+    aria-hidden="true"
+    data-fall-hitbox=".px"
+    data-fall-hull=".px"
+  >
     <pre class="site-footer__art" set:html={asciiHtml}></pre>
   </div>
-  <div class="site-footer__ground" aria-hidden="true">
+  <div class="site-footer__ground" aria-hidden="true" data-ground>
     {groundLine.repeat(8)}
   </div>
 </footer>
@@ -127,6 +132,11 @@ const groundLine = `::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::
     overflow: hidden;
   }
 
+  .site-footer,
+  .site-footer__ascii {
+    width: 100%;
+    max-width: 100%;
+  }
   .site-footer__ground {
     display: block;
     width: 104vw;
@@ -144,6 +154,10 @@ const groundLine = `::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::
     letter-spacing: 0;
     margin-top: -1px;
     padding: 0;
+  }
+
+  :global(:root[data-tint]) .site-footer__ground {
+    color: var(--color-primary);
   }
 
   @media (max-width: 768px) {
