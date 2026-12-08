@@ -8,6 +8,7 @@ import "./self-destruct.css";
 
 // Bloques completos (su caja SÍ es el contenido)
 const BLOCKS = [
+  ".hero-card",
   ".link-card",
   ".cc",
   ".site-footer__ascii",
@@ -17,8 +18,6 @@ const BLOCKS = [
 // Textos que se parten en palabras
 const TEXTS = [
   ".hero__title",
-  ".hero__desc",
-  ".hero__links",
   ".hero-identity__name",
   ".about__text",
   ".section__title-text",
@@ -171,8 +170,8 @@ function hullParts(
 export default function SelfDestruct() {
   const [phase, setPhase] = useState<Phase>("idle");
   const [mounted, setMounted] = useState(false);
-  const [pressing, setPressing] = useState(false);
   const [told, setTold] = useState(false);
+  const [showRebuild, setShowRebuild] = useState(false);
   const phaseRef = useRef<Phase>("idle");
   const stop = useRef<null | (() => Piece[])>(null);
   const piecesRef = useRef<Piece[]>([]);
@@ -207,7 +206,6 @@ export default function SelfDestruct() {
     if (matchMedia("(prefers-reduced-motion: reduce)").matches) {
       firedRef.current = false;
       clearTimeout(toldTimer.current);
-      setPressing(false);
       setTold(false);
       return;
     }
@@ -486,10 +484,12 @@ export default function SelfDestruct() {
     };
 
     go("fallen");
+    setShowRebuild(true);
   }
 
   function rebuild() {
     if (phaseRef.current !== "fallen" || !stop.current) return;
+    setShowRebuild(false);
     const pieces = stop.current();
     stop.current = null;
 
@@ -499,7 +499,6 @@ export default function SelfDestruct() {
         go("idle");
         firedRef.current = false;
         clearTimeout(toldTimer.current);
-        setPressing(false);
         setTold(false);
       },
     });
@@ -530,15 +529,12 @@ export default function SelfDestruct() {
     });
   }
 
-  // ---- botón: un click, se hunde despacio y después explota ----
+  // ---- botón: un click, explota al instante ----
   const press = () => {
     if (phaseRef.current !== "idle" || firedRef.current) return;
     firedRef.current = true;
-    setPressing(true);
-    toldTimer.current = window.setTimeout(() => setTold(true), TOLD_MS);
-    holdTimer.current = window.setTimeout(() => {
-      destroy();
-    }, PRESS_MS);
+    setTold(true);
+    destroy();
   };
 
   useEffect(
@@ -556,14 +552,15 @@ export default function SelfDestruct() {
 
   return (
     <>
-      <div className="bigred-wrap">
-        <button
-          type="button"
-          className="big-red"
-          data-pressing={pressing}
-          aria-label="Don't push the button"
-          onClick={press}
-        />
+      <div className="cc__stage">
+        <div className="bigred-wrap">
+          <button
+            type="button"
+            className="big-red"
+            aria-label="Don't push the button"
+            onClick={press}
+          />
+        </div>
       </div>
 
       <div className="cc__footer bigred-label">
@@ -583,9 +580,14 @@ export default function SelfDestruct() {
       </div>
 
       {mounted &&
-        fallen &&
         createPortal(
-          <button type="button" className="fall-rebuild" onClick={rebuild}>
+          <button
+            type="button"
+            className={`fall-rebuild${showRebuild ? " is-visible" : ""}`}
+            onClick={rebuild}
+            aria-hidden={!showRebuild}
+            tabIndex={showRebuild ? 0 : -1}
+          >
             <svg
               viewBox="0 0 24 24"
               width="16"

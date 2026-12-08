@@ -53,25 +53,17 @@
   transition: transform 0.12s ease;
 }
 
-.big-red[data-pressing="true"] {
-  transform: translateY(5px);
-  box-shadow:
-    0 0 0 2px var(--ring),
-    0 1px 0 var(--ring),
-    0 1px 0 2px var(--ring);
-  transition:
-    transform 1.5s cubic-bezier(0.55, 0, 0.25, 1),
-    box-shadow 1.5s cubic-bezier(0.55, 0, 0.25, 1);
-}
-
-.big-red[data-pressing="true"]::before {
-  transform: scale(0.97);
-  transition: transform 1.5s cubic-bezier(0.55, 0, 0.25, 1);
-}
-
 /* con tinte: toma el color del canal */
 :root[data-tint] .big-red {
   --btn: var(--color-primary);
+}
+
+.big-red:active {
+  transform: translateY(4px);
+  box-shadow:
+    0 0 0 2px var(--ring),
+    0 2px 0 var(--ring),
+    0 2px 0 2px var(--ring);
 }
 
 .big-red:focus-visible {
@@ -90,7 +82,9 @@
   position: fixed;
   top: var(--space-4);
   left: 50%;
-  translate: -50% 0;
+  translate: -50% calc(-100% - var(--space-8));
+  opacity: 0;
+  pointer-events: none;
   z-index: 10000;
   display: inline-flex;
   align-items: center;
@@ -106,7 +100,16 @@
   letter-spacing: 0.18em;
   text-transform: uppercase;
   cursor: pointer;
-  transition: border-color var(--transition-base);
+  transition:
+    translate 0.35s cubic-bezier(0.22, 1, 0.36, 1),
+    opacity 0.25s ease,
+    border-color var(--transition-base);
+}
+
+.fall-rebuild.is-visible {
+  translate: -50% 0;
+  opacity: 1;
+  pointer-events: auto;
 }
 
 .fall-rebuild:hover {
@@ -122,6 +125,11 @@
 .is-fallen {
   user-select: none;
   -webkit-user-select: none;
+}
+.is-fallen .glow,
+.is-fallen .glow1 {
+  opacity: 0;
+  transition: opacity 0.4s ease;
 }
 .is-fallen body {
   overflow: clip;

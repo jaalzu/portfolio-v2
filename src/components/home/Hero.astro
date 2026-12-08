@@ -5,16 +5,14 @@ import "./hero.css";
 
 const copy = {
   es: {
-    titleA: "Frontend developer",
-    titleB: "creando sitios web y diseños.",
-    desc: "Del prototipo al usuario, materializo ideas en experiencias web con personalidad, accesibles para todos y respaldadas por sistemas consistentes y escalables.",
+    title: "Creando aplicaciones web con intención.",
+    desc: "Me especializo en aplicaciones web en la intersección entre diseño, ingeniería y experiencia de usuario — construyendo sistemas de interfaces, componentes reutilizables y patrones de interacción para que productos complejos se sientan intuitivos.",
     githubIntro: "Mi código en",
     orWord: "o escribime por",
   },
   en: {
-    titleA: "Crafting interfaces",
-    titleB: "with engineer and taste",
-    desc: "From prototype to user, I turn ideas into distinctive, accessible web experiences for everyone, backed by consistent and scalable systems.",
+    title: "Crafting thoughtful web applications.",
+    desc: "I specialize in web applications at the intersection of design, engineering, and user experience — building interface systems, reusable components, and interaction patterns that make complex products feel intuitive and effortless.",
     githubIntro: "My code on",
     orWord: "or reach me on",
   },
@@ -23,8 +21,15 @@ const copy = {
 
 <div class="top-bar reveal reveal--after" style="--i: 0">
   <p class="hero-identity__name">
-    <Tooltip text="un humano." textEn="a human." placement="bottom" align="start">
-      <a class="name-tooltip" href="/">Javier Alzú</a>
+    <Tooltip
+      text="un humano."
+      textEn="a human."
+      placement="bottom"
+      align="start"
+    >
+      <a class="name-tooltip" href="/">
+        Javier Alzú
+      </a>
     </Tooltip>
   </p>
   <div class="top-bar__actions">
@@ -36,17 +41,16 @@ const copy = {
   <span class="glow" aria-hidden="true"></span>
   <span class="glow1" aria-hidden="true"></span>
   <h1 class="hero__title reveal reveal--after" style="--i: 1">
-    <span class="lang-es">
-      {copy.es.titleA}
-      <br />
-      {copy.es.titleB}
-    </span>
-    <span class="lang-en">
-      {copy.en.titleA}
-      <br />
-      {copy.en.titleB}
-    </span>
+    <span class="lang-es">{copy.es.title}</span>
+    <span class="lang-en">{copy.en.title}</span>
   </h1>
+
+  <ul class="hero__badges reveal reveal--after" style="--i: 1.5">
+    <li class="hero__badge">Web Apps</li>
+    <li class="hero__badge">Design Systems</li>
+    <li class="hero__badge">UI Engineering</li>
+    <li class="hero__badge">Motion</li>
+  </ul>
 
   <div class="hero-card reveal reveal--after" style="--i: 2">
     <div class="hero-card__inner">

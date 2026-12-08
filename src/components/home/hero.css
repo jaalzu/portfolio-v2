@@ -75,8 +75,7 @@ html.no-home-intro .reveal {
   position: relative;
 }
 
-/* glow behind h1 — fixed, smaller version of .glow (220px vs 400px) */
-/* .glow {
+.glow {
   position: absolute;
   z-index: 0;
   width: 300px;
@@ -84,34 +83,22 @@ html.no-home-intro .reveal {
   top: 60px;
   left: 30px;
   background: radial-gradient(circle, var(--color-text) 0%, transparent 70%);
-  opacity: 0.07;
-  filter: blur(15px);
-  border-radius: 50%;
-  pointer-events: none;
-} */
-.glow {
-  position: absolute;
-  z-index: 0;
-  width: 300px;
-  height: 300px;
-  top: -70px;
-  left: -40px;
-  background: radial-gradient(circle, var(--color-text) 0%, transparent 70%);
-  opacity: 0.08;
+  opacity: 0.035;
   filter: blur(15px);
   border-radius: 50%;
   pointer-events: none;
 }
+
 .glow1 {
   position: absolute;
   z-index: 0;
-  width: 250px;
-  height: 250px;
-  top: 120px;
-  left: 80px;
+  width: 120px;
+  height: 120px;
+  top: 60px;
+  left: 40px;
   background: radial-gradient(circle, var(--color-text) 0%, transparent 70%);
-  opacity: 0.05;
-  filter: blur(15px);
+  opacity: 0.015;
+  filter: blur(10px);
   border-radius: 50%;
   pointer-events: none;
 }
@@ -128,6 +115,39 @@ html.no-home-intro .reveal {
   padding-bottom: 2rem;
   color: var(--color-text-heading);
   max-inline-size: 20ch;
+}
+
+.hero__badges {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  margin: var(--space-2) 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.hero__badge {
+  padding: 2px 14px;
+  border-radius: var(--radius-full);
+  border: 1px solid var(--color-border-softer);
+  background: var(--color-surface-2);
+  box-shadow: inset 0 0 8px rgba(255, 255, 255, 0.03);
+  font-family: var(--font-family-mono);
+  font-size: var(--text-sm);
+  color: var(--color-text);
+  letter-spacing: 0.01em;
+}
+
+:root[data-tint] .hero__badge {
+  border-color: color-mix(in oklch, var(--color-primary) 15%, transparent);
+  box-shadow: inset 0 0 8px
+    color-mix(in oklch, var(--color-primary) 8%, transparent);
+}
+
+.hero-card {
+  margin-top: 9rem !important;
 }
 
 .hero__desc {

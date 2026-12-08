@@ -19,7 +19,7 @@
    y el segundo valor del viewBox del svg (160) para que coincidan. */
 .fortune .scene {
   position: relative;
-  width: min(100%, 20rem);
+  width: min(100%, 18rem);
   margin-block: var(--space-1);
   aspect-ratio: 300 / 160;
   container-type: inline-size;

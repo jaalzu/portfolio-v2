@@ -156,6 +156,10 @@ const groundLine = `::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::
     padding: 0;
   }
 
+  :global(:root[data-tint]) .site-footer__ground {
+    color: var(--color-primary);
+  }
+
   @media (max-width: 768px) {
     .site-footer {
       margin-top: var(--space-2);

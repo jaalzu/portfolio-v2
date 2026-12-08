@@ -157,20 +157,20 @@ html::view-transition-new(root) {
 .top-fade {
   position: fixed;
   inset: 0 0 auto 0;
-  height: 5rem;
+  height: 2.5rem;
   z-index: 100;
   pointer-events: none;
 
   /* oscurecido suave */
   background: linear-gradient(
     to bottom,
-    color-mix(in srgb, var(--color-surface-1) 70%, transparent),
+    color-mix(in srgb, var(--color-surface-1) 35%, transparent),
     transparent
   );
 
   /* blur */
-  backdrop-filter: blur(6px);
-  -webkit-backdrop-filter: blur(6px);
+  backdrop-filter: blur(2px);
+  -webkit-backdrop-filter: blur(2px);
 
   /* hace que el blur se desvanezca hacia abajo */
   mask-image: linear-gradient(to bottom, #000 20%, transparent);

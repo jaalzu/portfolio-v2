@@ -1,6 +1,6 @@
 .theme-toggle {
   --pad: 3px;
-  --size: 34px;
+  --size: 28px;
   --gap: 2px;
 
   position: relative;
@@ -50,8 +50,8 @@
 }
 
 .theme-toggle__icon {
-  width: 20px;
-  height: 20px;
+  width: 16px;
+  height: 16px;
   background-color: currentColor;
   -webkit-mask: var(--icon) center / contain no-repeat;
   mask: var(--icon) center / contain no-repeat;
@@ -59,10 +59,10 @@
 
 .theme-toggle__divider {
   width: 1px;
-  height: 20px;
+  height: 16px;
   align-self: center;
   flex: none;
-  margin-inline: 4px;
+  margin-inline: 3px;
   background-color: var(--color-border-soft);
   opacity: 1;
 }
@@ -105,6 +105,11 @@
 /* tint: el activo solo se tiñe, el hover usa el color fuerte */
 :root[data-tint] .theme-toggle__ind {
   background: color-mix(in oklch, var(--color-primary) 18%, transparent);
+}
+
+/* tint en dark: igual que las demás cards, pierde el fondo */
+:root[data-tint]:not([data-theme="light"]) .theme-toggle {
+  background: transparent;
 }
 
 :root[data-tint] .theme-toggle button:hover {

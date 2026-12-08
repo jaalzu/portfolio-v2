@@ -26,6 +26,11 @@
   color: var(--color-text);
 }
 
+/* tint en dark: misma regla que LinkCard, pierde el fondo */
+:root[data-tint]:not([data-theme="light"]) .rxc {
+  background: transparent;
+}
+
 /* ==========================================================================
    Pills (medidas de la referencia: h-8, gap-1.5, pl-2 pr-2.5, 13px/500)
    ========================================================================== */
