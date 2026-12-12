@@ -1,0 +1,236 @@
+---
+/**
+ * AsciiOfTheWeek.astro
+ * Trae un JSON externo y muestra el ASCII de la semana en un <pre>.
+ * El fetch corre en el cliente (no en build). Arranca con el número de
+ * semana ISO del año y las flechas permiten recorrer los arts elegidos.
+ *
+ * Va dentro de <ComponentCard>, igual que el resto de los showcases.
+ * Estilos: ./ascii-of-the-week.css
+ */
+import "./home/showcase/component-card.css";
+import "./ascii-of-the-week.css";
+
+interface Props {
+  /** URL del JSON. Cambiala acá o pasala como prop. */
+  src?: string;
+  class?: string;
+}
+
+const {
+  src = "https://asciiart-seven.vercel.app/ascii.json",
+  class: className,
+} = Astro.props;
+---
+
+<div
+  class:list={["ascii", className]}
+  data-ascii
+  data-src={src}
+  data-error-es="No se pudo cargar el art de la semana. Probá de nuevo más tarde."
+  data-error-en="Couldn't load the art of the week. Try again later."
+  data-state="loading"
+>
+  <div class="cc__stage ascii__stage">
+    <p class="ascii__status" data-ascii-status role="status" aria-live="polite">
+      <span class="ascii__spinner" aria-hidden="true"></span>
+      <span class="lang-es">cargando...</span>
+      <span class="lang-en">loading...</span>
+    </p>
+
+    <pre class="ascii__art" data-ascii-art hidden></pre>
+  </div>
+
+  <div class="cc__footer ascii__footer">
+    <span class="ascii__meta">
+      <span class="ascii__week">
+        <span class="lang-es">semana</span>
+        <span class="lang-en">week</span>
+        <span data-ascii-week></span>
+      </span>
+      <span class="ascii__title" data-ascii-title></span>
+    </span>
+
+    <span class="ascii__nav">
+      <button
+        type="button"
+        class="ascii__arrow"
+        data-ascii-prev
+        aria-label="Art anterior / Previous art"
+        disabled
+      >
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M15 18l-6-6 6-6"></path>
+        </svg>
+      </button>
+      <button
+        type="button"
+        class="ascii__arrow"
+        data-ascii-next
+        aria-label="Siguiente art / Next art"
+        disabled
+      >
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M9 18l6-6-6-6"></path>
+        </svg>
+      </button>
+    </span>
+  </div>
+</div>
+
+<script>
+  type AsciiItem = { id?: number; title?: string; art?: string };
+
+  // Arts elegidos: ascii-art (9), (10), (11), butterfly5 y cherry.
+  const FEATURED_IDS = [1, 2, 3, 6, 7];
+  const BASE_FONT = 12;
+
+  /** Semana ISO 8601 (1–53). */
+  function getWeekNumber(date = new Date()): number {
+    const d = new Date(
+      Date.UTC(date.getFullYear(), date.getMonth(), date.getDate()),
+    );
+    const dayNum = d.getUTCDay() || 7;
+    d.setUTCDate(d.getUTCDate() + 4 - dayNum);
+    const yearStart = new Date(Date.UTC(d.getUTCFullYear(), 0, 1));
+    return Math.ceil(
+      ((d.getTime() - yearStart.getTime()) / 86_400_000 + 1) / 7,
+    );
+  }
+
+  function buildPool(data: unknown): AsciiItem[] {
+    if (!Array.isArray(data)) return [];
+
+    const all = data.filter(
+      (item): item is AsciiItem =>
+        !!item && typeof item === "object" && typeof item.art === "string",
+    );
+    const featured = FEATURED_IDS.map((id) =>
+      all.find((item) => item.id === id),
+    ).filter((item): item is AsciiItem => !!item);
+
+    return featured.length > 0 ? featured : all;
+  }
+
+  /** Escala el <pre> para que entre completo en el stage. */
+  function fitArt(stage: HTMLElement, art: HTMLElement) {
+    art.style.fontSize = `${BASE_FONT}px`;
+
+    const styles = getComputedStyle(stage);
+    const availW =
+      stage.clientWidth -
+      parseFloat(styles.paddingLeft) -
+      parseFloat(styles.paddingRight);
+    const availH =
+      stage.clientHeight -
+      parseFloat(styles.paddingTop) -
+      parseFloat(styles.paddingBottom);
+    const naturalW = art.scrollWidth;
+    const naturalH = art.scrollHeight;
+
+    if (!naturalW || !naturalH || availW <= 0 || availH <= 0) return;
+
+    const scale = Math.min(availW / naturalW, availH / naturalH);
+    art.style.fontSize = `${Math.max(1.5, BASE_FONT * scale)}px`;
+  }
+
+  async function initAscii() {
+    const roots = document.querySelectorAll<HTMLElement>("[data-ascii]");
+
+    for (const root of roots) {
+      if (root.dataset.ready) continue;
+      root.dataset.ready = "1";
+
+      const src = root.dataset.src;
+      const stage = root.querySelector<HTMLElement>(".ascii__stage");
+      const status = root.querySelector<HTMLElement>("[data-ascii-status]");
+      const art = root.querySelector<HTMLElement>("[data-ascii-art]");
+      const weekEl = root.querySelector<HTMLElement>("[data-ascii-week]");
+      const titleEl = root.querySelector<HTMLElement>("[data-ascii-title]");
+      const prev = root.querySelector<HTMLButtonElement>("[data-ascii-prev]");
+      const next = root.querySelector<HTMLButtonElement>("[data-ascii-next]");
+      if (
+        !src ||
+        !stage ||
+        !status ||
+        !art ||
+        !weekEl ||
+        !titleEl ||
+        !prev ||
+        !next
+      ) {
+        continue;
+      }
+
+      const week = getWeekNumber();
+      weekEl.textContent = String(week);
+
+      try {
+        const res = await fetch(src, { headers: { Accept: "application/json" } });
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+
+        const pool = buildPool(await res.json());
+        if (pool.length === 0) throw new Error("Empty or invalid payload");
+
+        let current = week % pool.length;
+
+        const render = (index: number) => {
+          const item = pool[index];
+          if (!item) return;
+
+          // textContent: el JSON externo nunca se interpreta como HTML.
+          art.textContent = item.art!;
+          titleEl.textContent =
+            typeof item.title === "string" ? item.title : "";
+
+          art.hidden = false;
+          status.hidden = true;
+          root.dataset.state = "ready";
+          fitArt(stage, art);
+          requestAnimationFrame(() => fitArt(stage, art));
+        };
+
+        prev.disabled = pool.length < 2;
+        next.disabled = pool.length < 2;
+
+        prev.addEventListener("click", () => {
+          current = (current - 1 + pool.length) % pool.length;
+          render(current);
+        });
+        next.addEventListener("click", () => {
+          current = (current + 1) % pool.length;
+          render(current);
+        });
+
+        render(current);
+      } catch (err) {
+        root.dataset.state = "error";
+        const isEn =
+          document.documentElement.getAttribute("data-lang") === "en";
+        status.textContent = isEn
+          ? (root.dataset.errorEn ?? "Couldn't load the art of the week.")
+          : (root.dataset.errorEs ?? "No se pudo cargar el art de la semana.");
+        console.error("[AsciiOfTheWeek]", err);
+      }
+    }
+  }
+
+  function refitAll() {
+    document
+      .querySelectorAll<HTMLElement>('[data-ascii][data-state="ready"]')
+      .forEach((root) => {
+        const stage = root.querySelector<HTMLElement>(".ascii__stage");
+        const art = root.querySelector<HTMLElement>("[data-ascii-art]");
+        if (stage && art && !art.hidden) fitArt(stage, art);
+      });
+  }
+
+  let resizeFrame = 0;
+  addEventListener("resize", () => {
+    cancelAnimationFrame(resizeFrame);
+    resizeFrame = requestAnimationFrame(refitAll);
+  });
+
+  initAscii();
+  document.addEventListener("astro:page-load", initAscii);
+</script>

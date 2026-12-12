@@ -1,20 +1,36 @@
 ---
 import ThemeToggle from "../ui/ThemeToggle.tsx";
 import Tooltip from "../ui/Tooltip.astro";
+import MagnetButton from "../ui/MagnetButton.astro";
 import "./hero.css";
+
+const rotating = [
+  "Web Apps",
+  "Interfaces",
+  "Dashboards",
+  "Developer Tools",
+  "Prototypes",
+  "Marketing Websites",
+] as const;
 
 const copy = {
   es: {
-    title: "Creando aplicaciones web con intención.",
-    desc: "Me especializo en aplicaciones web en la intersección entre diseño, ingeniería y experiencia de usuario — construyendo sistemas de interfaces, componentes reutilizables y patrones de interacción para que productos complejos se sientan intuitivos.",
-    githubIntro: "Mi código en",
-    orWord: "o escribime por",
+    titleLead: "Combinando diseño e ingeniería para crear",
+    desc: "Me especializo en aplicaciones web, construyendo sistemas de UI, componentes reutilizables y patrones de interacción que hacen que los productos complejos se sientan intuitivos, rápidos y accesibles.",
+    descLast: "Que la calidad sea el mínimo.",
+    find: "Encontrame",
+    talk: "Hablemos",
+    pause: "Pausar",
+    resume: "Reanudar",
   },
   en: {
-    title: "Crafting thoughtful web applications.",
-    desc: "I specialize in web applications at the intersection of design, engineering, and user experience — building interface systems, reusable components, and interaction patterns that make complex products feel intuitive and effortless.",
-    githubIntro: "My code on",
-    orWord: "or reach me on",
+    titleLead: "Blending design and engineering to create",
+    desc: "I specialize in web applications, building UI systems, reusable components and interaction patterns that make complex products feel intuitive, fast and accessible.",
+    descLast: "Making quality the bad minimum.",
+    find: "Find me",
+    talk: "Let's talk",
+    pause: "Pause",
+    resume: "Resume",
   },
 } as const;
 ---
@@ -38,50 +54,248 @@ const copy = {
 </div>
 
 <div class="hero">
-  <span class="glow" aria-hidden="true"></span>
-  <span class="glow1" aria-hidden="true"></span>
+  <div class="hero__glows" aria-hidden="true">
+    <div class="hero__glows-track">
+      <span class="glow"></span>
+    </div>
+  </div>
   <h1 class="hero__title reveal reveal--after" style="--i: 1">
-    <span class="lang-es">{copy.es.title}</span>
-    <span class="lang-en">{copy.en.title}</span>
+    <span class="lang-es">
+      <span class="hero__title-static">{copy.es.titleLead}</span>{" "}
+      <span class="hero__rotator-group" data-rotator-group>
+        <span class="hero__rotator" data-rotator aria-hidden="true">
+          {rotating.map((word, i) => (
+            <span
+              class:list={["hero__rotator-item", i === 0 && "is-active"]}
+              style={`--i:${i}`}
+            >
+              {word}
+            </span>
+          ))}
+        </span>
+        <button
+          class="hero__pause"
+          type="button"
+          data-rotator-pause
+          aria-label={copy.es.pause}
+          aria-pressed="false"
+          data-label-pause={copy.es.pause}
+          data-label-resume={copy.es.resume}
+        >
+          <span
+            class="hero__pause-icon hero__pause-icon--pause"
+            style="--icon: url('/motion/pause.svg')"
+            aria-hidden="true"
+          ></span>
+          <span
+            class="hero__pause-icon hero__pause-icon--play"
+            style="--icon: url('/motion/play.svg')"
+            aria-hidden="true"
+          ></span>
+        </button>
+      </span>
+      <span class="sr-only">{rotating.join(", ")}</span>
+    </span>
+    <span class="lang-en">
+      <span class="hero__title-static">{copy.en.titleLead}</span>{" "}
+      <span class="hero__rotator-group" data-rotator-group>
+        <span class="hero__rotator" data-rotator aria-hidden="true">
+          {rotating.map((word, i) => (
+            <span
+              class:list={["hero__rotator-item", i === 0 && "is-active"]}
+              style={`--i:${i}`}
+            >
+              {word}
+            </span>
+          ))}
+        </span>
+        <button
+          class="hero__pause"
+          type="button"
+          data-rotator-pause
+          aria-label={copy.en.pause}
+          aria-pressed="false"
+          data-label-pause={copy.en.pause}
+          data-label-resume={copy.en.resume}
+        >
+          <span
+            class="hero__pause-icon hero__pause-icon--pause"
+            style="--icon: url('/motion/pause.svg')"
+            aria-hidden="true"
+          ></span>
+          <span
+            class="hero__pause-icon hero__pause-icon--play"
+            style="--icon: url('/motion/play.svg')"
+            aria-hidden="true"
+          ></span>
+        </button>
+      </span>
+      <span class="sr-only">{rotating.join(", ")}</span>
+    </span>
   </h1>
-
-  <ul class="hero__badges reveal reveal--after" style="--i: 1.5">
-    <li class="hero__badge">Web Apps</li>
-    <li class="hero__badge">Design Systems</li>
-    <li class="hero__badge">UI Engineering</li>
-    <li class="hero__badge">Motion</li>
-  </ul>
 
   <div class="hero-card reveal reveal--after" style="--i: 2">
     <div class="hero-card__inner">
       <p class="hero__desc">
-        <span class="lang-es">{copy.es.desc}</span>
-        <span class="lang-en">{copy.en.desc}</span>
+        <span class="lang-es">
+          {copy.es.desc}{" "}
+          <span class="hero__desc-emphasis">{copy.es.descLast}</span>
+        </span>
+        <span class="lang-en">
+          {copy.en.desc}{" "}
+          <span class="hero__desc-emphasis">{copy.en.descLast}</span>
+        </span>
       </p>
 
-      <p class="hero__links">
-        <span class="lang-es">{copy.es.githubIntro}</span>
-        <span class="lang-en">{copy.en.githubIntro}</span>{" "}
-        <a
-          href="https://github.com/jaalzu"
-          class="hero__link link link--flex"
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          <span>GitHub</span>
-        </a>{" "}
-        <span class="lang-es">{copy.es.orWord}</span>
-        <span class="lang-en">{copy.en.orWord}</span>{" "}
-        <a
-          href="https://www.linkedin.com/in/javier-alz%C3%BA-332ab2261/"
-          class="hero__link link link--flex"
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          <span>LinkedIn</span>
-        </a>
-        .
-      </p>
+      <div class="hero__actions">
+        <MagnetButton href="/contact" arrow class="hero__cta">
+          <span class="lang-es">{copy.es.talk}</span>
+          <span class="lang-en">{copy.en.talk}</span>
+        </MagnetButton>
+
+        <div class="hero__find">
+          <span class="hero__find-label">
+            <span class="lang-es">{copy.es.find}</span>
+            <span class="lang-en">{copy.en.find}</span>
+          </span>
+          <a
+            href="https://github.com/jaalzu"
+            class="hero__find-link"
+            target="_blank"
+            rel="noopener noreferrer"
+            aria-label="GitHub"
+          >
+            <span
+              class="hero__find-icon"
+              style="--icon: url('/github-logo-fill.svg')"
+              aria-hidden="true"
+            ></span>
+          </a>
+          <a
+            href="https://www.linkedin.com/in/javier-alz%C3%BA-332ab2261/"
+            class="hero__find-link"
+            target="_blank"
+            rel="noopener noreferrer"
+            aria-label="LinkedIn"
+          >
+            <span
+              class="hero__find-icon"
+              style="--icon: url('/linkedin-logo-fill.svg')"
+              aria-hidden="true"
+            ></span>
+          </a>
+        </div>
+      </div>
     </div>
   </div>
 </div>
+
+<script>
+  const initRotator = () => {
+    document
+      .querySelectorAll<HTMLElement>("[data-rotator-group]")
+      .forEach((group) => {
+        if (group.dataset.bound) return;
+        group.dataset.bound = "1";
+
+        const items = Array.from(
+          group.querySelectorAll<HTMLElement>(".hero__rotator-item"),
+        );
+        const btn = group.querySelector<HTMLButtonElement>(
+          "[data-rotator-pause]",
+        );
+        if (!items.length || !btn) return;
+
+        const step =
+          parseFloat(getComputedStyle(group).getPropertyValue("--rot-step")) *
+            1000 || 1500;
+        let index = Math.max(
+          0,
+          items.findIndex((el) => el.classList.contains("is-active")),
+        );
+        let timer: number | null = null;
+        let paused = false;
+
+        const positionButton = () => {
+          btn.style.left = `${items[index].getBoundingClientRect().width + 8}px`;
+        };
+
+        const advance = () => {
+          const prev = index;
+          index = (index + 1) % items.length;
+          const prevEl = items[prev];
+          const nextEl = items[index];
+
+          prevEl.classList.remove("is-active");
+          prevEl.classList.add("is-leaving");
+          nextEl.classList.remove("is-leaving");
+          nextEl.classList.add("is-active");
+
+          window.setTimeout(() => prevEl.classList.remove("is-leaving"), 360);
+
+          // Si el control está visible, sigue pegado a la palabra actual.
+          if (group.classList.contains("is-controls-visible")) {
+            positionButton();
+          }
+        };
+
+        const start = () => {
+          if (timer !== null) return;
+          timer = window.setInterval(advance, step);
+        };
+
+        const pause = () => {
+          if (timer !== null) {
+            window.clearInterval(timer);
+            timer = null;
+          }
+          paused = true;
+          btn.classList.add("is-paused");
+          btn.setAttribute("aria-pressed", "true");
+          if (btn.dataset.labelResume) {
+            btn.setAttribute("aria-label", btn.dataset.labelResume);
+          }
+          // La transición en curso termina sola; recién ahí queda quieta.
+          group.classList.add("is-controls-visible");
+          positionButton();
+        };
+
+        const resume = () => {
+          paused = false;
+          btn.setAttribute("aria-pressed", "false");
+          if (btn.dataset.labelPause) {
+            btn.setAttribute("aria-label", btn.dataset.labelPause);
+          }
+          group.classList.remove("is-controls-visible");
+          start();
+          // Deja el icono de play hasta que termine el fade del botón.
+          window.setTimeout(() => {
+            if (!paused) btn.classList.remove("is-paused");
+          }, 180);
+        };
+
+        // Click en la palabra o en el botón: pausa / reanuda (y oculta).
+        const toggle = () => {
+          if (paused) resume();
+          else pause();
+        };
+
+        group
+          .querySelector<HTMLElement>("[data-rotator]")
+          ?.addEventListener("click", (event) => {
+            const target = event.target as HTMLElement;
+            const item = target.closest<HTMLElement>(".hero__rotator-item");
+            if (!item || !item.classList.contains("is-active")) return;
+            toggle();
+          });
+
+        btn.addEventListener("click", toggle);
+
+        if (!window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+          start();
+        }
+      });
+  };
+
+  document.addEventListener("astro:page-load", initRotator);
+</script>

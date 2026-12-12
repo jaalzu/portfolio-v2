@@ -40,9 +40,9 @@
 }
 
 .wire__pin {
-  width: 18px;
-  height: 18px;
-  color: var(--color-primary);
+  width: 20px;
+  height: 20px;
+  color: var(--color-red);
 }
 
 @media (prefers-reduced-motion: reduce) {

@@ -6,17 +6,17 @@
 }
 
 .bigred-label {
-  justify-content: center;
-  text-align: center;
+  justify-content: flex-start;
+  text-align: left;
   width: 100%;
 }
 .bigred-label .swap__item {
-  text-align: center;
+  text-align: left;
   white-space: normal; /* por si en inglés no entra en una línea */
 }
 /* ---- botón rojo redondo ---- */
 .big-red {
-  --size: 92px;
+  --size: 80px;
   --btn: var(--color-red);
   --btn-dark: color-mix(in oklch, var(--btn) 60%, black);
   --ring: var(--color-border);

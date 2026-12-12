@@ -1,0 +1,236 @@
+---
+import BaseLayout from "../layouts/BaseLayout.astro";
+import I18nSync from "../components/I18nSync.astro";
+import Tooltip from "../components/ui/Tooltip.astro";
+import ThemeToggle from "../components/ui/ThemeToggle.tsx";
+import MagnetButton from "../components/ui/MagnetButton.astro";
+
+const email = "javieralzuu@gmail.com";
+---
+
+<BaseLayout
+  title="Contacto — Javier Alzú"
+  description="Contacto de Javier Alzú"
+>
+  <I18nSync />
+
+  <main class="page contact">
+    <header class="top-bar">
+      <p class="hero-identity__name">
+        <Tooltip
+          text="un humano."
+          textEn="a human."
+          placement="bottom"
+          align="start"
+        >
+          <a class="name-tooltip" href="/">
+            Javier Alzú
+          </a>
+        </Tooltip>
+      </p>
+      <div class="top-bar__actions">
+        <ThemeToggle client:load />
+      </div>
+    </header>
+
+    <section class="contact__body">
+      <p class="contact__eyebrow">
+        <span class="lang-es">Come to say hi!</span>
+        <span class="lang-en">Come to say hi!</span>
+      </p>
+
+      <a class="contact__email" href={`mailto:${email}`}>
+        {email}
+      </a>
+
+      <div class="contact__actions">
+        <MagnetButton type="button" data-copy-email={email}>
+          <span class="lang-es" data-idle="Copiar correo" data-copied="Copiado">
+            Copiar correo
+          </span>
+          <span class="lang-en" data-idle="Copy email" data-copied="Copied">
+            Copy email
+          </span>
+        </MagnetButton>
+        <MagnetButton
+          href="https://www.linkedin.com/in/javier-alz%C3%BA-332ab2261/"
+          target="_blank"
+          rel="noopener noreferrer"
+        >
+          LinkedIn
+        </MagnetButton>
+        <MagnetButton
+          href="https://github.com/jaalzu"
+          target="_blank"
+          rel="noopener noreferrer"
+        >
+          GitHub
+        </MagnetButton>
+      </div>
+    </section>
+  </main>
+</BaseLayout>
+
+<script>
+  const initCopyEmail = () => {
+    document
+      .querySelectorAll<HTMLButtonElement>("[data-copy-email]")
+      .forEach((btn) => {
+        if (btn.dataset.bound) return;
+        btn.dataset.bound = "1";
+
+        const labels = Array.from(
+          btn.querySelectorAll<HTMLElement>("[data-idle]"),
+        );
+
+        btn.addEventListener("click", async () => {
+          const email = btn.dataset.copyEmail ?? "";
+
+          try {
+            await navigator.clipboard.writeText(email);
+          } catch {
+            const area = document.createElement("textarea");
+            area.value = email;
+            area.style.position = "fixed";
+            area.style.opacity = "0";
+            document.body.appendChild(area);
+            area.select();
+            document.execCommand("copy");
+            area.remove();
+          }
+
+          labels.forEach((el) => {
+            el.textContent = el.dataset.copied ?? el.textContent;
+          });
+
+          window.setTimeout(() => {
+            labels.forEach((el) => {
+              el.textContent = el.dataset.idle ?? el.textContent;
+            });
+          }, 1600);
+        });
+      });
+  };
+
+  document.addEventListener("astro:page-load", initCopyEmail);
+</script>
+
+<style>
+  .page {
+    max-width: var(--content-max-width);
+    margin-inline: auto;
+  }
+
+  .contact {
+    display: flex;
+    flex-direction: column;
+    min-height: 100svh;
+    /* Sin padding lateral en desktop para que la barra quede en la misma
+       posición que en el home (allí no hay padding a ese ancho). */
+    padding-inline: 0;
+  }
+
+  .top-bar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: var(--space-2);
+    /* Misma altura que la barra del home (padding-block de Section). */
+    margin-top: var(--space-2);
+    margin-bottom: var(--space-16);
+  }
+
+  .top-bar__actions {
+    display: flex;
+    align-items: center;
+    gap: var(--space-2);
+  }
+
+  .hero-identity__name {
+    margin: 0;
+    display: flex;
+    align-items: center;
+    min-height: 42px;
+    padding-top: 4px;
+    font-size: var(--text-md);
+    font-weight: var(--font-weight-semibold);
+    color: var(--color-text-heading);
+    line-height: var(--leading-tight);
+  }
+
+  .name-tooltip {
+    position: relative;
+    top: 1px;
+    color: inherit;
+    text-decoration: none;
+  }
+
+  .name-tooltip:focus {
+    outline: none;
+  }
+
+  .name-tooltip:focus-visible {
+    outline: var(--focus-ring-width) solid var(--color-focus);
+    outline-offset: var(--focus-ring-offset);
+  }
+
+  .contact__body {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: var(--space-6);
+    padding-bottom: 12vh;
+    text-align: center;
+  }
+
+  .contact__eyebrow {
+    margin: 0;
+    font-family: var(--font-family-mono);
+    font-size: var(--text-xs);
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    color: var(--color-text-muted);
+  }
+
+  .contact__email {
+    font-size: clamp(1.5rem, 1rem + 4vw, 3.4rem);
+    font-weight: var(--font-weight-medium);
+    line-height: 1.1;
+    letter-spacing: -0.03em;
+    color: var(--color-text-heading);
+    text-decoration: none;
+    overflow-wrap: anywhere;
+    transition: color var(--transition-base);
+  }
+
+  .contact__email:hover,
+  .contact__email:focus-visible {
+    color: var(--color-primary);
+  }
+
+  .contact__actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: center;
+    gap: var(--space-2);
+    margin-top: var(--space-2);
+  }
+
+  @media (max-width: 768px) {
+    .contact {
+      padding-inline: calc(var(--space-4) + var(--space-1));
+    }
+
+    .top-bar {
+      margin-bottom: var(--space-12);
+    }
+
+    .contact__body {
+      gap: var(--space-5);
+      padding-bottom: 16vh;
+    }
+  }
+</style>

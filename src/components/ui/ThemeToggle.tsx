@@ -1,5 +1,4 @@
 import { useEffect, useState } from "react";
-import "./theme-toggle.css";
 import {
   applyLangToRoot,
   persistLang,
@@ -16,9 +15,9 @@ declare global {
 }
 
 const OPTIONS: { value: Pref; label: string; icon: string }[] = [
-  { value: "system", label: "Sistema", icon: "/theme/monitor.svg" },
-  { value: "light", label: "Claro", icon: "/theme/sun.svg" },
-  { value: "dark", label: "Oscuro", icon: "/theme/moon.svg" },
+  { value: "system", label: "Sistema", icon: "/monitor-fill.svg" },
+  { value: "light", label: "Claro", icon: "/circle-fill.svg" },
+  { value: "dark", label: "Oscuro", icon: "/moon-fill.svg" },
 ];
 
 export default function ThemeToggle() {
@@ -38,11 +37,6 @@ export default function ThemeToggle() {
       document.startViewTransition(run);
     else run();
   };
-  const index = Math.max(
-    0,
-    OPTIONS.findIndex((o) => o.value === pref),
-  );
-
   const toggleLang = () => {
     const next: Lang = lang === "es" ? "en" : "es";
     applyLangToRoot(next);
@@ -57,13 +51,7 @@ export default function ThemeToggle() {
     lang === "es" ? "Switch language to English" : "Cambiar idioma a español";
 
   return (
-    <div
-      className="theme-toggle"
-      role="group"
-      aria-label="Tema e idioma"
-      style={{ "--i": index } as React.CSSProperties}
-    >
-      <span className="theme-toggle__ind" aria-hidden="true" />
+    <div className="theme-toggle" role="group" aria-label="Tema e idioma">
       {OPTIONS.map((o) => (
         <button
           key={o.value}
@@ -82,7 +70,9 @@ export default function ThemeToggle() {
           </span>
         </button>
       ))}
-      <span className="theme-toggle__divider" aria-hidden="true" />
+      <span className="theme-toggle__sep" aria-hidden="true">
+        /
+      </span>
       <button
         type="button"
         className="theme-toggle__lang"
@@ -91,7 +81,9 @@ export default function ThemeToggle() {
       >
         <span
           className="theme-toggle__icon"
-          style={{ "--icon": "url(/theme/translate.svg)" } as React.CSSProperties}
+          style={
+            { "--icon": "url(/theme/translate.svg)" } as React.CSSProperties
+          }
           aria-hidden="true"
         />
         <span className="theme-toggle__tip" aria-hidden="true">

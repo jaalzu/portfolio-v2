@@ -1,0 +1,163 @@
+---
+import { Image } from "astro:assets";
+import "../../showcase/component-card.css";
+import "./phone-feed.css";
+import me from "@/assets/pwall/me.jpg";
+import bus from "@/assets/pwall/bus.jpg";
+import bussun from "@/assets/pwall/bussun.jpg";
+import syre from "@/assets/pwall/syre.jpg";
+import syre2 from "@/assets/pwall/syre2.jpg";
+import mebw from "@/assets/pwall/meb&w.jpg";
+
+// Para sumar posts, agregá un objeto acá.
+// Cuando conectes la DB, este array pasa a ser el fetch y `likes` el contador real.
+const USER = "jaalzu";
+const posts = [
+  {
+    img: bus,
+    es: "Viajando liviano, con la cabeza en el próximo proyecto.",
+    en: "Traveling light, head already in the next project.",
+    likes: 635,
+  },
+  {
+    img: me,
+    es: "Más tiempo frente a la pantalla del que debería.",
+    en: "More time in front of a screen than I should.",
+    likes: 412,
+  },
+  {
+    img: bussun,
+    es: "Atardecer y un deploy que salió bien.",
+    en: "Sunset and a deploy that went well.",
+    likes: 288,
+  },
+  {
+    img: syre,
+    es: "Detalles chicos, los que nadie ve y todos sienten.",
+    en: "Small details, the ones nobody sees and everyone feels.",
+    likes: 197,
+  },
+  {
+    img: mebw,
+    es: "Blanco y negro, igual que mis primeros prototipos.",
+    en: "Black and white, just like my first prototypes.",
+    likes: 354,
+  },
+  {
+    img: syre2,
+    es: "Otra vuelta más al mismo componente.",
+    en: "One more pass on the same component.",
+    likes: 143,
+  },
+];
+
+const HEART =
+  "M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z";
+---
+
+<div class="pfeed" data-pfeed>
+  <div class="cc__stage pfeed__stage">
+    <div class="pfeed__phone">
+      <span class="pfeed__speaker" aria-hidden="true"></span>
+      <span class="pfeed__camera" aria-hidden="true"></span>
+      <span class="pfeed__mic" aria-hidden="true"></span>
+
+      <div class="pfeed__screen">
+        <div
+          class="pfeed__viewport"
+          data-viewport
+          tabindex="0"
+          role="region"
+          aria-label="Feed"
+        >
+          <div class="pfeed__track" data-track>
+            {posts.map((post, i) => (
+              <article class="pfeed__post" data-post>
+                <div class="pfeed__media">
+                  <Image
+                    class="pfeed__photo"
+                    src={post.img}
+                    alt={`Foto ${i + 1}`}
+                    width={420}
+                    height={470}
+                    quality={85}
+                    loading={i < 2 ? "eager" : "lazy"}
+                    decoding="async"
+                    draggable="false"
+                  />
+                  <span class="pfeed__burst" data-burst aria-hidden="true">
+                    <svg viewBox="0 0 24 24">
+                      <path d={HEART} />
+                    </svg>
+                  </span>
+                </div>
+
+                <div class="pfeed__info">
+                  <div class="pfeed__user">
+                    <Image
+                      class="pfeed__avatar"
+                      src={me}
+                      alt=""
+                      width={40}
+                      height={40}
+                      draggable="false"
+                    />
+                    <span>@{USER}</span>
+                  </div>
+
+                  <p class="pfeed__text">
+                    <span class="lang-es">{post.es}</span>
+                    <span class="lang-en">{post.en}</span>
+                  </p>
+
+                  <button
+                    type="button"
+                    class="pfeed__like"
+                    data-like
+                    data-likes={post.likes}
+                    aria-pressed="false"
+                    aria-label="Like"
+                  >
+                    <svg viewBox="0 0 24 24" aria-hidden="true">
+                      <path d={HEART} />
+                    </svg>
+                    <span data-count>{post.likes}</span>
+                  </button>
+                </div>
+              </article>
+            ))}
+          </div>
+        </div>
+
+        <!-- nav decorativo: solo está de adorno por ahora -->
+        <div class="pfeed__nav" aria-hidden="true">
+          <span class="pfeed__nav-item">
+            <svg viewBox="0 0 24 24">
+              <path d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z" />
+            </svg>
+          </span>
+          <span class="pfeed__nav-item is-active">
+            <svg viewBox="0 0 24 24">
+              <circle cx="12" cy="12" r="8.5"></circle>
+              <circle cx="12" cy="12" r="2.4" class="dot"></circle>
+            </svg>
+          </span>
+          <span class="pfeed__nav-item">
+            <svg viewBox="0 0 24 24">
+              <path d={HEART} />
+            </svg>
+          </span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="cc__footer">
+    <span class="lang-es">See what's poppin'</span>
+    <span class="lang-en">See what's poppin'</span>
+  </div>
+</div>
+
+<script>
+  import "./phone-feed.ts";
+</script>

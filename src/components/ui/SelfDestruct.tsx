@@ -533,7 +533,9 @@ export default function SelfDestruct() {
   const press = () => {
     if (phaseRef.current !== "idle" || firedRef.current) return;
     firedRef.current = true;
-    setTold(true);
+    // el "I told you" aparece 1s más tarde
+    clearTimeout(toldTimer.current);
+    toldTimer.current = window.setTimeout(() => setTold(true), 1000);
     destroy();
   };
 

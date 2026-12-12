@@ -1,5 +1,6 @@
 ---
 import "../styles/global.css";
+import "../components/ui/theme-toggle.css";
 import { ClientRouter } from "astro:transitions";
 
 interface Props {
@@ -40,6 +41,9 @@ const { title, description = "Portfolio javalzu" } = Astro.props;
       type="font/woff2"
       crossorigin
     />
+    <link rel="preload" href="/monitor-fill.svg" as="image" />
+    <link rel="preload" href="/circle-fill.svg" as="image" />
+    <link rel="preload" href="/moon-fill.svg" as="image" />
     <ClientRouter />
 
     <script

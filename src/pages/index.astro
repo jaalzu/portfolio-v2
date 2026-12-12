@@ -8,11 +8,11 @@ import Hero from "../components/home/Hero.astro";
 import I18nSync from "../components/I18nSync.astro";
 import LinkCard from "../components/home/LinkCard.astro";
 import ComponentCard from "../components/home/showcase/ComponentCard.astro";
-import PolaroidWall from "../components/home/showcase/polaroid/PolaroidWall.astro";
 import ColorPicker from "../components/home/showcase/colorpicker/ColorPicker.tsx";
-import Flashlight from "../components/home/showcase/flashlight/Flashlight.tsx";
 import FortuneCookie from "../components/home/showcase/cookie/FortuneCookie.astro";
+import PhoneFeed from "../components/home/showcase/phonefeed/PhoneFeed.astro";
 import SelfDestruct from "../components/ui/SelfDestruct.tsx";
+// import AsciiOfTheWeek from "../components/AsciiOfTheWeek.astro";
 
 import GlobeWire from "../components/home/showcase/globe2/GlobeWire.tsx";
 const copy = {
@@ -50,7 +50,6 @@ const projects = [
   {
     title: "TratoLibre",
     liveUrl: "https://tratolibre.vercel.app/",
-    logo: "/projects/tl.svg",
     descEs: "Marketplace de artículos nuevos y usados.",
     descEn: "Marketplace for new and second-hand items.",
   },
@@ -58,7 +57,6 @@ const projects = [
     title: "PickYourColor",
     liveUrl:
       "https://pick-your-color.vercel.app/?colors=000000-FFFFFF-92b9b9-6420c2-cecece",
-    logo: "/projects/pyk.svg",
     descEs: "Elegí colores y fuentes en tiempo real.",
     descEn: "Pick your colors and fonts in real time.",
   },
@@ -98,20 +96,7 @@ const projects = [
           descEs={copy.es.motionSub}
           descEn={copy.en.motionSub}
           index={1}
-        >
-          <svg
-            slot="logo"
-            viewBox="0 0 24 24"
-            fill="none"
-            stroke="currentColor"
-            stroke-width="1.5"
-            stroke-linecap="round"
-            stroke-linejoin="round"
-            aria-hidden="true"
-          >
-            <path d="M3 12c3-8 6-8 9 0s6 8 9 0" />
-          </svg>
-        </LinkCard>
+        />
 
         <LinkCard
           href="/skills"
@@ -120,20 +105,7 @@ const projects = [
           descEs={copy.es.skillsSub}
           descEn={copy.en.skillsSub}
           index={2}
-        >
-          <svg
-            slot="logo"
-            viewBox="0 0 24 24"
-            fill="none"
-            stroke="currentColor"
-            stroke-width="1.5"
-            stroke-linecap="round"
-            stroke-linejoin="round"
-            aria-hidden="true"
-          >
-            <path d="m13 2-9 12h7l-1 8 9-12h-7z" />
-          </svg>
-        </LinkCard>
+        />
 
         {projects.map((project, i) => (
           <LinkCard
@@ -142,8 +114,12 @@ const projects = [
             title={project.title}
             descEs={project.descEs}
             descEn={project.descEn}
-            logo={project.logo}
             index={i + 3}
+            class={
+              project.title === "PickYourColor"
+                ? "link-card--mobile-hidden"
+                : undefined
+            }
           />
         ))}
       </div>
@@ -151,29 +127,33 @@ const projects = [
 
     <Section class="components-section" index={1}>
       <div class="components-grid">
-        <ComponentCard size="md">
-          <ColorPicker client:visible />
+        <ComponentCard size="md" class="phone-card">
+          {" "}
+          <!-- el celular abre la grilla -->
+          <PhoneFeed />
         </ComponentCard>
 
-        <ComponentCard size="md">
-          <GlobeWire client:idle />
-        </ComponentCard>
+        <div class="components-stack">
+          <ComponentCard size="md">
+            <GlobeWire client:idle />
+          </ComponentCard>
 
-        <ComponentCard size="sm">
-          <Flashlight client:visible />
-        </ComponentCard>
+          <ComponentCard size="md" class="rgb-card">
+            <ColorPicker client:visible />
+          </ComponentCard>
+        </div>
 
-        <ComponentCard size="md">
+        <ComponentCard size="md" class="short-card">
           <FortuneCookie />
         </ComponentCard>
 
-        <ComponentCard size="sm">
-          <SelfDestruct client:visible />
+        <ComponentCard size="md" class="short-card destruct-card">
+          <SelfDestruct client:load />
         </ComponentCard>
 
-        <ComponentCard size="full" class="cc--standalone">
-          <PolaroidWall />
-        </ComponentCard>
+        <!-- <ComponentCard size="full" class="ascii-card">
+          <AsciiOfTheWeek />
+        </ComponentCard> -->
       </div>
     </Section>
   </main>
@@ -190,6 +170,7 @@ const projects = [
   .page {
     max-width: var(--content-max-width);
     margin-inline: auto;
+    margin-bottom: 1.5rem;
   }
   .projects-grid {
     display: grid;
@@ -208,6 +189,55 @@ const projects = [
     margin-top: 0;
     margin-bottom: var(--space-4);
   }
+
+  /* El celular ocupa 2 filas. A su derecha, el globo mantiene su tamaño
+     y el RGB queda chico debajo. */
+  :global(.phone-card) {
+    grid-row: span 2;
+  }
+
+  .components-stack {
+    grid-column: span 2;
+    grid-row: span 2;
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-4);
+    min-height: 0;
+  }
+
+  .components-stack :global(.cc) {
+    flex: 0 0 auto;
+    height: auto;
+    min-height: 0;
+  }
+
+  /* El globo crece y conserva su tamaño... */
+  .components-stack > :global(.cc:first-child) {
+    flex: 1 1 auto;
+  }
+
+  /* ...y el RGB se adapta, con un poco más de alto y libre de crecer. */
+  .components-stack > :global(.rgb-card) {
+    flex: 0 0 auto;
+    height: auto;
+    min-height: 172px;
+  }
+
+  /* Las cards que acompañan no igualan el alto de la fila. */
+  .components-grid :global(.short-card) {
+    align-self: start;
+    height: auto;
+  }
+
+  /* Un poco más de alto para el contenedor del botón. */
+  .components-grid :global(.destruct-card) {
+    min-height: 184px;
+  }
+
+  /* Aire extra abajo: el botón tiene sombra y quedaba pegado al borde. */
+  .components-grid :global(.destruct-card) :global(.bigred-wrap) {
+    padding-bottom: var(--space-3);
+  }
   @media (max-width: 768px) {
     .page {
       padding-inline: calc(var(--space-4) + var(--space-1));
@@ -220,7 +250,7 @@ const projects = [
 
   @media (max-width: 560px) {
     .projects-grid {
-      grid-template-columns: repeat(2, minmax(0, 1fr));
+      grid-template-columns: minmax(0, 1fr);
     }
     .components-grid {
       grid-template-columns: repeat(2, minmax(0, 1fr));
