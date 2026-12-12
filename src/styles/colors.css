@@ -20,6 +20,9 @@
   --color-text-muted: oklch(0.706 0 0);
   --color-text-disabled: oklch(0.504 0.013 274.7);
 
+  /* ASCII art: siempre alto contraste, no sigue la luminosidad del tinte */
+  --color-ascii-ink: oklch(0.98 0 0);
+
   --color-border: oklch(0.33 0 0);
   --color-border-soft: oklch(0.4 0 0 / 0.52);
   --color-border-softer: oklch(0.4 0 0 / 0.2);
@@ -55,6 +58,8 @@
   --color-text: oklch(0.4 0 0);
   --color-text-muted: oklch(0.55 0 0);
   --color-text-disabled: oklch(0.62 0.01 274);
+
+  --color-ascii-ink: oklch(0.18 0 0);
 
   --color-border: oklch(0.87 0 0);
   --color-border-soft: oklch(0.75 0 0 / 0.6);
@@ -114,6 +119,8 @@
   --color-text-disabled: oklch(
     calc(var(--tl) - 0.25) calc(var(--tc) * 0.4) var(--h)
   );
+
+  /* (el ASCII conserva su blanco/negro de alto contraste, sin tintar) */
 
   --color-border: oklch(calc(var(--tl) - 0.32) calc(var(--tc) * 0.6) var(--h));
   --color-border-soft: oklch(var(--tl) var(--tc) var(--h) / 0.1);

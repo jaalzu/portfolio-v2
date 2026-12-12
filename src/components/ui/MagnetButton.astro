@@ -1,0 +1,62 @@
+---
+import "./magnet-button.css";
+
+interface Props {
+  href?: string;
+  type?: "button" | "submit" | "reset";
+  class?: string;
+  arrow?: boolean;
+  [key: string]: unknown;
+}
+
+const {
+  href,
+  type = "button",
+  class: className,
+  arrow = false,
+  ...rest
+} = Astro.props;
+---
+
+{href ? (
+  <a class:list={["magnet-btn", className]} href={href} {...rest}>
+    <slot />
+    {arrow && <span class="magnet-btn__arrow" aria-hidden="true" />}
+  </a>
+) : (
+  <button class:list={["magnet-btn", className]} type={type} {...rest}>
+    <slot />
+    {arrow && <span class="magnet-btn__arrow" aria-hidden="true" />}
+  </button>
+)}
+
+<script>
+  const initMagnet = () => {
+    document.querySelectorAll<HTMLElement>(".magnet-btn").forEach((btn) => {
+      if (btn.dataset.magnet) return;
+      btn.dataset.magnet = "1";
+
+      const strength = 0.18;
+      const max = 4;
+
+      const move = (e: PointerEvent) => {
+        const r = btn.getBoundingClientRect();
+        const dx = (e.clientX - (r.left + r.width / 2)) * strength;
+        const dy = (e.clientY - (r.top + r.height / 2)) * strength;
+        btn.style.setProperty("--mx", `${Math.max(-max, Math.min(max, dx))}px`);
+        btn.style.setProperty("--my", `${Math.max(-max, Math.min(max, dy))}px`);
+      };
+
+      const leave = () => {
+        btn.style.setProperty("--mx", "0px");
+        btn.style.setProperty("--my", "0px");
+      };
+
+      btn.addEventListener("pointermove", move);
+      btn.addEventListener("pointerleave", leave);
+      btn.addEventListener("blur", leave);
+    });
+  };
+
+  document.addEventListener("astro:page-load", initMagnet);
+</script>

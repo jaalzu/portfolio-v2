@@ -193,6 +193,7 @@ function resolveToken(name: string): RGB {
 
 export interface Palette {
   primary: RGB;
+  red: RGB;
   muted: RGB;
   border: RGB;
   borderSoft: RGB;
@@ -202,6 +203,7 @@ export interface Palette {
 function readPalette(): Palette {
   return {
     primary: resolveToken("--color-primary"),
+    red: resolveToken("--color-red"),
     muted: resolveToken("--color-text-muted"),
     border: resolveToken("--color-border"),
     borderSoft: resolveToken("--color-border-softer"),

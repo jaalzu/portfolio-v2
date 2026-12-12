@@ -36,7 +36,7 @@ html.no-home-intro .reveal {
   justify-content: space-between;
   align-items: center;
   gap: var(--space-2);
-  margin-top: 1rem;
+  margin-top: 0;
   margin-bottom: var(--space-20);
 }
 
@@ -51,6 +51,7 @@ html.no-home-intro .reveal {
   display: flex;
   align-items: center;
   min-height: 42px;
+  padding-top: 4px;
   font-size: var(--text-md);
   font-weight: var(--font-weight-semibold);
   color: var(--color-text-heading);
@@ -58,6 +59,8 @@ html.no-home-intro .reveal {
 }
 
 .name-tooltip {
+  position: relative;
+  top: 1px;
   color: inherit;
   text-decoration: none;
 }
@@ -75,30 +78,42 @@ html.no-home-intro .reveal {
   position: relative;
 }
 
-.glow {
-  position: absolute;
-  z-index: 0;
-  width: 300px;
-  height: 300px;
-  top: 60px;
-  left: 30px;
-  background: radial-gradient(circle, var(--color-text) 0%, transparent 70%);
-  opacity: 0.035;
-  filter: blur(15px);
-  border-radius: 50%;
+/* Capa fija: los glows quedan anclados al viewport, así al scrollear
+   se mantienen como parte del fondo. El track replica el ancho y el
+   centrado de .page para que el glow siga justo detrás del h1. */
+.hero__glows {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  display: flex;
+  justify-content: center;
   pointer-events: none;
 }
 
-.glow1 {
+.hero__glows-track {
+  position: relative;
+  width: 100%;
+  max-width: var(--content-max-width);
+}
+
+/* top = padding de la sección + barra superior + los 60px originales
+   desde el borde del hero (queda detrás del h1). Un solo glow, centrado
+   y más ancho para que se expanda hacia los lados. */
+.glow {
   position: absolute;
-  z-index: 0;
-  width: 120px;
-  height: 120px;
-  top: 60px;
-  left: 40px;
-  background: radial-gradient(circle, var(--color-text) 0%, transparent 70%);
-  opacity: 0.015;
-  filter: blur(10px);
+  width: min(900px, 120vw);
+  height: 340px;
+  top: calc(var(--space-2) + 1rem + 42px + var(--space-20) + 60px);
+  left: 50%;
+  right: auto;
+  transform: translateX(-50%);
+  background: radial-gradient(
+    ellipse at center,
+    var(--color-text) 0%,
+    transparent 68%
+  );
+  opacity: 0.05;
+  filter: blur(30px);
   border-radius: 50%;
   pointer-events: none;
 }
@@ -110,44 +125,151 @@ html.no-home-intro .reveal {
   font-family: var(--font-family-base);
   font-size: var(--text-display);
   font-weight: 400;
-  line-height: 1;
+  line-height: calc(1em + 5px);
   letter-spacing: -0.03em;
   padding-bottom: 2rem;
   color: var(--color-text-heading);
   max-inline-size: 20ch;
 }
 
-.hero__badges {
+/* La frase estática queda 0.2 por debajo del término rotativo */
+.hero__title-static {
+  opacity: 0.8;
+}
+
+.hero__rotator-group {
+  --rot-step: 1.5s;
   position: relative;
-  z-index: 1;
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--space-2);
-  margin: var(--space-2) 0 0;
+  display: inline-flex;
+  align-items: center;
+  vertical-align: baseline;
+}
+
+.hero__rotator {
+  display: inline-grid;
+  vertical-align: baseline;
+  overflow: hidden;
+  overflow: clip;
+  overflow-clip-margin: 0.14em;
+  color: var(--color-text-heading);
+}
+
+.hero__rotator-item {
+  grid-area: 1 / 1;
+  justify-self: start;
+  white-space: nowrap;
+  opacity: 0;
+  transform: translateY(105%);
+  transition:
+    transform 320ms cubic-bezier(0.22, 1, 0.36, 1),
+    opacity 220ms ease;
+  will-change: transform, opacity;
+}
+
+/* Solo la palabra visible responde al click */
+.hero__rotator-item.is-active {
+  opacity: 1;
+  transform: translateY(0);
+  cursor: pointer;
+}
+
+.hero__rotator-item.is-leaving {
+  opacity: 0;
+  transform: translateY(-105%);
+}
+
+/* Botón de pausa (mismo lenguaje visual que el de Keyframes):
+   oculto hasta que se clickea la palabra, pegado a su derecha. */
+.hero__pause {
+  position: absolute;
+  top: 50%;
+  left: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 24px;
+  height: 24px;
   padding: 0;
-  list-style: none;
-}
-
-.hero__badge {
-  padding: 2px 14px;
+  border: 1px solid var(--color-border-soft);
   border-radius: var(--radius-full);
-  border: 1px solid var(--color-border-softer);
-  background: var(--color-surface-2);
-  box-shadow: inset 0 0 8px rgba(255, 255, 255, 0.03);
-  font-family: var(--font-family-mono);
-  font-size: var(--text-sm);
-  color: var(--color-text);
-  letter-spacing: 0.01em;
+  background-color: var(--color-surface-2);
+  color: var(--color-text-muted);
+  cursor: pointer;
+  opacity: 0;
+  pointer-events: none;
+  transform: translateY(-50%) scale(0.85);
+  transition:
+    opacity 180ms ease,
+    transform 180ms ease,
+    color var(--transition-base),
+    border-color var(--transition-base),
+    background-color var(--transition-base);
 }
 
-:root[data-tint] .hero__badge {
-  border-color: color-mix(in oklch, var(--color-primary) 15%, transparent);
-  box-shadow: inset 0 0 8px
-    color-mix(in oklch, var(--color-primary) 8%, transparent);
+.hero__rotator-group.is-controls-visible .hero__pause,
+.hero__pause:focus-visible {
+  opacity: 1;
+  pointer-events: auto;
+  transform: translateY(-50%) scale(1);
+}
+
+.hero__pause:hover,
+.hero__pause:focus-visible {
+  color: var(--color-text-heading);
+  border-color: var(--color-text-muted);
+}
+
+.hero__pause-icon {
+  position: absolute;
+  width: 11px;
+  height: 11px;
+  background-color: currentColor;
+  -webkit-mask: var(--icon) center / contain no-repeat;
+  mask: var(--icon) center / contain no-repeat;
+  transition:
+    opacity 140ms ease,
+    transform 140ms ease;
+}
+
+.hero__pause-icon--pause {
+  opacity: 1;
+  transform: scale(1);
+}
+
+.hero__pause-icon--play {
+  opacity: 0;
+  transform: scale(0.5);
+}
+
+.hero__pause.is-paused .hero__pause-icon--pause {
+  opacity: 0;
+  transform: scale(0.5);
+}
+
+.hero__pause.is-paused .hero__pause-icon--play {
+  opacity: 1;
+  transform: scale(1);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hero__rotator-item {
+    transition: none;
+  }
+  .hero__rotator-item:not(:first-child) {
+    opacity: 0 !important;
+    transform: none;
+  }
+  .hero__rotator-item:first-child {
+    opacity: 1;
+    transform: none;
+  }
+  .hero__pause {
+    display: none;
+  }
 }
 
 .hero-card {
-  margin-top: 9rem !important;
+  margin-top: 8.5rem !important;
 }
 
 .hero__desc {
@@ -159,19 +281,62 @@ html.no-home-intro .reveal {
   line-height: var(--leading-relaxed);
 }
 
-.hero__links {
-  margin: 0;
-  padding-top: var(--space-3);
-  border-top: 1px dotted var(--color-border-softer);
-  font-family: var(--font-family-base);
-  font-size: var(--text-sm);
-  font-weight: 400;
-  line-height: var(--leading-relaxed);
-  color: var(--color-text);
+.hero__desc-emphasis {
+  color: var(--color-text-heading);
 }
 
-.hero__link {
+.hero__actions {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: var(--space-3) var(--space-4);
+  margin-top: var(--space-3);
+}
+
+.hero__find {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  margin-left: auto;
+}
+
+.hero__find-label {
+  font-family: var(--font-family-base);
+  font-size: var(--text-sm);
+  line-height: 1;
   color: var(--color-text-heading);
+  opacity: 0.8;
+}
+
+.hero__find-link {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--color-text-disabled);
+  opacity: 0.7;
+  transition:
+    color var(--transition-base),
+    opacity var(--transition-base);
+}
+
+.hero__find-link:hover,
+.hero__find-link:focus-visible {
+  color: var(--color-text-heading);
+  opacity: 1;
+}
+
+.hero__find-icon {
+  width: 19px;
+  height: 19px;
+  background-color: currentColor;
+  -webkit-mask: var(--icon) center / contain no-repeat;
+  mask: var(--icon) center / contain no-repeat;
+}
+
+.hero__cta {
+  align-self: center;
+  margin-left: -2px;
 }
 
 /* ---- hero card: mismo sistema que link-card / showcase ----
@@ -205,15 +370,28 @@ html.no-home-intro .reveal {
   border-color: var(--color-border-softer);
 }
 :root[data-tint]:not([data-theme="light"]) .hero-card {
-  background: transparent;
+  background: var(--color-surface-1);
 }
 
 @media (max-width: 768px) {
   .top-bar {
-    padding-top: var(--space-8);
     margin-bottom: var(--space-12);
   }
   .hero__title {
-    line-height: 1.1em;
+    line-height: calc(1.1em + 5px);
+  }
+  .hero-card {
+    margin-top: 6.5rem !important;
+  }
+  /* el track ocupa todo el ancho: compensamos el padding de .page */
+  .glow {
+    width: min(640px, 130vw);
+    height: 280px;
+    top: calc(
+      var(--space-2) + 1rem + var(--space-8) + 42px + var(--space-12) + 60px
+    );
+    left: 50%;
+    right: auto;
+    transform: translateX(-50%);
   }
 }

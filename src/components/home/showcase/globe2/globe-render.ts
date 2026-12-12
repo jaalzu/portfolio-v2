@@ -254,16 +254,53 @@ export function drawGlobe(ctx: CanvasRenderingContext2D, s: Scene): Mark[] {
 
   if (route) {
     const { at, lift, count } = route;
-    for (let i = 1; i < count; i++) {
-      const t = i / count;
-      if (t > progress) break;
+    const steps = Math.min(240, Math.max(60, Math.round(count * 2)));
+
+    const point = (t: number): [number, number, boolean] => {
       const h = lift * Math.sin(Math.PI * t);
       const [lng, lat] = at(t);
       const [x, y] = toScreen(lng, lat, h);
-      ctx.fillStyle = rgba(palette.primary, isFront(lng, lat, h) ? 1 : 0.22);
+      return [x, y, isFront(lng, lat, h)];
+    };
+
+    // Línea continua (no punteada), separada en hemisferio visible/oculto
+    const strokeRun = (front: boolean) => {
+      if (progress <= 0) return;
       ctx.beginPath();
-      ctx.arc(x, y, 1.7, 0, TAU);
-      ctx.fill();
+      let started = false;
+      for (let i = 0; i <= steps; i++) {
+        const t = (i / steps) * progress;
+        const [x, y, isFrontPt] = point(t);
+        if (isFrontPt !== front) {
+          started = false;
+          continue;
+        }
+        if (!started) {
+          ctx.moveTo(x, y);
+          started = true;
+        } else {
+          ctx.lineTo(x, y);
+        }
+      }
+      ctx.lineCap = "round";
+      ctx.lineJoin = "round";
+      ctx.lineWidth = front ? 1.6 : 1.1;
+      ctx.strokeStyle = rgba(palette.red, front ? 0.95 : 0.22);
+      ctx.stroke();
+    };
+
+    strokeRun(false);
+    strokeRun(true);
+
+    // Punto final rojo
+    if (progress > 0.995) {
+      const [x, y] = toScreen(route.B[0], route.B[1], 0);
+      if (isFront(route.B[0], route.B[1], 0)) {
+        ctx.fillStyle = rgba(palette.red, 1);
+        ctx.beginPath();
+        ctx.arc(x, y, 3, 0, TAU);
+        ctx.fill();
+      }
     }
   }
 

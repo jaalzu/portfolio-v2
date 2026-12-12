@@ -1,0 +1,145 @@
+/* Solo tokens de colors.css / tokens.css -> respeta dark, light y tints.
+   La card, el borde y el fondo los pone <ComponentCard> (.cc). */
+.ascii {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  height: 100%;
+  min-height: 0;
+}
+
+.ascii [hidden] {
+  display: none !important;
+}
+
+/* Alto fijo y bajo: el arte se escala para entrar completo. */
+.cc.cc--full.ascii-card {
+  height: 300px;
+}
+
+.ascii__stage {
+  flex: 1;
+  min-height: 0;
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  padding: var(--space-2);
+}
+
+.ascii__art {
+  margin: 0;
+  font-family: var(--font-family-mono);
+  font-size: 12px; /* fallback; el script lo ajusta para entrar */
+  font-weight: var(--font-weight-semibold);
+  line-height: 1.1;
+  color: var(--color-ascii-ink);
+  white-space: pre;
+  tab-size: 2;
+}
+
+.ascii__status {
+  margin: 0;
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  font-family: var(--font-family-mono);
+  font-size: var(--text-sm);
+  color: var(--color-text-muted);
+  text-align: center;
+}
+
+.ascii__spinner {
+  width: 12px;
+  height: 12px;
+  flex: none;
+  border: 1.5px solid
+    color-mix(in oklch, var(--color-primary) 30%, transparent);
+  border-top-color: var(--color-primary);
+  border-radius: var(--radius-full);
+  animation: ascii-spin 800ms linear infinite;
+}
+
+@keyframes ascii-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.ascii[data-state="error"] .ascii__status {
+  color: var(--color-text-muted);
+}
+
+.ascii__week {
+  flex: none;
+  display: inline-flex;
+  gap: 0.35em;
+  color: var(--color-primary);
+  letter-spacing: 0.12em;
+}
+
+.ascii__meta {
+  display: flex;
+  align-items: baseline;
+  gap: 0.6em;
+  min-width: 0;
+  flex: 1;
+}
+
+.ascii__title {
+  min-width: 0;
+  overflow: hidden;
+  color: var(--color-text-heading);
+  text-align: right;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.ascii__nav {
+  flex: none;
+  display: inline-flex;
+  gap: var(--space-1);
+  letter-spacing: normal;
+}
+
+.ascii__arrow {
+  display: grid;
+  place-items: center;
+  width: 26px;
+  height: 26px;
+  padding: 0;
+  color: var(--color-text-heading);
+  background: none;
+  border: 1px solid var(--color-border-softer);
+  border-radius: var(--radius-sm);
+  cursor: pointer;
+  transition:
+    color var(--transition-fast),
+    border-color var(--transition-fast),
+    background-color var(--transition-fast);
+}
+
+.ascii__arrow svg {
+  width: 14px;
+  height: 14px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.ascii__arrow:hover:not(:disabled) {
+  color: var(--color-primary);
+  border-color: var(--color-primary-soft);
+}
+
+.ascii__arrow:disabled {
+  opacity: var(--opacity-faint);
+  cursor: default;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ascii__spinner {
+    animation: none;
+  }
+}

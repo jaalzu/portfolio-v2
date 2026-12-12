@@ -13,6 +13,7 @@ interface Props {
   logo?: string;
   index?: number;
   featured?: boolean;
+  class?: string;
 }
 
 const {
@@ -27,24 +28,33 @@ const {
   logo,
   index = 0,
   featured = false,
+  class: className,
 } = Astro.props;
 
 const hasDesc = Boolean(desc || descEs || descEn);
+const hasLogo = Boolean(logo) || Astro.slots.has("logo");
 ---
 
 <a
   href={href}
-  class:list={["link-card", "reveal", featured && "link-card--featured"]}
+  class:list={[
+    "link-card",
+    "reveal",
+    featured && "link-card--featured",
+    className,
+  ]}
   style={`--i: ${index}`}
   target={external ? "_blank" : undefined}
   rel={external ? "noopener noreferrer" : undefined}
 >
   <span class="link-card__inner">
-    <span class="link-card__logo" aria-hidden="true">
-      <slot name="logo">
-        {logo && <img src={logo} alt="" width="28" height="28" />}
-      </slot>
-    </span>
+    {hasLogo && (
+      <span class="link-card__logo" aria-hidden="true">
+        <slot name="logo">
+          {logo && <img src={logo} alt="" width="28" height="28" />}
+        </slot>
+      </span>
+    )}
     <span class="link-card__text">
       <h3 class="link-card__title">
         <span class="lang-es">{titleEs ?? title}</span>
@@ -57,6 +67,10 @@ const hasDesc = Boolean(desc || descEs || descEn);
         </span>
       )}
     </span>
+    <span
+      class="link-card__rule link-card__rule--arrow"
+      aria-hidden="true"
+    ></span>
     <span class="link-card__arrow" aria-hidden="true"></span>
   </span>
 </a>

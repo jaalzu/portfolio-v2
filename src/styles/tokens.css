@@ -23,7 +23,7 @@
   --text-lg: clamp(1.3rem, 1.35rem + 0.9vw, 1.37rem);
   --text-xl: clamp(1.4rem, 1.1rem + 1.3vw, 1.7rem);
   --text-title: clamp(1.2rem, 0.95rem + 1.2vw, 1.5rem);
-  --text-display: clamp(1.5rem, 1rem + 5vw, 4.3rem);
+  --text-display: clamp(1.4rem, 0.95rem + 4vw, 3.5rem);
 
   --font-weight-light: 300;
   --font-weight-regular: 400;
@@ -64,7 +64,7 @@
   --opacity-full: 1;
 
   /* ---- Layout ---- */
-  --content-max-width: 680px;
+  --content-max-width: 728px; /* +1rem para que entre mejor la grilla */
   --grid-max-width: 1200px;
 
   --breakpoint-sm: 560px;
