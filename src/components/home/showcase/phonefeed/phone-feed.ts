@@ -5,6 +5,7 @@
  *  - Arriba: pared dura, no se estira (no aparece nada en blanco).
  *  - Abajo: se estira un poco (hasta MAX_BOTTOM) y vuelve con resorte.
  * Rueda del mouse y teclado con easing suave. Likes en memoria.
+ * Barra de estado: hora real del visitante + batería que se gasta con el tiempo.
  * Se importa desde PhoneFeed.astro.
  */
 
@@ -21,6 +22,11 @@ const WHEEL_EASE = 0.18; // suavidad de rueda/teclado (0-1)
 const THRESHOLD = 6; // px antes de considerar que es drag y no un tap
 const DOUBLE_TAP = 300; // ms entre taps para contar como doble tap
 
+// ---- batería (tocá acá) ----
+const SEC_PER_PERCENT = 8; // segundos por cada 1% que se gasta (más alto = más lento)
+const BATTERY_FLOOR = 1; // nunca baja de este %
+const BATTERY_LOW = 20; // a este % o menos se pone roja
+
 const clamp = (v: number, min: number, max: number) =>
   Math.min(max, Math.max(min, v));
 
@@ -32,10 +38,58 @@ const unstretch = (o: number, d: number) => {
   return (x * d) / (RUBBER_C * (d - x));
 };
 
+// hora local del visitante, sin AM/PM (como el iPhone)
+const clockFmt = new Intl.DateTimeFormat(undefined, {
+  hour: "numeric",
+  minute: "2-digit",
+});
+const clockText = () =>
+  clockFmt
+    .formatToParts(new Date())
+    .filter((p) => p.type !== "dayPeriod")
+    .map((p) => p.value)
+    .join("")
+    .trim();
+
+// performance.now() arranca al cargar la página: recargar = batería al 100%
+const batteryLevel = () =>
+  clamp(
+    100 - Math.floor(performance.now() / 1000 / SEC_PER_PERCENT),
+    BATTERY_FLOOR,
+    100,
+  );
+
+function initStatusBar(root: HTMLElement) {
+  const timeEl = root.querySelector<HTMLElement>("[data-time]");
+  const batEl = root.querySelector<HTMLElement>("[data-battery]");
+  if (!timeEl && !batEl) return;
+
+  const tick = () => {
+    if (timeEl) {
+      const t = clockText();
+      if (timeEl.textContent !== t) timeEl.textContent = t;
+    }
+    if (batEl) {
+      const lvl = batteryLevel();
+      batEl.style.setProperty("--bat", (lvl / 100).toFixed(2));
+      batEl.classList.toggle("is-low", lvl <= BATTERY_LOW);
+    }
+  };
+
+  tick();
+  const id = window.setInterval(() => {
+    // si Astro cambió de página y el celu ya no está, apagamos el timer
+    if (!root.isConnected) return clearInterval(id);
+    tick();
+  }, 1000);
+}
+
 function initPhoneFeed() {
   document.querySelectorAll<HTMLElement>("[data-pfeed]").forEach((root) => {
     if (root.dataset.ready) return;
     root.dataset.ready = "1";
+
+    initStatusBar(root);
 
     const viewport = root.querySelector<HTMLElement>("[data-viewport]")!;
     const track = root.querySelector<HTMLElement>("[data-track]")!;

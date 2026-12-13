@@ -32,6 +32,7 @@ html.no-home-intro .reveal {
 
 /* ---- barra superior ---- */
 .top-bar {
+  position: relative;
   display: flex;
   justify-content: space-between;
   align-items: center;
@@ -51,7 +52,7 @@ html.no-home-intro .reveal {
   display: flex;
   align-items: center;
   min-height: 42px;
-  padding-top: 4px;
+  padding-top: 2px;
   font-size: var(--text-md);
   font-weight: var(--font-weight-semibold);
   color: var(--color-text-heading);
@@ -60,7 +61,7 @@ html.no-home-intro .reveal {
 
 .name-tooltip {
   position: relative;
-  top: 1px;
+  top: 3px;
   color: inherit;
   text-decoration: none;
 }
@@ -103,7 +104,7 @@ html.no-home-intro .reveal {
   position: absolute;
   width: min(900px, 120vw);
   height: 340px;
-  top: calc(var(--space-2) + 1rem + 42px + var(--space-20) + 60px);
+  top: calc(var(--space-2) + 1rem + 42px + var(--space-20) + 90px);
   left: 50%;
   right: auto;
   transform: translateX(-50%);
@@ -125,7 +126,7 @@ html.no-home-intro .reveal {
   font-family: var(--font-family-base);
   font-size: var(--text-display);
   font-weight: 400;
-  line-height: calc(1em + 5px);
+  line-height: 1.2em;
   letter-spacing: -0.03em;
   padding-bottom: 2rem;
   color: var(--color-text-heading);
@@ -269,7 +270,7 @@ html.no-home-intro .reveal {
 }
 
 .hero-card {
-  margin-top: 8.5rem !important;
+  margin-top: 7.5rem !important;
 }
 
 .hero__desc {
@@ -337,6 +338,28 @@ html.no-home-intro .reveal {
 .hero__cta {
   align-self: center;
   margin-left: -2px;
+}
+
+/* Mismo fondo que su card contenedora, con un poco más de alto */
+.magnet-btn.hero__cta {
+  padding-block: 0.7rem;
+  border: 1px solid color-mix(in oklch, var(--color-text-heading) 45%, transparent);
+  background-color: var(--color-surface-2);
+}
+
+.magnet-btn.hero__cta .magnet-btn__arrow {
+  width: 15px;
+  height: 15px;
+  translate: 0 1px;
+}
+
+.magnet-btn.hero__cta:hover,
+.magnet-btn.hero__cta:focus-visible {
+  background-color: var(--color-surface-2);
+}
+
+:root[data-tint]:not([data-theme="light"]) .magnet-btn.hero__cta {
+  background-color: var(--color-surface-1);
 }
 
 /* ---- hero card: mismo sistema que link-card / showcase ----

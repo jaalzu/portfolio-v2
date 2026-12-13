@@ -126,3 +126,10 @@
 :root[data-theme="light"] .theme-toggle button:focus-visible {
   color: oklch(0.2 0 0);
 }
+
+/* tint en light: hover y activo toman el color seleccionado (legible) */
+:root[data-tint][data-theme="light"] .theme-toggle button:hover,
+:root[data-tint][data-theme="light"] .theme-toggle button:focus-visible,
+:root[data-tint][data-theme="light"] .theme-toggle button[aria-pressed="true"] {
+  color: color-mix(in oklch, var(--color-primary) 65%, #111);
+}

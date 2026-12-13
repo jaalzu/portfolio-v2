@@ -31,6 +31,7 @@ html.no-home-intro .link-card.reveal {
    hover no "aparezca de golpe" y ambas líneas se vean iguales de sutiles */
 .link-card {
   --hover-line: var(--color-border-softer);
+  --lc-arrow-size: 18px;
   display: block;
   padding: 2px;
   background: var(--color-surface-2);
@@ -39,18 +40,20 @@ html.no-home-intro .link-card.reveal {
   box-shadow: var(--shadow-card);
   color: inherit;
   text-decoration: none;
+  overflow: hidden;
   transition:
     border-color var(--transition-base),
     background-color var(--transition-base),
     box-shadow var(--transition-base);
 }
 
-/* recuadro interior: logo a la izquierda, texto a la derecha */
+/* recuadro interior: logo a la izquierda, texto al centro y flecha al final */
 .link-card__inner {
+  --lc-pad: var(--space-3);
   display: flex;
   align-items: center;
   gap: var(--space-3);
-  padding: var(--space-3);
+  padding: var(--lc-pad);
   min-height: 76px;
   border-radius: var(--radius-inner);
   transition: border-color var(--transition-base);
@@ -78,16 +81,11 @@ html.no-home-intro .link-card.reveal {
   color: var(--color-text-heading);
 }
 
-/* línea divisoria final (antes de la flecha) */
+/* contenedor de la flecha final */
 .link-card__rule {
   flex: none;
-  background-color: var(--color-border-softer);
-  opacity: 0.7;
-}
-
-.link-card__rule--arrow {
-  width: 1px;
-  align-self: stretch;
+  display: flex;
+  align-items: center;
 }
 
 .link-card__logo img,
@@ -108,12 +106,14 @@ html.no-home-intro .link-card.reveal {
 
 /* ---- card destacada: ocupa todo el ancho y tiene más presencia ---- */
 .link-card--featured {
+  --lc-arrow-size: 20px;
   grid-column: 1 / -1;
 }
 
 .link-card--featured .link-card__inner {
+  --lc-pad: var(--space-5);
   gap: var(--space-4);
-  padding: var(--space-5);
+  padding: var(--lc-pad);
   min-height: 132px;
 }
 
@@ -128,6 +128,11 @@ html.no-home-intro .link-card.reveal {
   letter-spacing: -0.01em;
 }
 
+/* La descripción de la card destacada usa el mismo tamaño que las secundarias */
+.link-card--featured .link-card__desc {
+  font-size: var(--text-sm);
+}
+
 .link-card--featured .link-card__arrow {
   width: 20px;
   height: 20px;
@@ -138,9 +143,15 @@ html.no-home-intro .link-card.reveal {
     display: none;
   }
 
+  /* en mobile la descripción va debajo del título: el "/" sobra */
+  .link-card__sep {
+    display: none;
+  }
+
   .link-card--featured .link-card__inner {
+    --lc-pad: var(--space-4);
     gap: var(--space-3);
-    padding: var(--space-4);
+    padding: var(--lc-pad);
     min-height: 100px;
   }
 
@@ -156,6 +167,7 @@ html.no-home-intro .link-card.reveal {
   display: flex;
   flex-direction: column;
   justify-content: center;
+  gap: 3px;
 }
 
 .link-card__title {
@@ -169,15 +181,56 @@ html.no-home-intro .link-card.reveal {
 
 .link-card__desc {
   display: block;
-  margin-top: 4px;
+  min-width: 0;
+  max-width: 50ch;
+  margin-top: 0;
   font-size: var(--text-xs);
-  color: var(--color-text-muted);
+  color: var(--color-text);
   line-height: var(--leading-normal);
+  white-space: normal;
 }
 
+/* separador "/" antes de la descripción */
+.link-card__sep {
+  margin-right: var(--space-2);
+  color: var(--color-text-disabled);
+  font-weight: var(--font-weight-regular);
+}
+
+.link-card--featured .link-card__sep {
+  display: none;
+}
+
+/* ---- cards secundarias: más compactas, con "/" y sin diagonal ---- */
+.link-card:not(.link-card--featured) .link-card__inner {
+  --lc-pad: var(--space-4);
+  padding: var(--space-2) var(--space-4);
+  min-height: 68px;
+}
+
+.link-card:not(.link-card--featured) .link-card__logo {
+  width: 40px;
+  height: 40px;
+}
+
+.link-card:not(.link-card--featured) .link-card__desc {
+  font-size: var(--text-sm);
+}
+
+/* Secundarias en desktop: título, "/" y descripción en una sola fila */
+@media (min-width: 561px) {
+  .link-card:not(.link-card--featured) .link-card__text {
+    flex-direction: row;
+    align-items: baseline;
+    justify-content: flex-start;
+    gap: var(--space-2);
+  }
+}
+
+/* flecha: aparece deslizándose desde la izquierda al hacer hover */
 .link-card__arrow {
-  width: 18px;
-  height: 18px;
+  width: var(--lc-arrow-size);
+  height: var(--lc-arrow-size);
   flex-shrink: 0;
   background-color: var(--color-text-heading);
   -webkit-mask: url("/arrow-up-left.svg") center / contain no-repeat;
@@ -191,7 +244,7 @@ html.no-home-intro .link-card.reveal {
 
 .link-card:hover .link-card__arrow,
 .link-card:focus-visible .link-card__arrow {
-  opacity: 1;
+  opacity: 0.9;
   transform: translateX(0) scaleX(-1);
 }
 
