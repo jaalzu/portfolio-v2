@@ -1,13 +1,18 @@
 /* Footer de la card del globo */
+/* mismo estilo mono que los textos de las cards (feed, pick a color) */
 .globe__meta {
   display: flex;
-  justify-content: center;
-  text-align: center;
-  text-wrap: balance;
-  padding: var(--space-1) var(--space-4);
-  color: var(--color-text-muted);
+  justify-content: flex-start;
+  text-align: left;
+  padding: 0 var(--space-1) var(--space-1);
+  color: var(--color-text-heading);
   font-family: var(--font-family-mono);
   font-size: var(--text-sm);
+  font-weight: var(--font-weight-semibold);
+  font-style: normal;
+  letter-spacing: 0.15em;
+  text-transform: uppercase;
+  line-height: 1.2;
 }
 
 .globe__meta strong {

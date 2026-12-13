@@ -2,54 +2,96 @@
 import { Image } from "astro:assets";
 import "../../showcase/component-card.css";
 import "./phone-feed.css";
-import me from "@/assets/pwall/me.jpg";
+import me from "@/assets/pwall/me.jpg"; // avatar chiquito del post
+
+// Fotos de respaldo: se usan SOLO si la carpeta src/assets/feed/ no existe o
+// está vacía, así el feed nunca queda en blanco.
 import bus from "@/assets/pwall/bus.jpg";
 import bussun from "@/assets/pwall/bussun.jpg";
+import mebw from "@/assets/pwall/meb&w.jpg";
 import syre from "@/assets/pwall/syre.jpg";
 import syre2 from "@/assets/pwall/syre2.jpg";
-import mebw from "@/assets/pwall/meb&w.jpg";
 
-// Para sumar posts, agregá un objeto acá.
-// Cuando conectes la DB, este array pasa a ser el fetch y `likes` el contador real.
 const USER = "jaalzu";
-const posts = [
-  {
-    img: bus,
+
+/* ---------------------------------------------------------------------------
+   CÓMO SUMAR UN POST
+   1. Copiá la foto a  src/assets/feed/  (jpg, jpeg, png o webp).
+      El orden del feed es alfabético por nombre de archivo, así que
+      numerá:  01-bus.jpg, 02-me.jpg, 03-algo.jpg ...
+      (evitá & y caracteres raros en el nombre).
+   2. (Opcional) Agregá su texto acá abajo. La clave es el nombre del
+      archivo SIN extensión. Si no la ponés, el post sale solo con la foto.
+   Cuando conectes la DB, este bloque pasa a ser el fetch.
+--------------------------------------------------------------------------- */
+const captions: Record<string, { es: string; en: string; likes?: number }> = {
+  "01-bus": {
     es: "Viajando liviano, con la cabeza en el próximo proyecto.",
     en: "Traveling light, head already in the next project.",
     likes: 635,
   },
-  {
-    img: me,
+  "02-me": {
     es: "Más tiempo frente a la pantalla del que debería.",
     en: "More time in front of a screen than I should.",
     likes: 412,
   },
-  {
-    img: bussun,
+  "03-bussun": {
     es: "Atardecer y un deploy que salió bien.",
     en: "Sunset and a deploy that went well.",
     likes: 288,
   },
-  {
-    img: syre,
+  "04-syre": {
     es: "Detalles chicos, los que nadie ve y todos sienten.",
     en: "Small details, the ones nobody sees and everyone feels.",
     likes: 197,
   },
-  {
-    img: mebw,
+  "05-mebw": {
     es: "Blanco y negro, igual que mis primeros prototipos.",
     en: "Black and white, just like my first prototypes.",
     likes: 354,
   },
-  {
-    img: syre2,
+  "06-syre2": {
     es: "Otra vuelta más al mismo componente.",
     en: "One more pass on the same component.",
     likes: 143,
   },
+};
+
+const files = import.meta.glob<{ default: ImageMetadata }>(
+  "/src/assets/feed/*.{jpg,jpeg,png,webp,JPG,JPEG,PNG,WEBP}",
+  { eager: true },
+);
+
+const fromFolder: [string, ImageMetadata][] = Object.entries(files).map(
+  ([path, mod]) => [
+    path
+      .split("/")
+      .pop()!
+      .replace(/\.[^.]+$/, ""),
+    mod.default,
+  ],
+);
+
+const fallback: [string, ImageMetadata][] = [
+  ["01-bus", bus],
+  ["02-me", me],
+  ["03-bussun", bussun],
+  ["04-syre", syre],
+  ["05-mebw", mebw],
+  ["06-syre2", syre2],
 ];
+
+const posts = (fromFolder.length ? fromFolder : fallback)
+  .sort(([a], [b]) => a.localeCompare(b))
+  .map(([name, img]) => {
+    const c = captions[name];
+    return {
+      img,
+      es: c?.es ?? "",
+      en: c?.en ?? "",
+      likes: c?.likes ?? 0,
+    };
+  });
 
 const HEART =
   "M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z";
@@ -58,11 +100,33 @@ const HEART =
 <div class="pfeed" data-pfeed>
   <div class="cc__stage pfeed__stage">
     <div class="pfeed__phone">
-      <span class="pfeed__speaker" aria-hidden="true"></span>
-      <span class="pfeed__camera" aria-hidden="true"></span>
-      <span class="pfeed__mic" aria-hidden="true"></span>
-
       <div class="pfeed__screen">
+        <span class="pfeed__island" aria-hidden="true"></span>
+
+        <!-- barra de estado: hora real, señal, wifi y batería que se gasta -->
+        <div class="pfeed__status" aria-hidden="true">
+          <span class="pfeed__time" data-time>
+            9:41
+          </span>
+          <span class="pfeed__status-right">
+            <svg class="pfeed__signal" viewBox="0 0 17 11">
+              <rect x="0" y="7" width="3.2" height="4" rx="0.8"></rect>
+              <rect x="4.6" y="5" width="3.2" height="6" rx="0.8"></rect>
+              <rect x="9.2" y="2.5" width="3.2" height="8.5" rx="0.8"></rect>
+              <rect x="13.8" y="0" width="3.2" height="11" rx="0.8"></rect>
+            </svg>
+            <svg class="pfeed__wifi" viewBox="0 0 16 12">
+              <path d="M1.3 4.3a9.5 9.5 0 0 1 13.4 0"></path>
+              <path d="M3.7 6.8a6.1 6.1 0 0 1 8.6 0"></path>
+              <path d="M6.1 9.2a2.7 2.7 0 0 1 3.8 0"></path>
+              <circle cx="8" cy="11" r="1" class="dot"></circle>
+            </svg>
+            <span class="pfeed__battery" data-battery>
+              <span class="pfeed__battery-fill"></span>
+            </span>
+          </span>
+        </div>
+
         <div
           class="pfeed__viewport"
           data-viewport
@@ -105,10 +169,12 @@ const HEART =
                     <span>@{USER}</span>
                   </div>
 
-                  <p class="pfeed__text">
-                    <span class="lang-es">{post.es}</span>
-                    <span class="lang-en">{post.en}</span>
-                  </p>
+                  {(post.es || post.en) && (
+                    <p class="pfeed__text">
+                      <span class="lang-es">{post.es}</span>
+                      <span class="lang-en">{post.en}</span>
+                    </p>
+                  )}
 
                   <button
                     type="button"
@@ -137,9 +203,10 @@ const HEART =
             </svg>
           </span>
           <span class="pfeed__nav-item is-active">
+            <!-- ojo -->
             <svg viewBox="0 0 24 24">
-              <circle cx="12" cy="12" r="8.5"></circle>
-              <circle cx="12" cy="12" r="2.4" class="dot"></circle>
+              <path d="M1.5 12S5.5 5 12 5s10.5 7 10.5 7-4 7-10.5 7S1.5 12 1.5 12z"></path>
+              <circle cx="12" cy="12" r="2.6" class="dot"></circle>
             </svg>
           </span>
           <span class="pfeed__nav-item">
@@ -153,8 +220,8 @@ const HEART =
   </div>
 
   <div class="cc__footer">
-    <span class="lang-es">See what's poppin'</span>
-    <span class="lang-en">See what's poppin'</span>
+    <span class="lang-es">Feed</span>
+    <span class="lang-en">Feed</span>
   </div>
 </div>
 

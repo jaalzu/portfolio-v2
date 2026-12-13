@@ -9,7 +9,7 @@
   padding: var(--pad);
   border: 1px solid var(--color-border-soft);
   border-radius: var(--radius-full);
-  background: var(--color-surface-2);
+  background: var(--cc-bg, var(--color-surface-2));
 }
 
 /* el dot: se desliza y tapa la letra de la casilla activa */

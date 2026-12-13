@@ -16,11 +16,12 @@
 }
 .cc {
   --cc-grid: var(--color-border-softer);
+  --cc-bg: var(--color-surface-2);
   display: flex;
   flex-direction: column;
   gap: var(--space-3);
   padding: var(--space-3);
-  background: var(--color-surface-2);
+  background: var(--cc-bg);
   border: 1px solid transparent;
   border-radius: var(--radius-base);
   border-color: var(--color-border-softer);
@@ -39,7 +40,8 @@
 
 /* solo en dark + tint la card baja a surface-1 */
 :root[data-tint]:not([data-theme="light"]) .cc {
-  background: var(--color-surface-1);
+  --cc-bg: var(--color-surface-1);
+  background: var(--cc-bg);
 }
 
 .cc__stage {

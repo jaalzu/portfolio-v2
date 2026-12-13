@@ -1,10 +1,20 @@
+/* Orden de las capas de color (de menor a mayor prioridad):
+   1. .pfeed                                  -> modo oscuro (por defecto, como el sitio)
+   2. :root[data-theme="light"] .pfeed        -> modo claro (feed blanco)
+   3. :root[data-tint] .pfeed                 -> oscuro + rgb
+   4. :root[data-tint][data-theme="light"]    -> claro + rgb
+   El tinte de los FONDOS es mínimo (apenas se nota); textos e iconos toman
+   más color. Para más/menos tinte de fondo, cambiá los % de color-mix. */
 .pfeed {
   --phone-w: 224px;
-  /* sin tinte: celular neutro, marco plateado oscuro con bandas metálicas */
+  /* modo oscuro: pantalla negra, texto claro, marco plateado oscuro */
   --accent: #ff3b5c;
-  --screen-bg: #efeff1;
-  --ink: #111;
-  --ink-soft: #363636;
+  --screen-bg: #1d1d20; /* mismo tono que el nav de abajo */
+  --ink: #f2f2f5;
+  --ink-soft: #b4b4bb;
+  --media-bg: #26262b;
+  --nav-bg: var(--screen-bg); /* en oscuro, nav y feed son el mismo color */
+  --status-ink: #fff; /* hora, señal, wifi y relleno de la batería */
   --frame: linear-gradient(
     145deg,
     #b4b7bd 0%,
@@ -13,21 +23,34 @@
     #666a72 78%,
     #8e9299 100%
   );
-  --frame-edge: #2c2e33; /* altavoz, cámara y micrófono (más oscuros que el marco) */
-  --media-bg: #d3d3d8;
   --hl: var(--ink); /* nombre y contador de likes */
+  --post-text: var(--ink-soft); /* texto de la publicación */
+  --lens: #4a62d8; /* brillito de la cámara en la isla */
+  --status-inset: 5px; /* separación de la barra de arriba con los bordes */
   display: flex;
   flex-direction: column;
   gap: var(--space-3);
   height: 100%;
 }
 
-/* con tinte, todo el celular toma el color del sistema (igual que el polaroid) */
+/* modo claro: feed blanco, texto oscuro */
+:root[data-theme="light"] .pfeed {
+  --screen-bg: #fffffff9;
+  --ink: #111;
+  --ink-soft: #363636;
+  --media-bg: #d3d3d8;
+  --nav-bg: color-mix(in oklch, var(--screen-bg) 65%, #fff);
+}
+
+/* con tinte, el celular toma el color del sistema (igual que el polaroid) */
 :root[data-tint] .pfeed {
   --accent: var(--color-primary);
-  --screen-bg: color-mix(in oklch, #fff 88%, var(--color-primary));
-  --ink: color-mix(in oklch, #0c0c0e 86%, var(--color-primary));
-  --ink-soft: color-mix(in oklch, #555 65%, var(--color-primary));
+  --screen-bg: color-mix(in oklch, #000000 84%, var(--color-primary));
+  /* hora, señal, wifi y batería de arriba: toman el color del sistema (pastel) */
+  --status-ink: color-mix(in oklch, var(--color-primary) 60%, #fff);
+  --ink: color-mix(in oklch, #f2f2f5 94%, var(--color-primary));
+  --ink-soft: color-mix(in oklch, #b4b4bb 88%, var(--color-primary));
+  --media-bg: color-mix(in oklch, #26262b 90%, var(--color-primary));
   --frame: linear-gradient(
     145deg,
     color-mix(in oklch, #b4b7bd 88%, var(--color-primary)) 0%,
@@ -36,10 +59,19 @@
     color-mix(in oklch, #666a72 88%, var(--color-primary)) 78%,
     color-mix(in oklch, #8e9299 88%, var(--color-primary)) 100%
   );
-  --frame-edge: color-mix(in oklch, #2c2e33 85%, var(--color-primary));
-  --media-bg: color-mix(in oklch, #d3d3d8 65%, var(--color-primary));
   /* nombre y likes: tinte suave (mezclado con la tinta), no el color pleno */
   --hl: color-mix(in oklch, var(--color-primary) 55%, var(--ink));
+  --post-text: color-mix(in oklch, var(--color-primary) 22%, #b4b4bb);
+  --lens: color-mix(in oklch, var(--color-primary) 70%, #223);
+}
+
+/* claro + tinte (fondo casi blanco con un susurro de color) */
+:root[data-tint][data-theme="light"] .pfeed {
+  --screen-bg: color-mix(in oklch, #efeff1 95%, var(--color-primary));
+  --ink: color-mix(in oklch, #111 93%, var(--color-primary));
+  --ink-soft: color-mix(in oklch, #363636 88%, var(--color-primary));
+  --media-bg: color-mix(in oklch, #d3d3d8 90%, var(--color-primary));
+  --post-text: color-mix(in oklch, var(--color-primary) 35%, #363636);
 }
 
 .pfeed__stage {
@@ -48,20 +80,18 @@
   min-height: 0;
   display: grid;
   place-items: center;
-  padding: var(--space-4) var(--space-2);
+  padding-block: var(--space-4);
   overflow: hidden;
 }
 
-/* ---------- celular (simple a propósito) ---------- */
+/* ---------- celular tipo iPhone ---------- */
 .pfeed__phone {
   position: relative;
   isolation: isolate;
-  width: min(var(--phone-w), 100%);
-  max-width: 100%;
-  aspect-ratio: 9 / 18;
-  /* bordes: más gruesos arriba y abajo, finos a los costados */
-  padding: 34px 8px;
-  border-radius: 14px; /* puntas del celu */
+  width: var(--phone-w);
+  aspect-ratio: 9 / 19;
+  padding: 6px; /* marco parejo */
+  border-radius: 38px;
   background: var(--frame);
   /* brillo interno fino (no es sombra de afuera) */
   box-shadow:
@@ -69,53 +99,152 @@
     inset 0 0 0 2px rgb(0 0 0 / 0.18);
 }
 
-/* altavoz (arriba) */
-.pfeed__speaker {
-  position: absolute;
-  top: 16px;
-  left: 52%;
-  width: 31px;
-  height: 4px;
-  translate: -50% 0;
-  border-radius: var(--radius-full);
-  background: var(--frame-edge);
-}
-
-/* cámara (arriba) */
-.pfeed__camera {
-  position: absolute;
-  top: 14px;
-  left: calc(50% + 26px);
-  width: 7px;
-  height: 7px;
-  border-radius: 50%;
-  background: var(--frame-edge);
-}
-
-/* micrófono / botón de abajo */
-.pfeed__mic {
-  position: absolute;
-  bottom: 15px;
-  left: 50%;
-  width: 20px;
-  height: 4px;
-  translate: -50% 0;
-  border-radius: var(--radius-full);
-  background: var(--frame-edge);
-}
-
 .pfeed__screen {
   position: relative;
-  z-index: 1; /* por encima del reflejo del marco */
   height: 100%;
   display: flex;
   flex-direction: column;
-  border-radius: 3px; /* esquinas de la pantalla */
+  border-radius: 31px; /* = radio del celu - padding */
   overflow: hidden;
   background: var(--screen-bg);
   color: var(--ink);
   /* filito oscuro entre el marco y la pantalla */
-  box-shadow: 0 0 0 1px rgb(0 0 0 / 0.45);
+  box-shadow: 0 0 0 2px rgb(0 0 0 / 0.45);
+}
+
+/* isla dinámica */
+.pfeed__island {
+  position: absolute;
+  top: 10px; /* centrada con la barra de arriba */
+  left: 50%;
+  z-index: 3;
+  width: 55px;
+  height: 17px;
+  translate: -50% 0;
+  border-radius: var(--radius-full);
+  background: #000;
+}
+/* lente de la cámara: puntito con brillo */
+.pfeed__island::after {
+  content: "";
+  position: absolute;
+  right: 7px;
+  top: 50%;
+  width: 8px;
+  height: 8px;
+  translate: 0 -50%;
+  border-radius: 50%;
+  background:
+    radial-gradient(
+      circle at 32% 30%,
+      rgba(9, 5, 253, 0.525) 0 14%,
+      transparent 17%
+    ),
+    radial-gradient(
+      circle,
+      color-mix(in oklch, var(--lens) 55%, #000) 0,
+      #07080f 78%
+    );
+  box-shadow: 0 0 4px color-mix(in oklch, var(--lens) 60%, transparent);
+}
+
+/* ---------- barra de estado: hora | señal, wifi, batería ---------- */
+.pfeed__status {
+  /* flota sobre el feed, sin fondo */
+  position: absolute;
+  top: var(--status-inset);
+  left: var(--status-inset);
+  right: var(--status-inset);
+  z-index: 2;
+  height: 28px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding-inline: 13px 12px;
+  color: var(--status-ink);
+  text-shadow: 0 1px 1.5px rgb(0 0 0 / 0.4);
+  font-size: 11px;
+  font-weight: var(--font-weight-semibold);
+  font-variant-numeric: tabular-nums;
+  line-height: 1;
+}
+.pfeed__status-right {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  /* sombrita para que el blanco no se pierda sobre fotos claras */
+  filter: drop-shadow(0 1px 1.5px rgb(0 0 0 / 0.4));
+}
+.pfeed__status svg {
+  display: block;
+}
+
+/* señal: 4 rayitas */
+.pfeed__signal {
+  width: 13px;
+  height: 9px;
+  margin-right: 2px; /* un poco más de aire con el wifi */
+  fill: currentColor;
+}
+
+/* wifi */
+.pfeed__wifi {
+  width: 13.5px;
+  height: 10px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2.1;
+  stroke-linecap: round;
+}
+.pfeed__wifi .dot {
+  fill: currentColor;
+  stroke: none;
+}
+
+/* batería: se vacía con el tiempo (--bat lo maneja el JS, 0 a 1) */
+/* medidas en px enteros para que el borde quede nítido */
+.pfeed__battery {
+  --bat: 1;
+  /* borde gris que toma un toque del color de la barra (--status-ink) */
+  --bat-line: color-mix(
+    in oklch,
+    color-mix(in oklch, var(--status-ink) 40%, rgb(150 152 158)) 80%,
+    transparent
+  );
+  position: relative;
+  box-sizing: border-box;
+  width: 21px;
+  height: 10px;
+  margin-left: 2px;
+  padding: 1px; /* aire entre el borde y el relleno */
+  border: 1px solid var(--bat-line);
+  border-radius: 3px;
+}
+/* puntita */
+.pfeed__battery::after {
+  content: "";
+  position: absolute;
+  right: -3px;
+  top: 50%;
+  width: 2px;
+  height: 4px;
+  translate: 0 -50%;
+  border-radius: 0 1px 1px 0;
+  background: var(--bat-line);
+}
+/* relleno: crece/achica con el ancho (no con scale), así no se deforma */
+.pfeed__battery-fill {
+  display: block;
+  width: max(2px, calc(var(--bat) * 100%));
+  height: 100%;
+  border-radius: 1.5px;
+  background: var(--status-ink);
+  transition:
+    width 1s linear,
+    background-color 300ms ease;
+}
+.pfeed__battery.is-low .pfeed__battery-fill {
+  background: #ff453a;
 }
 
 /* ---------- viewport + pista ---------- */
@@ -134,12 +263,11 @@
 }
 .pfeed__viewport:focus-visible {
   outline-offset: -3px;
-  border-radius: 2px 2px 0 0;
 }
 
 .pfeed__track {
   position: relative; /* offsetParent de los posts */
-  padding: 0 0 24px; /* la primera foto arranca pegada al borde de la pantalla */
+  padding: 0 0 24px;
   will-change: transform;
 }
 
@@ -206,7 +334,7 @@
   flex-direction: column;
   align-items: flex-start;
   gap: 5px;
-  padding: 9px 9px 0;
+  padding: 9px 9px 12px;
 }
 
 .pfeed__user {
@@ -219,8 +347,8 @@
   color: var(--hl);
 }
 .pfeed__avatar {
-  width: 18px;
-  height: 18px;
+  width: 19px;
+  height: 19px;
   border-radius: 50%;
   object-fit: cover;
 }
@@ -229,7 +357,7 @@
   margin: 0;
   font-size: 10px;
   line-height: 1.35;
-  color: var(--ink-soft);
+  color: var(--post-text);
   display: -webkit-box;
   -webkit-line-clamp: 2;
   -webkit-box-orient: vertical;
@@ -240,22 +368,26 @@
   display: inline-flex;
   align-items: center;
   gap: 4px;
+  margin-top: -2px;
   /* área táctil más grande sin mover el layout */
   padding: 6px 8px;
-  margin: -4px -8px -6px;
+  margin-right: -8px;
+  margin-bottom: -6px;
+  margin-left: -8px;
   border: 0;
   background: none;
   font: inherit;
   font-size: 11px;
   line-height: 1;
+  font-variant-numeric: tabular-nums;
   color: var(--hl);
   cursor: pointer;
 }
 .pfeed__like svg {
-  /* el corazón queda en tinta, solo el número toma el tinte */
-  color: var(--ink);
-  width: 13px;
-  height: 13px;
+  /* el borde del corazón sigue el color seleccionado (--hl) */
+  color: var(--hl);
+  width: 14px;
+  height: 14px;
   fill: none;
   stroke: currentColor;
   stroke-width: 2;
@@ -291,7 +423,7 @@
   align-items: stretch;
   justify-content: space-around;
   padding-inline: 4px;
-  background: color-mix(in oklch, var(--screen-bg) 55%, #fff);
+  background: var(--nav-bg);
   border-top: 1px solid color-mix(in oklch, var(--ink) 10%, transparent);
 }
 .pfeed__nav-item {
@@ -300,24 +432,26 @@
   place-items: start center; /* iconos pegados arriba */
   padding-top: 5px;
   width: 40px;
-  color: color-mix(in oklch, var(--ink) 55%, transparent);
+  color: color-mix(in oklch, var(--hl) 55%, transparent);
 }
+/* iconos rellenos (bold); el trazo fino solo redondea las puntas */
 .pfeed__nav-item svg {
   width: 14px;
   height: 14px;
-  fill: none;
+  fill: currentColor;
   stroke: currentColor;
-  stroke-width: 2;
+  stroke-width: 1.6;
   stroke-linecap: round;
   stroke-linejoin: round;
 }
+/* pupila del ojo: "recortada" con el color del nav */
 .pfeed__nav-item .dot {
-  fill: currentColor;
+  fill: var(--nav-bg);
   stroke: none;
 }
-/* seleccionado: icono pleno + rayita abajo, sin círculo */
+/* seleccionado: icono pleno + rayita abajo */
 .pfeed__nav-item.is-active {
-  color: var(--ink);
+  color: var(--hl);
 }
 .pfeed__nav-item.is-active::after {
   content: "";
@@ -338,5 +472,8 @@
   }
   .pfeed__burst.is-on {
     opacity: 1;
+  }
+  .pfeed__battery-fill {
+    transition: none;
   }
 }
