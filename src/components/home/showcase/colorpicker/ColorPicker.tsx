@@ -2,14 +2,28 @@ import { useEffect, useState } from "react";
 import "../../showcase/component-card.css";
 import "./color-picker.css";
 import SwapText from "../../../ui/SwapText";
-type Tint = "r" | "g" | "b" | null;
+type Tint = "r" | "g" | "b" | "custom" | null;
 const CHANNELS = ["r", "g", "b"] as const;
 
 function applyTint(t: Tint) {
   const root = document.documentElement;
   const run = () => {
-    if (t) root.dataset.tint = t;
-    else delete root.dataset.tint;
+    if (t === "custom") {
+      root.dataset.tint = "custom";
+      root.style.setProperty("--h", String(Math.floor(Math.random() * 360)));
+      root.style.setProperty("--tl", "0.68");
+      root.style.setProperty("--tc", "0.28");
+    } else if (t) {
+      root.style.removeProperty("--h");
+      root.style.removeProperty("--tl");
+      root.style.removeProperty("--tc");
+      root.dataset.tint = t;
+    } else {
+      root.style.removeProperty("--h");
+      root.style.removeProperty("--tl");
+      root.style.removeProperty("--tc");
+      delete root.dataset.tint;
+    }
   };
   const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
   if ("startViewTransition" in document && !reduce)
@@ -30,6 +44,10 @@ export default function ColorPicker() {
     applyTint(next);
   };
 
+  const pickRandom = () => {
+    set("custom");
+  };
+
   return (
     <>
       <div className="cc__stage">
@@ -37,10 +55,14 @@ export default function ColorPicker() {
           className="tint-picker"
           role="group"
           aria-label="Pick a color"
-          data-on={!!tint}
+          data-on={tint === "r" || tint === "g" || tint === "b"}
+          data-custom={tint === "custom"}
           style={
             {
-              "--i": Math.max(0, CHANNELS.indexOf(tint ?? "r")),
+              "--i":
+                tint === "r" || tint === "g" || tint === "b"
+                  ? CHANNELS.indexOf(tint)
+                  : 0,
             } as React.CSSProperties
           }
         >
@@ -56,6 +78,15 @@ export default function ColorPicker() {
               <span className="tint-picker__label">{c.toUpperCase()}</span>
             </button>
           ))}
+          <span className="tint-picker__sep" aria-hidden="true" />
+          <button
+            type="button"
+            aria-pressed={tint === "custom"}
+            aria-label="Random color"
+            onClick={pickRandom}
+          >
+            <span className="tint-picker__label">?</span>
+          </button>
         </div>
       </div>
 

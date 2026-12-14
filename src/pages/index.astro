@@ -1,4 +1,5 @@
 ---
+import { execSync } from "node:child_process";
 import BaseLayout from "../layouts/BaseLayout.astro";
 // import ProjectCard from "../components/home/ProjectCard.astro";
 // import SkillItem from "../components/home/SkillItem.astro";
@@ -15,6 +16,7 @@ import SelfDestruct from "../components/ui/SelfDestruct.tsx";
 // import AsciiOfTheWeek from "../components/AsciiOfTheWeek.astro";
 
 import GlobeWire from "../components/home/showcase/globe2/GlobeWire.tsx";
+import DotField from "../components/home/showcase/dotfield/DotField.astro";
 const copy = {
   es: {
     projectsTitle: "Proyectos",
@@ -61,6 +63,19 @@ const projects = [
     descEn: "Pick your colors and fonts in real time.",
   },
 ];
+
+let lastCommitHash = "8c1424f";
+let lastCommitDate = "2026-12-13";
+try {
+  const raw = execSync('git log -1 --format="%h|%ad" --date=short', {
+    encoding: "utf8",
+  }).trim();
+  const [hash, date] = raw.split("|");
+  if (hash) lastCommitHash = hash;
+  if (date) lastCommitDate = date;
+} catch {
+  // fallback to defaults
+}
 ---
 
 <BaseLayout title="Javier Alzú">
@@ -76,8 +91,8 @@ const projects = [
           href="https://github.com/jaalzu"
           external
           title="SireUI"
-          descEs="Colección de componentes UI accesibles y primitivos interactivos listos para usar, construidos con tokens limpios y motion."
-          descEn="A growing collection of accessible, copy-paste UI components and interactive primitives built with clean tokens and motion."
+          descEs="Componentes UI accesibles e interactivos listos para usar, con tokens limpios y motion."
+          descEn="Accessible, copy-paste UI components and interactive primitives with clean tokens and motion."
           featured
           index={0}
         >
@@ -147,9 +162,23 @@ const projects = [
           <FortuneCookie />
         </ComponentCard>
 
-        <ComponentCard size="md" class="short-card destruct-card">
-          <SelfDestruct client:load />
-        </ComponentCard>
+        <div class="destruct-stack">
+          <div class="destruct-row">
+            <ComponentCard size="md" class="short-card destruct-card">
+              <SelfDestruct client:load />
+            </ComponentCard>
+            <div class="primary-slot">
+              <ComponentCard size="md" class="short-card dotfield-card">
+                <DotField height="100%" />
+              </ComponentCard>
+            </div>
+          </div>
+
+          <div class="commit-strip">
+            <span class="commit-strip__label">last commit:</span>
+            <span class="commit-strip__value">{lastCommitDate}</span>
+          </div>
+        </div>
 
         <!-- <ComponentCard size="full" class="ascii-card">
           <AsciiOfTheWeek />
@@ -229,6 +258,65 @@ const projects = [
     height: auto;
   }
 
+  .destruct-stack {
+    grid-column: span 2;
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-3);
+    align-self: start;
+  }
+
+  .destruct-row {
+    display: flex;
+    align-items: stretch;
+    gap: var(--space-3);
+  }
+
+  .destruct-row :global(.destruct-card) {
+    flex: 0 0 auto;
+  }
+
+  .primary-slot {
+    flex: 1;
+    min-width: 0;
+    display: flex;
+  }
+
+  .primary-slot :global(.dotfield-card) {
+    width: 100%;
+    height: 100%;
+    min-height: 0;
+  }
+
+  .primary-slot :global(.dot-field) {
+    height: 100%;
+    border-radius: var(--radius-inner);
+  }
+
+  .commit-strip {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-3);
+    padding: var(--space-2) var(--space-3);
+    background: var(--color-surface-2);
+    border: 1px solid var(--color-border-softer);
+    border-radius: var(--radius-base);
+    font-family: var(--font-family-mono);
+    font-size: var(--text-xs);
+    color: var(--color-text-muted);
+  }
+
+  :global(:root[data-tint]:not([data-theme="light"])) .commit-strip {
+    background: var(--color-surface-1);
+  }
+
+  .commit-strip__value {
+    margin-left: auto;
+    color: var(--color-text-heading);
+    font-variant-numeric: tabular-nums;
+  }
+
   /* Un poco más de alto para el contenedor del botón. */
   .components-grid :global(.destruct-card) {
     min-height: 184px;
@@ -251,6 +339,20 @@ const projects = [
   @media (max-width: 560px) {
     .components-grid {
       grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .destruct-row {
+      flex-direction: column;
+    }
+
+    .destruct-row :global(.destruct-card) {
+      width: 100%;
+    }
+
+    .primary-slot {
+      flex: none;
+      width: 100%;
+      height: 140px;
     }
   }
   :global(.about-section) {

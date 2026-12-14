@@ -8,11 +8,11 @@
 .pfeed {
   --phone-w: 224px;
   /* modo oscuro: pantalla negra, texto claro, marco plateado oscuro */
-  --accent: #ff3b5c;
-  --screen-bg: #1d1d20; /* mismo tono que el nav de abajo */
-  --ink: #f2f2f5;
-  --ink-soft: #b4b4bb;
-  --media-bg: #26262b;
+  --accent: var(--color-red-soft);
+  --screen-bg: var(--color-surface-2); /* mismo tono que el nav de abajo */
+  --ink: var(--color-text-heading);
+  --ink-soft: var(--color-text-muted);
+  --media-bg: var(--color-surface-3);
   --nav-bg: var(--screen-bg); /* en oscuro, nav y feed son el mismo color */
   --status-ink: #fff; /* hora, señal, wifi y relleno de la batería */
   --frame: linear-gradient(
@@ -61,7 +61,7 @@
   );
   /* nombre y likes: tinte suave (mezclado con la tinta), no el color pleno */
   --hl: color-mix(in oklch, var(--color-primary) 55%, var(--ink));
-  --post-text: color-mix(in oklch, var(--color-primary) 22%, #b4b4bb);
+  --post-text: color-mix(in oklch, var(--color-primary) 50%, #9a9aa4);
   --lens: color-mix(in oklch, var(--color-primary) 70%, #223);
 }
 
@@ -244,7 +244,7 @@
     background-color 300ms ease;
 }
 .pfeed__battery.is-low .pfeed__battery-fill {
-  background: #ff453a;
+  background: var(--color-red);
 }
 
 /* ---------- viewport + pista ---------- */
@@ -267,13 +267,13 @@
 
 .pfeed__track {
   position: relative; /* offsetParent de los posts */
-  padding: 0 0 24px;
+  padding: 0 0 var(--space-6);
   will-change: transform;
 }
 
 /* ---------- post: foto de borde a borde, info directo sobre el fondo ---------- */
 .pfeed__post + .pfeed__post {
-  margin-top: 12px;
+  margin-top: var(--space-3);
 }
 
 .pfeed__media {
@@ -349,7 +349,7 @@
 .pfeed__avatar {
   width: 19px;
   height: 19px;
-  border-radius: 50%;
+  border-radius: var(--radius-full);
   object-fit: cover;
 }
 
@@ -367,7 +367,7 @@
 .pfeed__like {
   display: inline-flex;
   align-items: center;
-  gap: 4px;
+  gap: var(--space-1);
   margin-top: -2px;
   /* área táctil más grande sin mover el layout */
   padding: 6px 8px;

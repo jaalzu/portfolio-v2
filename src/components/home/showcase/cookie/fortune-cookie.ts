@@ -9,11 +9,13 @@
 const I18N = {
   es: {
     label: "Romper la galleta",
+    opened: "Galleta abierta",
     title: "Galleta de la fortuna",
     again: "Otra galleta",
   },
   en: {
     label: "Crack the cookie",
+    opened: "Cookie opened",
     title: "Fortune cookie",
     again: "Another cookie",
   },

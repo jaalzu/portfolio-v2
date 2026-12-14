@@ -5,6 +5,7 @@
 
   position: relative;
   display: inline-flex;
+  align-items: center;
   gap: var(--gap);
   padding: var(--pad);
   border: 1px solid var(--color-border-soft);
@@ -37,9 +38,21 @@
     scale(0.5);
 }
 
+.tint-picker[data-custom="true"] .tint-picker__dot {
+  opacity: 1;
+  transform: translateX(
+      calc(3 * (var(--size) + var(--gap)) + 1px + var(--gap))
+    )
+    scale(0.5);
+}
+
 .tint-picker button {
   position: relative;
   z-index: 1;
+  flex-shrink: 0;
+  display: grid;
+  place-items: center;
+  padding: 0;
   width: var(--size);
   height: var(--size);
   border-radius: 50%;
@@ -47,8 +60,20 @@
   background: transparent;
   color: var(--color-text);
   font: inherit;
-  font-size: var(--text-sm);
+  font-size: calc(var(--text-sm) + 2px);
+  line-height: 1;
   cursor: pointer;
+}
+
+.tint-picker button[aria-pressed="true"] {
+  border-color: var(--color-primary);
+}
+
+.tint-picker__sep {
+  width: 1px;
+  height: 18px;
+  background: var(--color-border-soft);
+  flex-shrink: 0;
 }
 
 /* la letra se oculta donde está el dot */

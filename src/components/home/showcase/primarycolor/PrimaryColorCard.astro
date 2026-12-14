@@ -1,0 +1,24 @@
+---
+import "../component-card.css";
+---
+
+<div class="cc primary-card" aria-hidden="true">
+  <div class="primary-card__fill"></div>
+</div>
+
+<style>
+  .primary-card {
+    width: 100%;
+    height: 100%;
+    min-height: 0;
+  }
+
+  .primary-card__fill {
+    flex: 1;
+    width: 100%;
+    height: 100%;
+    border-radius: var(--radius-inner);
+    background: var(--color-primary);
+    transition: background-color var(--transition-base);
+  }
+</style>

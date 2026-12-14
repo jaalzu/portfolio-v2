@@ -49,9 +49,31 @@ const copy = {
     </Tooltip>
   </p>
   <div class="top-bar__actions">
+    <button
+      type="button"
+      class="top-bar__lang-debug"
+      data-lang-debug
+      aria-label="Cambiar idioma"
+      title="Cambiar idioma (temporal)"
+    >
+      ES/EN
+    </button>
     <ThemeToggle client:load />
   </div>
 </div>
+
+<script>
+  import { applyLangToRoot, persistLang, rootLang, type Lang } from "../../lib/lang";
+
+  document.querySelectorAll<HTMLButtonElement>("[data-lang-debug]").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      const next: Lang = rootLang() === "es" ? "en" : "es";
+      applyLangToRoot(next);
+      persistLang(next);
+      document.dispatchEvent(new CustomEvent("langchange", { detail: { lang: next } }));
+    });
+  });
+</script>
 
 <div class="hero">
   <div class="hero__glows" aria-hidden="true">

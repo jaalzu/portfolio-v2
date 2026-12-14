@@ -1,0 +1,168 @@
+---
+import "./growing-tree.css";
+---
+
+<div class="growing-tree" aria-hidden="true">
+  <canvas class="growing-tree__canvas"></canvas>
+</div>
+
+<script>
+  type Seg = [number, number, number, number, number]; // x1,y1,x2,y2,w (unidades de alto)
+  type Tip = { x: number; y: number; a: number; w: number };
+  type Node = { x: number; y: number; w: number };
+
+  document.querySelectorAll<HTMLElement>(".growing-tree").forEach((root) => {
+    const canvas = root.querySelector("canvas")!;
+    const ctx = canvas.getContext("2d")!;
+    const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+    let W = 0,
+      H = 0;
+    let segs: Seg[] = [];
+    let nodes: Node[] = [];
+    let tips: Tip[] = [];
+    let limit = 3000;
+    let raf = 0;
+
+    const MAX_LIMIT = 14000;
+    const color = () =>
+      getComputedStyle(root).getPropertyValue("--tree-color").trim() || "#fff";
+
+    const toPx = (x: number, y: number) => [W / 2 + x * H, H + y * H] as const;
+
+    function drawSeg(s: Seg) {
+      const [x1, y1] = toPx(s[0], s[1]);
+      const [x2, y2] = toPx(s[2], s[3]);
+      ctx.lineWidth = Math.max(s[4] * H, 0.6);
+      ctx.beginPath();
+      ctx.moveTo(x1, y1);
+      ctx.lineTo(x2, y2);
+      ctx.stroke();
+    }
+
+    function redraw() {
+      ctx.clearRect(0, 0, W, H);
+      ctx.strokeStyle = color();
+      ctx.lineCap = "round";
+      segs.forEach(drawSeg);
+    }
+
+    function resize() {
+      const r = root.getBoundingClientRect();
+      const dpr = Math.min(devicePixelRatio || 1, 2);
+      W = r.width;
+      H = r.height;
+      canvas.width = Math.round(W * dpr);
+      canvas.height = Math.round(H * dpr);
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      redraw();
+    }
+
+    function addSeg(t: Tip, nx: number, ny: number) {
+      const s: Seg = [t.x, t.y, nx, ny, t.w];
+      segs.push(s);
+      ctx.strokeStyle = color();
+      ctx.lineCap = "round";
+      drawSeg(s);
+    }
+
+    // brote inicial
+    function seed() {
+      cancelAnimationFrame(raf);
+      raf = 0;
+      segs = [];
+      nodes = [];
+      tips = [];
+      limit = 3000;
+      let t: Tip = { x: 0, y: 0, a: -Math.PI / 2, w: 0.016 };
+      for (let i = 0; i < 14; i++) {
+        const nx = t.x + Math.cos(t.a) * 0.006;
+        const ny = t.y + Math.sin(t.a) * 0.006;
+        t.a += (Math.random() - 0.5) * 0.12;
+        segs.push([t.x, t.y, nx, ny, t.w]);
+        t = { x: nx, y: ny, a: t.a, w: t.w * 0.985 };
+        nodes.push({ x: nx, y: ny, w: t.w });
+      }
+      redraw();
+    }
+
+    function step() {
+      const halfW = W / H / 2 + 0.05;
+      const next: Tip[] = [];
+
+      for (const t of tips) {
+        if (segs.length >= limit) break;
+        const len = 0.0075 * (0.6 + Math.random() * 0.8);
+        t.a += (Math.random() - 0.5) * 0.38;
+        // leve tendencia a subir
+        t.a += (-Math.PI / 2 - t.a) * 0.01;
+
+        const nx = t.x + Math.cos(t.a) * len;
+        const ny = t.y + Math.sin(t.a) * len;
+        addSeg(t, nx, ny);
+
+        const moved: Tip = { x: nx, y: ny, a: t.a, w: t.w * 0.987 };
+        if (Math.random() < 0.15) nodes.push({ x: nx, y: ny, w: moved.w });
+        if (nodes.length > 2500) nodes.splice(0, 500);
+
+        const out = ny < -1.08 || Math.abs(nx) > halfW || ny > 0.02;
+        if (moved.w < 0.0011 || out) continue;
+
+        if (Math.random() < 0.035 && tips.length + next.length < 380) {
+          const side = Math.random() < 0.5 ? -1 : 1;
+          next.push({
+            x: nx,
+            y: ny,
+            a: moved.a + side * (0.35 + Math.random() * 0.6),
+            w: moved.w * 0.72,
+          });
+        }
+        next.push(moved);
+      }
+      tips = next;
+    }
+
+    function loop() {
+      step();
+      step();
+      raf =
+        tips.length && segs.length < limit ? requestAnimationFrame(loop) : 0;
+    }
+
+    function grow() {
+      if (segs.length >= MAX_LIMIT) {
+        seed();
+        return;
+      }
+      limit = Math.min(limit + 1800, MAX_LIMIT);
+
+      for (let i = 0; i < 4 && nodes.length; i++) {
+        const n = nodes[Math.floor(Math.random() * nodes.length)];
+        tips.push({
+          x: n.x,
+          y: n.y,
+          a: -Math.PI / 2 + (Math.random() - 0.5) * 2.2,
+          w: Math.max(n.w * 0.85, 0.004),
+        });
+      }
+
+      if (reduce) {
+        let guard = 0;
+        while (tips.length && segs.length < limit && guard++ < 5000) step();
+      } else if (!raf) {
+        raf = requestAnimationFrame(loop);
+      }
+    }
+
+    root.addEventListener("click", grow);
+    new ResizeObserver(resize).observe(root);
+    // recolorear si cambia el tema
+    new MutationObserver(redraw).observe(document.documentElement, {
+      attributes: true,
+      attributeFilter: ["data-theme", "data-tint", "class"],
+    });
+
+    seed();
+    resize();
+  });
+</script>

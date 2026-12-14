@@ -47,6 +47,21 @@ html.no-home-intro .reveal {
   gap: var(--space-2);
 }
 
+.top-bar__lang-debug {
+  border: 0;
+  background: none;
+  padding: 2px 4px;
+  font-family: var(--font-family-mono);
+  font-size: 10px;
+  color: var(--color-text-muted);
+  opacity: 0.25;
+  cursor: pointer;
+  transition: opacity var(--transition-fast);
+}
+.top-bar__lang-debug:hover {
+  opacity: 0.85;
+}
+
 .hero-identity__name {
   margin: 0;
   display: flex;
@@ -104,7 +119,7 @@ html.no-home-intro .reveal {
   position: absolute;
   width: min(900px, 120vw);
   height: 340px;
-  top: calc(var(--space-2) + 1rem + 42px + var(--space-20) + 90px);
+  top: calc(var(--space-2) + 1rem + 42px + var(--space-20) + 140px);
   left: 50%;
   right: auto;
   transform: translateX(-50%);
@@ -270,7 +285,7 @@ html.no-home-intro .reveal {
 }
 
 .hero-card {
-  margin-top: 7.5rem !important;
+  margin-top: 5.5rem !important;
 }
 
 .hero__desc {
@@ -292,7 +307,7 @@ html.no-home-intro .reveal {
   justify-content: space-between;
   flex-wrap: wrap;
   gap: var(--space-3) var(--space-4);
-  margin-top: var(--space-3);
+  margin-top: calc(var(--space-3) + 2rem);
 }
 
 .hero__find {
@@ -300,6 +315,7 @@ html.no-home-intro .reveal {
   align-items: center;
   gap: var(--space-3);
   margin-left: auto;
+  transform: translateY(1px);
 }
 
 .hero__find-label {

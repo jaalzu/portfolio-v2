@@ -1,0 +1,57 @@
+---
+// DotField.astro
+import "./dot-field.css";
+
+interface Props {
+  /** Alto del campo, cualquier unidad CSS. */
+  height?: string;
+  /** Separación entre dots en px (más chico = más denso). */
+  cell?: number;
+  /** Radio de influencia del cursor en px. */
+  radius?: number;
+  /** Zona invisible (px) alrededor del campo donde el hover ya empieza a entrar. */
+  margin?: number;
+  /** Ondas y cursor fantasma que aparecen solos de vez en cuando. */
+  ambient?: boolean;
+  class?: string;
+}
+
+const {
+  height = "120px",
+  cell = 8,
+  radius = 70,
+  margin = 56,
+  ambient = true,
+  class: className,
+} = Astro.props;
+---
+
+<div
+  class:list={["dot-field", className]}
+  data-dot-field
+  data-cell={cell}
+  data-radius={radius}
+  data-margin={margin}
+  data-ambient={String(ambient)}
+  style={`--dot-field-height:${height}`}
+  aria-hidden="true"
+>
+  <canvas></canvas>
+</div>
+
+<script>
+  import { initDotField } from "./dot-field";
+
+  const started = new WeakMap<HTMLElement, () => void>();
+
+  const init = () => {
+    document.querySelectorAll<HTMLElement>("[data-dot-field]").forEach((el) => {
+      if (started.has(el)) return;
+      started.set(el, initDotField(el));
+    });
+  };
+
+  init();
+  // por si usás <ClientRouter /> / View Transitions
+  document.addEventListener("astro:page-load", init);
+</script>

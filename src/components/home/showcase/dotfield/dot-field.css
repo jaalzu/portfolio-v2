@@ -1,0 +1,20 @@
+/* dot-field.css */
+.dot-field {
+  position: relative;
+  width: 100%;
+  height: var(--dot-field-height, 120px);
+  overflow: hidden;
+  border-radius: var(--dot-field-radius, 12px);
+}
+
+.dot-field canvas {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+  /* el canvas dibuja con este color (se lee con getComputedStyle) */
+  color: var(--color-primary, #6d5efc);
+  cursor: crosshair;
+  touch-action: pan-y;
+}
