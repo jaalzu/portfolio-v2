@@ -15,24 +15,24 @@ export interface GlobeTexts {
 export const defaultGlobeTexts: Record<Lang, GlobeTexts> = {
   es: {
     thousands: ".",
-    unavailable: "Soy de Chaco, Argentina",
-    near: "Soy de Chaco, Argentina. Parece que estás cerca.",
+    unavailable: "Soy de Argentina",
+    near: "Soy de Argentina. Parece que estás cerca.",
     far: {
-      before: "Soy de Chaco, Argentina, a unos ",
+      before: "Soy de Argentina, a unos ",
       after: " de vos según tu IP.",
     },
-    flagLabel: "Chaco, Argentina",
-    canvasLabel: "Globo con la ruta entre Chaco y el visitante",
+    flagLabel: "Argentina",
+    canvasLabel: "Globo con la ruta entre Argentina y el visitante",
   },
   en: {
     thousands: ",",
-    unavailable: "I'm from Chaco, Argentina",
-    near: "I'm from Chaco, Argentina. Looks like you're nearby.",
+    unavailable: "I'm from Argentina",
+    near: "I'm from Argentina. Looks like you're nearby.",
     far: {
-      before: "I'm from Chaco, Argentina, roughly ",
+      before: "I'm from Argentina, roughly ",
       after: " from you, based on your IP.",
     },
-    flagLabel: "Chaco, Argentina",
-    canvasLabel: "Globe showing the route between Chaco and the visitor",
+    flagLabel: "Argentina",
+    canvasLabel: "Globe showing the route between Argentina and the visitor",
   },
 };
