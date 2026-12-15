@@ -53,8 +53,8 @@ html.no-home-intro .link-card.reveal {
   display: flex;
   align-items: center;
   gap: var(--space-3);
-  padding: calc(var(--lc-pad) - 4px) var(--lc-pad);
-  min-height: 76px;
+  padding: 4px var(--lc-pad);
+  min-height: 48px;
   border-radius: var(--radius-inner);
   transition: border-color var(--transition-base);
 }
@@ -113,8 +113,8 @@ html.no-home-intro .link-card.reveal {
 .link-card--featured .link-card__inner {
   --lc-pad: var(--space-5);
   gap: var(--space-4);
-  padding: var(--lc-pad);
-  min-height: 132px;
+  padding: var(--space-3) var(--space-5);
+  min-height: 108px;
 }
 
 .link-card--featured .link-card__logo {
@@ -186,8 +186,13 @@ html.no-home-intro .link-card.reveal {
   margin-top: 0;
   font-size: var(--text-xs);
   color: var(--color-text);
+  opacity: 0.55;
   line-height: var(--leading-normal);
   white-space: normal;
+}
+
+:root[data-tint] .link-card__desc {
+  opacity: 0.55;
 }
 
 /* separador "/" antes de la descripción */

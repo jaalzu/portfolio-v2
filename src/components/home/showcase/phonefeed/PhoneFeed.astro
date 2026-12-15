@@ -2,14 +2,8 @@
 import { Image } from "astro:assets";
 import "../../showcase/component-card.css";
 import "./phone-feed.css";
-import me from "@/assets/pwall/me.jpg"; // avatar chiquito del post
-
-// Fotos de respaldo: se usan SOLO si la carpeta src/assets/feed/ no existe o
-// está vacía, así el feed nunca queda en blanco.
-import bus from "@/assets/pwall/bus.jpg";
+import me from "@/assets/pwall/me.jpg";
 import bussun from "@/assets/pwall/bussun.jpg";
-import mebw from "@/assets/pwall/meb&w.jpg";
-import syre from "@/assets/pwall/syre.jpg";
 import syre2 from "@/assets/pwall/syre2.jpg";
 
 import { FEED_CAPTIONS, FEED_USER } from "@/data/feed";
@@ -17,41 +11,27 @@ import { FEED_CAPTIONS, FEED_USER } from "@/data/feed";
 const USER = FEED_USER;
 const captions = FEED_CAPTIONS;
 
-const files = import.meta.glob<{ default: ImageMetadata }>(
-  "/src/assets/feed/*.{jpg,jpeg,png,webp,JPG,JPEG,PNG,WEBP}",
-  { eager: true },
-);
-
-const fromFolder: [string, ImageMetadata][] = Object.entries(files).map(
-  ([path, mod]) => [
-    path
-      .split("/")
-      .pop()!
-      .replace(/\.[^.]+$/, ""),
-    mod.default,
-  ],
-);
-
-const fallback: [string, ImageMetadata][] = [
-  ["01-bus", bus],
-  ["02-me", me],
+const items: [string, ImageMetadata | string][] = [
+  ["01-me", me],
+  ["02-syre2", syre2],
   ["03-bussun", bussun],
-  ["04-syre", syre],
-  ["05-mebw", mebw],
-  ["06-syre2", syre2],
+  ["04-meme1", "/feed/meme1.jpg"],
+  ["05-sireui-ad", "/projects/javui.svg"],
+  ["06-meme2", "/feed/meme2.jpg"],
 ];
 
-const posts = (fromFolder.length ? fromFolder : fallback)
-  .sort(([a], [b]) => a.localeCompare(b))
-  .map(([name, img]) => {
-    const c = captions[name];
-    return {
-      img,
-      es: c?.es ?? "",
-      en: c?.en ?? "",
-      likes: c?.likes ?? 0,
-    };
-  });
+const posts = items.map(([name, img]) => {
+  const c = captions[name];
+  return {
+    name,
+    img,
+    es: c?.es ?? "",
+    en: c?.en ?? "",
+    likes: c?.likes ?? 0,
+    user: c?.user ?? USER,
+    isAd: c?.isAd ?? false,
+  };
+});
 
 const HEART =
   "M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z";
@@ -60,6 +40,8 @@ const HEART =
 <div class="pfeed" data-pfeed>
   <div class="cc__stage pfeed__stage">
     <div class="pfeed__phone">
+      <span class="pfeed__btn pfeed__btn--vol-up" aria-hidden="true"></span>
+      <span class="pfeed__btn pfeed__btn--vol-down" aria-hidden="true"></span>
       <div class="pfeed__screen">
         <span class="pfeed__island" aria-hidden="true"></span>
 
@@ -97,18 +79,42 @@ const HEART =
           <div class="pfeed__track" data-track>
             {posts.map((post, i) => (
               <article class="pfeed__post" data-post>
-                <div class="pfeed__media">
-                  <Image
-                    class="pfeed__photo"
-                    src={post.img}
-                    alt={`Foto ${i + 1}`}
-                    width={420}
-                    height={470}
-                    quality={85}
-                    loading={i < 2 ? "eager" : "lazy"}
-                    decoding="async"
-                    draggable="false"
-                  />
+                <div class:list={["pfeed__media", post.isAd && "pfeed__media--ad"]}>
+                  {post.isAd ? (
+                    <img
+                      class="pfeed__ad-logo"
+                      src={post.img as string}
+                      alt="sireui"
+                      draggable="false"
+                    />
+                  ) : typeof post.img === "string" ? (
+                    <img
+                      class:list={[
+                        "pfeed__photo",
+                        post.name === "06-meme2" && "pfeed__photo--contain",
+                        post.name === "04-meme1" && "pfeed__photo--bottom",
+                      ]}
+                      src={post.img}
+                      alt={`Foto ${i + 1}`}
+                      width={420}
+                      height={470}
+                      loading={i < 2 ? "eager" : "lazy"}
+                      decoding="async"
+                      draggable="false"
+                    />
+                  ) : (
+                    <Image
+                      class="pfeed__photo"
+                      src={post.img}
+                      alt={`Foto ${i + 1}`}
+                      width={420}
+                      height={470}
+                      quality={85}
+                      loading={i < 2 ? "eager" : "lazy"}
+                      decoding="async"
+                      draggable="false"
+                    />
+                  )}
                   <span class="pfeed__burst" data-burst aria-hidden="true">
                     <svg viewBox="0 0 24 24">
                       <path d={HEART} />
@@ -118,37 +124,50 @@ const HEART =
 
                 <div class="pfeed__info">
                   <div class="pfeed__user">
-                    <Image
-                      class="pfeed__avatar"
-                      src={me}
-                      alt=""
-                      width={40}
-                      height={40}
-                      draggable="false"
-                    />
-                    <span>@{USER}</span>
+                    <span>@{post.user}</span>
+                    {post.isAd && <span class="pfeed__ad-badge">Ad</span>}
                   </div>
 
                   {(post.es || post.en) && (
-                    <p class="pfeed__text">
-                      <span class="lang-es">{post.es}</span>
-                      <span class="lang-en">{post.en}</span>
+                    <p class:list={["pfeed__text", post.isAd && "pfeed__text--ad"]}>
+                      {post.isAd ? (
+                        <a
+                          class="pfeed__ad-link"
+                          href="https://sireui.com"
+                          target="_blank"
+                          rel="noopener noreferrer"
+                        >
+                          <span class="lang-es">{post.es}</span>
+                          <span class="lang-en">{post.en}</span>
+                          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                            <path d="M7 17L17 7" />
+                            <path d="M7 7h10v10" />
+                          </svg>
+                        </a>
+                      ) : (
+                        <>
+                          <span class="lang-es">{post.es}</span>
+                          <span class="lang-en">{post.en}</span>
+                        </>
+                      )}
                     </p>
                   )}
 
-                  <button
-                    type="button"
-                    class="pfeed__like"
-                    data-like
-                    data-likes={post.likes}
-                    aria-pressed="false"
-                    aria-label="Like"
-                  >
-                    <svg viewBox="0 0 24 24" aria-hidden="true">
-                      <path d={HEART} />
-                    </svg>
-                    <span data-count>{post.likes}</span>
-                  </button>
+                  {!post.isAd && (
+                    <button
+                      type="button"
+                      class="pfeed__like"
+                      data-like
+                      data-likes={post.likes}
+                      aria-pressed="false"
+                      aria-label="Like"
+                    >
+                      <svg viewBox="0 0 24 24" aria-hidden="true">
+                        <path d={HEART} />
+                      </svg>
+                      <span data-count>{post.likes}</span>
+                    </button>
+                  )}
                 </div>
               </article>
             ))}
@@ -174,6 +193,40 @@ const HEART =
               <path d={HEART} />
             </svg>
           </span>
+        </div>
+
+        <div class="pfeed__dead" data-dead hidden>
+          <svg class="pfeed__dead-icon" viewBox="0 0 24 24" aria-hidden="true">
+            <rect
+              x="2"
+              y="7"
+              width="18"
+              height="10"
+              rx="2"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="1.6"
+            />
+            <path
+              d="M22 10v4"
+              stroke="currentColor"
+              stroke-width="1.8"
+              stroke-linecap="round"
+            />
+            <rect
+              x="4.5"
+              y="9.5"
+              width="2.5"
+              height="5"
+              rx="0.6"
+              fill="currentColor"
+              opacity="0.85"
+            />
+          </svg>
+          <button type="button" class="pfeed__restart" data-restart>
+            <span class="lang-es">Reiniciar</span>
+            <span class="lang-en">Restart</span>
+          </button>
         </div>
       </div>
     </div>

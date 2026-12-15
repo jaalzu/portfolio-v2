@@ -17,39 +17,43 @@ export interface FeedPostCaption {
   es: string;
   en: string;
   likes?: number;
+  user?: string;
+  isAd?: boolean;
 }
 
 export const FEED_USER = "jaalzu";
 
 export const FEED_CAPTIONS: Record<string, FeedPostCaption> = {
-  "01-bus": {
-    es: "Viajando liviano, con la cabeza en el próximo proyecto.",
-    en: "Traveling light, head already in the next project.",
-    likes: 635,
-  },
-  "02-me": {
-    es: "Más tiempo frente a la pantalla del que debería.",
-    en: "More time in front of a screen than I should.",
+  "01-me": {
+    es: "Tu humilde servidor.",
+    en: "Your humble servant.",
     likes: 412,
+  },
+  "02-syre2": {
+    es: "Demasiado trabajo por hoy 😴",
+    en: "Too much work for today 😴",
+    likes: 143,
   },
   "03-bussun": {
     es: "Atardecer y un deploy que salió bien.",
     en: "Sunset and a deploy that went well.",
     likes: 288,
   },
-  "04-syre": {
-    es: "Detalles chicos, los que nadie ve y todos sienten.",
-    en: "Small details, the ones nobody sees and everyone feels.",
-    likes: 197,
+  "04-meme1": {
+    es: "El mercado laboral luce duro...",
+    en: "Job market looks tough...",
+    likes: 520,
   },
-  "05-mebw": {
-    es: "Blanco y negro, igual que mis primeros prototipos.",
-    en: "Black and white, just like my first prototypes.",
-    likes: 354,
+  "05-sireui-ad": {
+    es: "Try now for free.",
+    en: "Try now for free.",
+    likes: 1024,
+    user: "sireui",
+    isAd: true,
   },
-  "06-syre2": {
-    es: "Otra vuelta más al mismo componente.",
-    en: "One more pass on the same component.",
-    likes: 143,
+  "06-meme2": {
+    es: "-m 'simple refactor'",
+    en: "-m 'simple refactor'",
+    likes: 431,
   },
 };
