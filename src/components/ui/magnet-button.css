@@ -28,7 +28,7 @@
   width: 13px;
   height: 13px;
   background-color: currentColor;
-  -webkit-mask: url("/arrow-up-left.svg") center / contain no-repeat;
-  mask: url("/arrow-up-left.svg") center / contain no-repeat;
+  -webkit-mask: url("/icons/arrow-up-left.svg") center / contain no-repeat;
+  mask: url("/icons/arrow-up-left.svg") center / contain no-repeat;
   transform: scaleX(-1);
 }

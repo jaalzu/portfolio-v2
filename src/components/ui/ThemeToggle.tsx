@@ -9,9 +9,9 @@ declare global {
 }
 
 const OPTIONS: { value: Pref; label: string; icon: string }[] = [
-  { value: "system", label: "Sistema", icon: "/monitor-fill.svg" },
-  { value: "light", label: "Claro", icon: "/circle-fill.svg" },
-  { value: "dark", label: "Oscuro", icon: "/moon-fill.svg" },
+  { value: "system", label: "Sistema", icon: "/icons/monitor-fill.svg" },
+  { value: "light", label: "Claro", icon: "/icons/circle-fill.svg" },
+  { value: "dark", label: "Oscuro", icon: "/icons/moon-fill.svg" },
 ];
 
 export default function ThemeToggle() {

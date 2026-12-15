@@ -233,8 +233,8 @@ html.no-home-intro .link-card.reveal {
   height: var(--lc-arrow-size);
   flex-shrink: 0;
   background-color: var(--color-text-heading);
-  -webkit-mask: url("/arrow-up-left.svg") center / contain no-repeat;
-  mask: url("/arrow-up-left.svg") center / contain no-repeat;
+  -webkit-mask: url("/icons/arrow-up-left.svg") center / contain no-repeat;
+  mask: url("/icons/arrow-up-left.svg") center / contain no-repeat;
   opacity: 0;
   transform: translateX(-6px) scaleX(-1);
   transition:
