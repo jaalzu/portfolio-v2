@@ -23,8 +23,8 @@ const THRESHOLD = 6; // px antes de considerar que es drag y no un tap
 const DOUBLE_TAP = 300; // ms entre taps para contar como doble tap
 
 // ---- batería (tocá acá) ----
-const SEC_PER_PERCENT = 8; // segundos por cada 1% que se gasta (más alto = más lento)
-const BATTERY_FLOOR = 1; // nunca baja de este %
+const SEC_PER_PERCENT = 11; // segundos por cada 1% que se gasta (más alto = más lento)
+const BATTERY_FLOOR = 0; // llega a 0% y se apaga
 const BATTERY_LOW = 20; // a este % o menos se pone roja
 
 const clamp = (v: number, min: number, max: number) =>
@@ -62,7 +62,13 @@ const batteryLevel = () =>
 function initStatusBar(root: HTMLElement) {
   const timeEl = root.querySelector<HTMLElement>("[data-time]");
   const batEl = root.querySelector<HTMLElement>("[data-battery]");
+  const deadEl = root.querySelector<HTMLElement>("[data-dead]");
+  const restartBtn = root.querySelector<HTMLButtonElement>("[data-restart]");
   if (!timeEl && !batEl) return;
+
+  restartBtn?.addEventListener("click", () => {
+    window.location.reload();
+  });
 
   const tick = () => {
     if (timeEl) {
@@ -73,6 +79,10 @@ function initStatusBar(root: HTMLElement) {
       const lvl = batteryLevel();
       batEl.style.setProperty("--bat", (lvl / 100).toFixed(2));
       batEl.classList.toggle("is-low", lvl <= BATTERY_LOW);
+      if (lvl <= 0) {
+        root.classList.add("is-dead");
+        if (deadEl) deadEl.hidden = false;
+      }
     }
   };
 

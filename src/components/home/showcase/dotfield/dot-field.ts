@@ -311,8 +311,6 @@ export function initDotField(
       const fade = Math.min(1, fx * 6 + 0.35) * Math.pow(1 - fx, 0.6);
 
       for (let j = 0; j < rows; j++) {
-        if (hash(i, j, 2) > 0.965) continue; // dead pixels
-
         const x = ox + i * cell;
         const y = oy + j * cell;
         const v = noise(i * 0.9, j * 1.3, t * 1.1) * 0.5 + 0.5;
@@ -320,7 +318,6 @@ export function initDotField(
         let s = Math.max(0.8, (v - 0.1) * cell * 0.5);
         // base bien visible
         let a = (0.5 + 0.5 * v) * (fade + 0.3);
-        if (hash(i, j, flick) < 0.04) a *= 0.35;
 
         let dx = 0;
         let dy = 0;

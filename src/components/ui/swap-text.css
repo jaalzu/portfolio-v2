@@ -1,21 +1,23 @@
 .swap {
   display: inline-grid;
   /* aire arriba y abajo para que la máscara no corte el texto */
-  padding-block: 0.45em;
-  margin-block: -0.45em;
+  padding-top: 0.45em;
+  padding-bottom: 0.7em;
+  margin-top: -0.45em;
+  margin-bottom: -0.7em;
   overflow: hidden;
   mask-image: linear-gradient(
     to bottom,
     transparent,
-    black 30%,
-    black 70%,
+    black 26%,
+    black 62%,
     transparent
   );
   -webkit-mask-image: linear-gradient(
     to bottom,
     transparent,
-    black 30%,
-    black 70%,
+    black 26%,
+    black 62%,
     transparent
   );
 }
