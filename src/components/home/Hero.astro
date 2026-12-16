@@ -2,6 +2,7 @@
 import ThemeToggle from "../ui/ThemeToggle.tsx";
 import Tooltip from "../ui/Tooltip.astro";
 import MagnetButton from "../ui/MagnetButton.astro";
+import AsciiLogo from "../ui/AsciiLogo.astro";
 import "./hero.css";
 
 const rotating = [
@@ -38,13 +39,13 @@ const copy = {
 <div class="top-bar reveal reveal--after" style="--i: 0">
   <p class="hero-identity__name">
     <Tooltip
-      text="un humano."
-      textEn="a human."
+      text="Javier Alzú"
+      textEn="Javier Alzú"
       placement="bottom"
       align="start"
     >
-      <a class="name-tooltip" href="/">
-        Javier Alzú
+      <a class="name-tooltip" href="/" aria-label="Javier Alzú">
+        <AsciiLogo size="sm" />
       </a>
     </Tooltip>
   </p>

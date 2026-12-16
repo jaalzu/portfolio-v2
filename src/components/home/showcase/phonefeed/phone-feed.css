@@ -235,7 +235,7 @@
 /* relleno: crece/achica con el ancho (no con scale), así no se deforma */
 .pfeed__battery-fill {
   display: block;
-  width: max(2px, calc(var(--bat) * 100%));
+  width: calc(var(--bat) * 100%);
   height: 100%;
   border-radius: 1.5px;
   background: var(--status-ink);
@@ -274,19 +274,20 @@
 }
 
 .pfeed__restart {
-  background: transparent;
+  background: rgba(255, 255, 255, 0.14);
   border: none;
   padding: 6px 12px;
   font-family: var(--font-family-base);
   font-size: 12px;
   font-weight: var(--font-weight-medium);
-  color: rgba(255, 255, 255, 0.85);
+  color: rgba(255, 255, 255, 0.9);
   cursor: pointer;
   border-radius: var(--radius-sm);
-  transition: color var(--transition-fast), opacity var(--transition-fast);
+  transition: background-color var(--transition-fast), color var(--transition-fast);
 }
 
 .pfeed__restart:hover {
+  background: rgba(255, 255, 255, 0.22);
   color: #fff;
 }
 .pfeed__viewport {

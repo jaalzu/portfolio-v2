@@ -16,7 +16,7 @@
 }
 /* ---- botón rojo redondo ---- */
 .big-red {
-  --size: 80px;
+  --size: 74px;
   --btn: var(--color-red);
   --btn-dark: color-mix(in oklch, var(--btn) 60%, black);
   --ring: var(--color-border);

@@ -54,13 +54,13 @@ const projects = [
     descEs: "Marketplace de artículos nuevos y usados.",
     descEn: "Marketplace for new and second-hand items.",
   },
-  {
-    title: "PickYourColor",
-    liveUrl:
-      "https://pick-your-color.vercel.app/?colors=000000-FFFFFF-92b9b9-6420c2-cecece",
-    descEs: "Elegí colores y fuentes en tiempo real.",
-    descEn: "Pick your colors and fonts in real time.",
-  },
+  // {
+  //   title: "PickYourColor",
+  //   liveUrl:
+  //     "https://pick-your-color.vercel.app/?colors=000000-FFFFFF-92b9b9-6420c2-cecece",
+  //   descEs: "Elegí colores y fuentes en tiempo real.",
+  //   descEn: "Pick your colors and fonts in real time.",
+  // },
 ];
 
 let lastCommitHash = "8c1424f";
@@ -99,16 +99,8 @@ const formattedUpdate =
           title="SireUI"
           descEs="Componentes UI accesibles e interactivos listos para usar, con tokens limpios y motion."
           descEn="Accessible, copy-paste UI components and interactive primitives with clean tokens and motion."
-          featured
           index={0}
-        >
-          <span
-            slot="logo"
-            class="link-card__logo-mask"
-            style="--logo: url('/projects/javui.svg')"
-            aria-hidden="true"
-          ></span>
-        </LinkCard>
+        />
 
         <LinkCard
           href="/motion"
@@ -206,9 +198,19 @@ const formattedUpdate =
   .projects-grid {
     display: grid;
     grid-template-columns: minmax(0, 1fr);
-    gap: var(--space-3);
+    gap: 0;
     margin-top: 0;
     margin-bottom: 0;
+    padding-block: var(--space-2);
+    background: var(--color-surface-2);
+    border: 1px solid var(--color-border-softer);
+    border-radius: var(--radius-base);
+    box-shadow: var(--shadow-card);
+    overflow: hidden;
+  }
+
+  :global(:root[data-tint]:not([data-theme="light"])) .projects-grid {
+    background: var(--color-surface-1);
   }
 
   .components-grid {

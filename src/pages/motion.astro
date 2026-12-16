@@ -4,6 +4,7 @@
 import BaseLayout from "../layouts/BaseLayout.astro";
 import Section from "../components/ui/Section.astro";
 import BackLink from "../components/ui/BackLink.astro";
+import TopBar from "../components/ui/TopBar.astro";
 import KeyframesRows from "../components/motion/keyframes/KeyframesRows.astro";
 import I18nSync from "../components/I18nSync.astro";
 import TriggersRows from "../components/motion/triggers/TriggersRows.astro";
@@ -29,6 +30,7 @@ const copy = {
   <I18nSync />
   <main class="page">
     <Section>
+      <TopBar />
       <BackLink />
 
       <div class="skills-header">

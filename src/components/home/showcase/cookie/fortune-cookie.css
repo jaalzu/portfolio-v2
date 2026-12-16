@@ -2,26 +2,115 @@
  * fortune-cookie.css
  * Al ser un .css importado (no un <style> de Astro) es global, así que TODOS los
  * selectores cuelgan de .fortune para no pisar nada del resto del sitio.
+ *
+ * Dos modos (prop `mode` del componente -> data-ck):
+ *   bw    blanco y negro: línea + rayitas de sombreado. Para validar el dibujo.
+ *   color galleta dorada; con [data-tint] se arma desde --color-primary.
  */
 
 /* el wrapper no genera caja: .cc__stage y .cc__footer quedan hijos directos de .cc */
 .fortune {
   display: contents;
 
-  /* mismo fondo que su card contenedora */
-  --ck-left: var(--cc-bg, var(--color-surface-2));
-  --ck-right: var(--ck-left);
-  --ck-line: var(--color-border);
+  --ck-bg: var(--cc-bg, var(--color-surface-2));
+  --ck-ink: var(--color-text-heading, oklch(0.22 0 0));
+
+  /* papel (default = dark, igual que antes) */
+  --ck-paper: oklch(0.99 0 0);
+  --ck-paper-ink: oklch(0.25 0 0);
+  --pp-shadow:
+    inset 0 0 0 1px oklch(1 0 0 / 0.06), inset 0 1px 6px oklch(0 0 0 / 0.18);
 }
 
+/* ================= tokens: BLANCO Y NEGRO ================= */
+.fortune[data-ck="bw"] {
+  --ck-fill: var(--ck-bg);
+  --ck-lip: var(--ck-bg);
+  --ck-line: var(--ck-ink);
+  --ck-rim: var(--ck-ink);
+  --ck-cut: var(--ck-bg);
+  --ck-shade: transparent;
+  --ck-hl: transparent;
+  --ck-hatch: var(--ck-ink);
+  --ck-crack: var(--ck-ink);
+  --ck-line-w: 1.5;
+}
+
+/* ================= tokens: COLOR ================= */
+.fortune[data-ck="color"] {
+  --ck-fill: oklch(0.84 0.115 80);
+  --ck-lip: oklch(0.76 0.12 70);
+  --ck-line: oklch(0.38 0.07 55);
+  --ck-rim: oklch(0.62 0.11 65);
+  --ck-cut: oklch(0.94 0.055 90);
+  --ck-shade: oklch(0.7 0.125 62 / 0.55);
+  --ck-hl: oklch(0.96 0.05 92 / 0.85);
+  --ck-hatch: transparent;
+  --ck-crack: oklch(0.38 0.07 55);
+  --ck-line-w: 1.4;
+}
+
+/* color + rgb system: todo sale de --color-primary */
+:root[data-tint] .fortune[data-ck="color"] {
+  --ck-fill: color-mix(in oklch, var(--color-primary) 42%, var(--ck-bg));
+  --ck-lip: color-mix(in oklch, var(--color-primary) 62%, var(--ck-bg));
+  --ck-line: color-mix(
+    in oklch,
+    var(--color-primary) 50%,
+    var(--color-text-heading)
+  );
+  --ck-rim: color-mix(in oklch, var(--color-primary) 75%, black);
+  --ck-cut: color-mix(in oklch, var(--ck-fill) 55%, white);
+  --ck-shade: color-mix(
+    in oklch,
+    color-mix(in oklch, var(--color-primary) 75%, black) 55%,
+    transparent
+  );
+  --ck-hl: color-mix(in oklch, white 70%, var(--color-primary));
+  --ck-crack: var(--ck-line);
+}
+
+/* ================= tokens: papel ================= */
+:root[data-theme="light"] .fortune {
+  --ck-paper: var(--ck-bg);
+  --pp-shadow: 0 1px 3px oklch(0 0 0 / 0.14), 0 0 1px oklch(0 0 0 / 0.1);
+}
+/* color sin tint: papel crema */
+:root .fortune[data-ck="color"] {
+  --ck-paper: oklch(0.965 0.03 88);
+  --ck-paper-ink: oklch(0.3 0.04 60);
+}
+/* tint: el papel usa el fondo del contenedor y el texto se tiñe */
+:root[data-tint] .fortune {
+  --ck-paper: var(--ck-bg);
+  --ck-paper-ink: color-mix(
+    in oklch,
+    var(--color-primary) 55%,
+    oklch(0.25 0 0)
+  );
+  --pp-shadow: 0 1px 3px
+    color-mix(in oklch, var(--color-primary) 22%, transparent);
+}
+:root[data-tint]:not([data-theme="light"]) .fortune {
+  --ck-paper-ink: color-mix(
+    in oklch,
+    var(--color-primary) 55%,
+    var(--color-text-heading)
+  );
+  --pp-shadow:
+    inset 0 0 0 1px color-mix(in oklch, var(--color-primary) 14%, transparent),
+    inset 0 1px 6px color-mix(in oklch, var(--color-primary) 10%, transparent);
+}
+
+/* ================= escena ================= */
 /* todo queda adentro de la escena: nada se sale de la card.
-   alto: 300/160 (antes 300/180). Si querés ajustar, cambiá este número
-   y el segundo valor del viewBox del svg (160) para que coincidan. */
+   alto: 300/176. Si querés ajustar, cambiá este número y el segundo
+   valor del viewBox del svg (176) para que coincidan. */
 .fortune .scene {
   position: relative;
   width: min(100%, 18rem);
   margin-block: var(--space-1);
-  aspect-ratio: 300 / 160;
+  aspect-ratio: 300 / 176;
   container-type: inline-size;
   overflow: hidden;
 }
@@ -47,7 +136,6 @@
   outline-offset: -2px;
   border-radius: 1rem;
 }
-
 .fortune .cookie-btn svg {
   display: block;
   width: 100%;
@@ -60,46 +148,88 @@
 /* ---------- galleta ---------- */
 .fortune .cookie {
   transform-box: view-box;
-  transform-origin: 150px 144px;
-  transition:
-    translate 0.25s ease,
-    scale 0.15s ease;
+  transform-origin: 150px 162px; /* tiembla desde la base */
+  transition: scale 0.15s ease;
 }
-
 .fortune .cookie-btn:active .cookie {
   scale: 0.98;
 }
 
 .fortune .fill {
-  stroke-width: 1; /* tapa la costura entre las dos mitades */
+  stroke-width: 1; /* tapa la costura entre piezas */
 }
-.fortune .fill-l {
-  fill: var(--ck-left);
-  stroke: var(--ck-left);
-}
+.fortune .fill-l,
 .fortune .fill-r {
-  fill: var(--ck-right);
-  stroke: var(--ck-right);
+  fill: var(--ck-fill);
+  stroke: var(--ck-fill);
+}
+.fortune .fill-lip {
+  fill: var(--ck-lip);
+  stroke: var(--ck-lip);
+  stroke-width: 0.6;
 }
 .fortune .line {
-  stroke: var(--color-primary);
-  stroke-width: 1.3;
+  stroke: var(--ck-line);
+  stroke-width: var(--ck-line-w, 1.4);
 }
 .fortune .rim {
-  stroke: var(--color-primary);
+  stroke: var(--ck-rim);
   stroke-width: 1;
 }
-.fortune .edge {
+.fortune .shade {
+  fill: var(--ck-shade);
+  stroke: none;
+}
+.fortune .hl {
+  stroke: var(--ck-hl);
+  stroke-width: 1.8;
+}
+.fortune .hatch {
+  stroke: var(--ck-hatch);
+  stroke-width: 0.8;
+}
+
+/* ---------- papelito que asoma antes de romper ---------- */
+.fortune .tip {
+  transition:
+    opacity 0.2s ease,
+    translate 0.35s ease;
+}
+.fortune .tip-fill {
+  fill: var(--ck-paper);
+  stroke: var(--ck-line);
+  stroke-width: 1.1;
+}
+.fortune .tip-txt {
+  stroke: var(--ck-paper-ink);
+  stroke-width: 1.4;
+  stroke-dasharray: 2.2 1.6;
+  opacity: 0.7;
+}
+.fortune[data-broken] .tip {
+  opacity: 0;
+  translate: -4px 1px;
+}
+
+/* ---------- separador + grietas ---------- */
+/* hueco con el fondo de la card entre cuerpo y ala; al romper lo reemplaza el borde irregular */
+.fortune .gap-fill {
+  fill: var(--ck-bg);
+  stroke: none;
+}
+.fortune .gap {
+  transition: opacity 0.15s ease;
+}
+.fortune[data-broken] .gap {
   opacity: 0;
 }
 
-/* ---------- grietas finas (se dibujan con dashoffset) ---------- */
 .fortune .cracks {
   transition: opacity 0.12s ease;
 }
 .fortune .crack path {
-  stroke: var(--color-primary);
-  stroke-width: 1.1;
+  stroke: var(--ck-crack);
+  stroke-width: 1;
   stroke-dasharray: 1 2;
   stroke-dashoffset: 1.02;
   transition: stroke-dashoffset 0.3s ease-out;
@@ -113,89 +243,56 @@
   stroke-dashoffset: 0;
 }
 
-/* ---------- migas ---------- */
-.fortune .crumb {
-  fill: var(--color-primary);
+/* ---------- apertura: se parte por el pliegue ---------- */
+/* borde de rotura: filo irregular + cara interior más clara (el grosor de la masa) */
+.fortune .edge {
+  opacity: 0;
+}
+.fortune .cut {
+  fill: var(--ck-cut);
   stroke: none;
   opacity: 0;
 }
-.fortune[data-stage="1"] .crumbs-1 .crumb,
-.fortune[data-stage="2"] .crumbs-2 .crumb,
-.fortune[data-stage="3"] .crumbs-3 .crumb {
-  animation: fortune-crumb 0.6s ease-out both;
-}
-@keyframes fortune-crumb {
-  from {
-    opacity: 1;
-    transform: translate(0, 0);
-  }
-  to {
-    opacity: 0;
-    transform: translate(var(--dx), var(--dy));
-  }
-}
-
-/* ---------- apertura: se rompe la unión de arriba ---------- */
 .fortune .half {
   transform-box: view-box;
-  transition: transform 0.55s cubic-bezier(0.3, 1.3, 0.5, 1);
+  transition: transform 0.6s cubic-bezier(0.3, 1.35, 0.5, 1);
 }
-/* abajo ya están separadas; giran sobre su punta inferior y se abren arriba */
+/* giran sobre su punta de abajo y se abren arriba */
 .fortune .half-l {
-  transform-origin: 146.6px 137.9px;
+  transform-origin: 126px 158px;
 }
 .fortune .half-r {
-  transform-origin: 162.3px 144px;
+  transform-origin: 161px 159px;
 }
 .fortune[data-broken] .half-l {
-  transform: translate(-1.5px, 1px) rotate(-5deg);
+  transform: translate(-2px, 1px) rotate(-4deg);
 }
 .fortune[data-broken] .half-r {
-  transform: translate(1.5px, 1px) rotate(5deg);
+  transform: translate(1.5px, 1px) rotate(13deg);
 }
-.fortune[data-broken] .edge {
+.fortune[data-broken] .edge,
+.fortune[data-broken] .cut {
   opacity: 1;
 }
-.fortune[data-broken] .cracks,
-.fortune[data-broken] .crumbs {
+.fortune[data-broken] .cracks {
   opacity: 0;
 }
 
-/* ---------- papelito: sin borde, con sombra y textura muy leve ---------- */
-.fortune .paper {
-  position: absolute;
-  z-index: 0;
-  left: 50%;
-  top: calc(
-    21% - 2px
-  ); /* mismo punto que antes (34/160) ahora que la escena es más baja */
-  width: 78%;
-  padding: calc(0.5em + 1px) 0.9em;
-  box-sizing: border-box;
-
-  /* sombra exterior suave (light) */
-  --pp-shadow: 0 1px 3px oklch(0 0 0 / 0.14), 0 0 1px oklch(0 0 0 / 0.1);
-
-  background-color: oklch(0.99 0 0);
-  /* textura de papel: grano fino + fibras apenas insinuadas */
-  background-image:
-    url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='160' height='160'><filter id='f'><feTurbulence type='fractalNoise' baseFrequency='0.015 0.12' numOctaves='3' seed='4' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 0.4  0 0 0 0 0.4  0 0 0 0 0.4  0 0 0 0.05 0'/></filter><rect width='100%' height='100%' filter='url(%23f)'/></svg>"),
-    url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='120' height='120'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.8' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 0.35  0 0 0 0 0.35  0 0 0 0 0.35  0 0 0 0.05 0'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>");
-
-  color: oklch(0.25 0 0);
-  border: 0;
-  box-shadow: var(--pp-shadow);
-  font-size: clamp(0.68rem, 3.6cqw, 0.86rem);
-  line-height: 1.3;
-  text-align: center;
-  pointer-events: none;
-
-  opacity: 0;
-  /* arranca chiquito, escondido detrás de la galleta, a la altura de la abertura */
-  transform: translate(-50%, calc(-50% + 14cqw)) scale(0.2, 0.1);
-  transition:
-    transform 0.6s cubic-bezier(0.2, 0.9, 0.25, 1),
-    opacity 0.15s ease;
+/* ---------- pedazos y migas (los crea el .ts) ---------- */
+.fortune .debris .piece {
+  transform-box: view-box;
+  transform-origin: 0 0;
+  fill: var(--ck-fill);
+  stroke: var(--ck-line);
+  stroke-width: 0.9;
+  stroke-linejoin: round;
+}
+.fortune .debris .piece--chunk {
+  fill: var(--ck-cut); /* los pedazos grandes muestran la cara interior */
+}
+.fortune .debris .piece--dot {
+  fill: var(--ck-line);
+  stroke: none;
 }
 
 .fortune[data-broken] .cookie-btn {
@@ -205,47 +302,57 @@
   scale: 1;
 }
 
-/* en light el papel siempre mantiene el fondo del contenedor.
-   (background-color, NO background: el shorthand borraría la textura) */
-:root[data-theme="light"] .fortune .paper {
-  background-color: var(--ck-left);
-}
+/* ---------- papelito: tira impresa, anclada por abajo ---------- */
+.fortune .paper {
+  position: absolute;
+  z-index: 0;
+  left: 50%;
+  top: 39%; /* el borde de abajo queda justo sobre el pico de la galleta */
+  width: 74%;
+  padding: 0.62em 1.1em 0.66em;
+  box-sizing: border-box;
 
-/* con rgb, el papel usa el fondo del contenedor y el texto se adapta al color */
-:root[data-tint] .fortune .paper {
-  background-color: var(--ck-left);
-  color: color-mix(in oklch, var(--color-primary) 55%, oklch(0.25 0 0));
-  --pp-shadow: 0 1px 3px
-    color-mix(in oklch, var(--color-primary) 22%, transparent);
-}
+  background-color: var(--ck-paper);
+  /* curvatura en los extremos + textura de papel (grano fino + fibras apenas insinuadas).
+     background-color suelto: el shorthand borraría las texturas */
+  background-image:
+    linear-gradient(
+      90deg,
+      oklch(0 0 0 / 0.1),
+      transparent 6%,
+      transparent 94%,
+      oklch(0 0 0 / 0.1)
+    ),
+    url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='160' height='160'><filter id='f'><feTurbulence type='fractalNoise' baseFrequency='0.015 0.12' numOctaves='3' seed='4' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 0.4  0 0 0 0 0.4  0 0 0 0 0.4  0 0 0 0.05 0'/></filter><rect width='100%' height='100%' filter='url(%23f)'/></svg>"),
+    url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='120' height='120'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.8' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 0.35  0 0 0 0 0.35  0 0 0 0 0.35  0 0 0 0.05 0'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>");
 
-/* dark: la sombra exterior no se ve sobre fondo oscuro, así que va inset
-   (un brillo interno apenas visible que marca el contorno del papel) */
-:root:not([data-theme="light"]) .fortune .paper {
-  --pp-shadow:
-    inset 0 0 0 1px oklch(1 0 0 / 0.06), inset 0 1px 6px oklch(0 0 0 / 0.18);
-}
+  color: var(--ck-paper-ink);
+  border: 0;
+  box-shadow: var(--pp-shadow);
+  font-size: clamp(0.68rem, 3.5cqw, 0.84rem);
+  font-style: italic;
+  line-height: 1.32;
+  letter-spacing: 0.01em;
+  text-align: center;
+  pointer-events: none;
 
-/* dark + rgb: inset teñido con el color del tema, y el texto se aclara */
-:root[data-tint]:not([data-theme="light"]) .fortune .paper {
-  --pp-shadow:
-    inset 0 0 0 1px color-mix(in oklch, var(--color-primary) 14%, transparent),
-    inset 0 1px 6px color-mix(in oklch, var(--color-primary) 10%, transparent);
-  color: color-mix(
-    in oklch,
-    var(--color-primary) 55%,
-    var(--color-text-heading)
-  );
+  opacity: 0;
+  transform-origin: 50% 100%;
+  /* arranca chiquito, escondido detrás de la galleta */
+  transform: translate(-50%, -100%) translateY(22cqw) scale(0.32, 0.12);
+  transition:
+    transform 0.7s cubic-bezier(0.2, 0.9, 0.25, 1.1),
+    opacity 0.12s ease;
 }
-
 .fortune .paper__text {
+  position: relative;
   margin: 0;
   text-wrap: balance;
 }
 .fortune[data-broken] .paper {
   opacity: 1;
-  transform: translate(-50%, -50%) scale(1) rotate(-1.5deg);
-  transition-delay: 0.12s;
+  transform: translate(-50%, -100%) rotate(-1.5deg);
+  transition-delay: 0.14s;
 }
 
 @media (prefers-reduced-motion: reduce) {
