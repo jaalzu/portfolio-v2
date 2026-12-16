@@ -34,11 +34,6 @@ export const FEED_CAPTIONS: Record<string, FeedPostCaption> = {
     en: "Too much work for today 😴",
     likes: 143,
   },
-  "03-bussun": {
-    es: "Atardecer y un deploy que salió bien.",
-    en: "Sunset and a deploy that went well.",
-    likes: 288,
-  },
   "04-meme1": {
     es: "El mercado laboral luce duro...",
     en: "Job market looks tough...",
@@ -55,5 +50,15 @@ export const FEED_CAPTIONS: Record<string, FeedPostCaption> = {
     es: "-m 'simple refactor'",
     en: "-m 'simple refactor'",
     likes: 431,
+  },
+  capy: {
+    es: "capybaras love mate!",
+    en: "capybaras love mate!",
+    likes: 312,
+  },
+  lapac: {
+    es: "it's not japan its chaco!",
+    en: "it's not japan its chaco!",
+    likes: 289,
   },
 };

@@ -3,8 +3,9 @@ import { Image } from "astro:assets";
 import "../../showcase/component-card.css";
 import "./phone-feed.css";
 import me from "@/assets/pwall/me.jpg";
-import bussun from "@/assets/pwall/bussun.jpg";
 import syre2 from "@/assets/pwall/syre2.jpg";
+import capy from "@/assets/pwall/capy.webp";
+import lapac from "@/assets/pwall/lapac.webp";
 
 import { FEED_CAPTIONS, FEED_USER } from "@/data/feed";
 
@@ -14,10 +15,11 @@ const captions = FEED_CAPTIONS;
 const items: [string, ImageMetadata | string][] = [
   ["01-me", me],
   ["02-syre2", syre2],
-  ["03-bussun", bussun],
-  ["04-meme1", "/feed/meme1.jpg"],
   ["05-sireui-ad", "/projects/javui.svg"],
   ["06-meme2", "/feed/meme2.jpg"],
+  ["capy", capy],
+  ["04-meme1", "/feed/meme1.jpg"],
+  ["lapac", lapac],
 ];
 
 const posts = items.map(([name, img]) => {
