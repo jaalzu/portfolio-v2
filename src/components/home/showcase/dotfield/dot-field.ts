@@ -19,20 +19,6 @@ const noise = (x: number, y: number, t: number): number =>
 const smooth = (x: number) => x * x * (3 - 2 * x);
 const clamp01 = (v: number) => Math.min(1, Math.max(0, v));
 
-// interpolación suave que pasa por todos los puntos (Catmull-Rom)
-const catmull = (
-  p0: number,
-  p1: number,
-  p2: number,
-  p3: number,
-  u: number,
-): number =>
-  0.5 *
-  (2 * p1 +
-    (-p0 + p2) * u +
-    (2 * p0 - 5 * p1 + 4 * p2 - p3) * u * u +
-    (-p0 + 3 * p1 - 3 * p2 + p3) * u * u * u);
-
 export interface DotFieldOptions {
   /** Separación entre dots en px. Más chico = más denso. */
   cell?: number;
@@ -81,18 +67,6 @@ export function initDotField(
   let pressT = 0;
   let gather = 0; // 0..1: cuánto se juntaron
   const blast = { on: false, t0: 0, g0: 0, cx: 0, cy: 0 };
-
-  // cursor fantasma: aparece solo, deambula por el campo y hace "bum" (click)
-  const ambient = root.dataset.ambient !== "false" && !reduceMotion;
-  const ghost = {
-    pts: [] as Pt[],
-    t0: 0,
-    dur: 8,
-    on: false,
-    clicked: false,
-  };
-  let scheduled = false;
-  let nextGhost = 0;
 
   const readColor = () => {
     const c = getComputedStyle(canvas).color;
@@ -206,30 +180,6 @@ export function initDotField(
     if (e.pointerType !== "mouse") onLeaveWindow();
   };
 
-  // recorrido del fantasma: entra por un costado, deambula y termina donde hace el click
-  const startGhost = (t: number) => {
-    const ltr = Math.random() < 0.5;
-    const pts: Pt[] = [
-      { x: ltr ? -R * 0.4 : W + R * 0.4, y: Math.random() * H },
-    ];
-    const wander = 4 + Math.floor(Math.random() * 2); // 4 o 5 paradas
-    for (let n = 0; n < wander; n++) {
-      pts.push({
-        x: W * (0.08 + Math.random() * 0.84),
-        y: H * (0.1 + Math.random() * 0.8),
-      });
-    }
-    pts.push({
-      x: W * (0.15 + Math.random() * 0.7),
-      y: H * (0.2 + Math.random() * 0.6),
-    });
-    ghost.pts = pts;
-    ghost.dur = 1.6 * (pts.length - 1);
-    ghost.t0 = t;
-    ghost.on = true;
-    ghost.clicked = false;
-  };
-
   function draw(t: number) {
     if (!ctx) return;
 
@@ -253,48 +203,6 @@ export function initDotField(
     }
     if (blast.on && t - blast.t0 > 2) blast.on = false;
 
-    // --- cursor fantasma, de vez en cuando ---
-    let gx = 0;
-    let gy = 0;
-    let gk = 0;
-    if (ambient) {
-      if (!scheduled) {
-        scheduled = true;
-        nextGhost = t + 4;
-      }
-      const idle = strength < 0.05; // si hay un mouse real, no molesta
-
-      if (ghost.on) {
-        const p = (t - ghost.t0) / ghost.dur;
-        if (p >= 1 || !idle) {
-          ghost.on = false;
-          nextGhost = t + 9 + Math.random() * 6;
-        } else {
-          const segs = ghost.pts.length - 1;
-          const f = Math.min(p, 0.9999) * segs;
-          const si = Math.floor(f);
-          const u0 = f - si;
-          // se frena un poco en cada parada, como una mano
-          const u = 0.55 * u0 + 0.45 * smooth(u0);
-          const P = ghost.pts;
-          const a0 = P[Math.max(si - 1, 0)];
-          const a1 = P[si];
-          const a2 = P[si + 1];
-          const a3 = P[Math.min(si + 2, segs)];
-          gx = catmull(a0.x, a1.x, a2.x, a3.x, u);
-          gy = catmull(a0.y, a1.y, a2.y, a3.y, u) + Math.sin(p * 18) * 2.5;
-          gk = Math.min(1, p / 0.1, (1 - p) / 0.12) * 0.9;
-          if (!ghost.clicked && p > 0.8) {
-            // el "bum" del click, después de pasear
-            ghost.clicked = true;
-            ripples.push({ x: gx, y: gy, t, amp: 0.85 });
-          }
-        }
-      } else if (idle && t > nextGhost) {
-        startGhost(t);
-      }
-    }
-
     const cols = Math.floor(W / cell);
     const rows = Math.floor(H / cell);
     const ox = (W - cols * cell) / 2 + cell / 2;
@@ -303,7 +211,6 @@ export function initDotField(
     const sources: { x: number; y: number; k: number; p: number }[] = [];
     if (strength > 0.005)
       sources.push({ x: mouse.x, y: mouse.y, k: strength, p: press });
-    if (gk > 0.005) sources.push({ x: gx, y: gy, k: gk, p: 0 });
 
     for (let i = 0; i < cols; i++) {
       const fx = i / cols;

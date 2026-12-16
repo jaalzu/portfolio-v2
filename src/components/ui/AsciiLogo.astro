@@ -1,0 +1,286 @@
+---
+interface Props {
+  size?: "sm" | "md" | "lg";
+  class?: string;
+  label?: string;
+}
+
+const {
+  size = "sm",
+  class: className = "",
+  label = "Javier Alzú",
+} = Astro.props;
+
+const ASCII_LOGO = [
+  "       █████   █████████  ",
+  "      ░░███   ███░░░░░███ ",
+  "       ░███  ░███    ░███ ",
+  "       ░███  ░███████████ ",
+  "       ░███  ░███░░░░░███ ",
+  " ███   ░███  ░███    ░███ ",
+  "░░████████   █████   █████",
+  " ░░░░░░░░   ░░░░░   ░░░░░ ",
+].join("\n");
+---
+
+<button
+  type="button"
+  class:list={["ascii-logo", `ascii-logo--${size}`, className]}
+  data-ascii-logo
+  data-effect="normal"
+  data-visible="true"
+  aria-label={`${label} — cambiar efecto del logo`}
+>
+  <pre class="ascii-logo__art" aria-hidden="true">{ASCII_LOGO}</pre>
+</button>
+
+<script>
+  const EFFECTS = ["normal", "matrix", "sunset", "ocean", "rgb"] as const;
+  type Effect = (typeof EFFECTS)[number];
+
+  function initAsciiLogos() {
+    const logos = document.querySelectorAll<HTMLButtonElement>("[data-ascii-logo]");
+
+    logos.forEach((logo) => {
+      if (logo.dataset.initialized === "true") return;
+      logo.dataset.initialized = "true";
+
+      logo.addEventListener("click", (e) => {
+        // If wrapped in a link to the current page, cycle effect without reloading
+        const parentLink = logo.closest("a[href]");
+        if (parentLink) {
+          const href = parentLink.getAttribute("href");
+          if (href === "/" && window.location.pathname === "/") {
+            e.preventDefault();
+          }
+        }
+
+        const current = (logo.dataset.effect as Effect) || "normal";
+        const nextIndex = (EFFECTS.indexOf(current) + 1) % EFFECTS.length;
+        const next = EFFECTS[nextIndex];
+        logo.dataset.effect = next;
+      });
+
+      if ("IntersectionObserver" in window) {
+        const observer = new IntersectionObserver(
+          (entries) => {
+            entries.forEach((entry) => {
+              logo.dataset.visible = entry.isIntersecting ? "true" : "false";
+            });
+          },
+          { threshold: 0.05 }
+        );
+        observer.observe(logo);
+      }
+    });
+  }
+
+  initAsciiLogos();
+  document.addEventListener("astro:page-load", initAsciiLogos);
+</script>
+
+<style>
+  .ascii-logo {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0;
+    margin: 0;
+    border: 0;
+    background: transparent;
+    cursor: pointer;
+    color: var(--color-text-heading);
+    transition:
+      color 0.35s ease,
+      opacity 0.2s ease,
+      transform 0.15s ease;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  .ascii-logo:hover {
+    opacity: 0.88;
+  }
+
+  .ascii-logo:active {
+    transform: scale(0.98);
+  }
+
+  .ascii-logo:focus-visible {
+    outline: 2px solid var(--color-focus);
+    outline-offset: 4px;
+    border-radius: var(--radius-xs, 4px);
+  }
+
+  .ascii-logo__art {
+    margin: 0;
+    padding: 0 2px;
+    width: max-content;
+    font-family:
+      ui-monospace, SFMono-Regular, "SF Mono", Menlo, Monaco, Consolas,
+      "Liberation Mono", monospace;
+    white-space: pre;
+    font-variant-ligatures: none;
+    font-kerning: none;
+    word-break: normal;
+    overflow-wrap: normal;
+    tab-size: 1;
+    letter-spacing: 0;
+    user-select: none;
+    background: transparent;
+    transition: opacity 0.25s ease;
+  }
+
+  /* Sizes */
+  .ascii-logo--sm .ascii-logo__art {
+    font-size: 3.5px;
+    line-height: 1.12;
+  }
+
+  .ascii-logo--md .ascii-logo__art {
+    font-size: 6px;
+    line-height: 1.08;
+  }
+
+  .ascii-logo--lg .ascii-logo__art {
+    font-size: 8px;
+    line-height: 1.12;
+  }
+
+  /* Effect: Normal (adapts to light/dark and [data-tint] RGB theme) */
+  .ascii-logo[data-effect="normal"] .ascii-logo__art {
+    color: var(--color-text-heading);
+  }
+
+  /* Shared gradient text clipping for animated effects */
+  .ascii-logo[data-effect="matrix"] .ascii-logo__art,
+  .ascii-logo[data-effect="sunset"] .ascii-logo__art,
+  .ascii-logo[data-effect="ocean"] .ascii-logo__art,
+  .ascii-logo[data-effect="rgb"] .ascii-logo__art {
+    color: transparent;
+    -webkit-text-fill-color: transparent;
+    -webkit-box-decoration-break: clone;
+    box-decoration-break: clone;
+    -webkit-background-clip: text;
+    background-clip: text;
+    display: block;
+  }
+
+  /* Effect: Matrix */
+  .ascii-logo[data-effect="matrix"] .ascii-logo__art {
+    background-image: linear-gradient(
+      rgb(5, 46, 22) 0%,
+      rgb(5, 46, 22) 12%,
+      rgb(22, 101, 52) 18%,
+      rgb(74, 222, 128) 28%,
+      rgb(187, 247, 208) 34%,
+      rgb(74, 222, 128) 40%,
+      rgb(34, 197, 94) 46%,
+      rgb(5, 46, 22) 58%,
+      rgb(5, 46, 22) 70%,
+      rgb(20, 83, 45) 76%,
+      rgb(134, 239, 172) 82%,
+      rgb(20, 83, 45) 88%,
+      rgb(5, 46, 22) 100%
+    );
+    background-repeat: repeat-y;
+    background-size: 100% 240%;
+    animation: ascii-matrix-stream 6s linear infinite;
+  }
+
+  /* Effect: Sunset */
+  .ascii-logo[data-effect="sunset"] .ascii-logo__art {
+    background-image: linear-gradient(
+      #831843,
+      #be185d,
+      #ea580c,
+      #fbbf24,
+      #b45309
+    );
+    background-size: 100% 240%;
+    animation: ascii-sunset-glow 8s ease-in-out infinite;
+  }
+
+  /* Effect: Ocean */
+  .ascii-logo[data-effect="ocean"] .ascii-logo__art {
+    background-image: linear-gradient(
+      108deg,
+      rgb(8, 47, 73) 0%,
+      rgb(12, 74, 110) 14%,
+      rgb(21, 94, 117) 26%,
+      rgb(125, 211, 252) 38%,
+      rgb(14, 165, 233) 44%,
+      rgb(3, 105, 161) 52%,
+      rgb(22, 78, 99) 64%,
+      rgb(56, 189, 248) 72%,
+      rgb(7, 89, 133) 86%,
+      rgb(12, 74, 110) 100%
+    );
+    background-size: 280% 220%;
+    animation: ascii-ocean-wave 5.2s ease-in-out infinite;
+  }
+
+  /* Effect: RGB (integrates with portfolio's --color-primary & --color-primary-soft tokens) */
+  .ascii-logo[data-effect="rgb"] .ascii-logo__art {
+    background-image: linear-gradient(
+      120deg,
+      var(--color-primary) 0%,
+      var(--color-ascii-ink) 35%,
+      var(--color-primary-soft) 65%,
+      var(--color-primary) 100%
+    );
+    background-size: 220% 220%;
+    animation: ascii-rgb-shift 4.5s ease-in-out infinite;
+  }
+
+  /* Pause animations when off-screen */
+  .ascii-logo[data-visible="false"] .ascii-logo__art {
+    animation-play-state: paused;
+  }
+
+  @keyframes ascii-matrix-stream {
+    0% {
+      background-position: 0% 0%;
+    }
+    100% {
+      background-position: 0% 100%;
+    }
+  }
+
+  @keyframes ascii-ocean-wave {
+    0%,
+    100% {
+      background-position: 0% 50%;
+    }
+    50% {
+      background-position: 100% 50%;
+    }
+  }
+
+  @keyframes ascii-sunset-glow {
+    0%,
+    100% {
+      background-position: 0% 0%;
+    }
+    50% {
+      background-position: 0% 100%;
+    }
+  }
+
+  @keyframes ascii-rgb-shift {
+    0%,
+    100% {
+      background-position: 0% 50%;
+    }
+    50% {
+      background-position: 100% 50%;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .ascii-logo,
+    .ascii-logo__art {
+      transition: none;
+      animation: none !important;
+    }
+  }
+</style>

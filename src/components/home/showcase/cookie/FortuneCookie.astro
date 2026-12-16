@@ -4,20 +4,24 @@
  * Va dentro de <ComponentCard>. Renderiza .cc__stage + .cc__footer
  * (estilos de component-card.css), igual que tus otros showcases.
  *
- * Son dos mitades separadas abajo (hueco que se ensancha) y unidas solo arriba.
- * Click 1-3: grietas finas en la unión. Click 4: se separan arriba
- * y el papelito sube por detrás de la galleta.
- * Click otra vez sobre la galleta: vuelve a empezar (sin botón de reinicio).
+ * Dos piezas: cuerpo (izquierda) y ala (derecha). Unidas arriba por un borde
+ * dentado; abajo la separación se ensancha y deja ver el interior oscuro.
+ * El papelito asoma abajo a la izquierda desde el principio.
+ * Click 1-3: grietas en la unión + migas que caen.
+ * Click 4: se parte, saltan pedazos (quedan en el piso) y el papelito sube.
  *
  * Estilos:  ./fortune-cookie.css
  * Lógica:   ./fortune-cookie.ts
  *
- * Solo tokens de colors.css -> respeta dark / light / tints.
+ * mode="bw"    -> blanco y negro (línea + sombreado de rayitas). Para probar el dibujo.
+ * mode="color" -> color; se adapta a dark / light / [data-tint] (rgb system).
+ *
  * Frases: arrays alineados por índice (es[i] <-> en[i]).
  */
 import "./fortune-cookie.css";
 
 interface Props {
+  mode?: "bw" | "color";
   fortunes?: { es: readonly string[]; en: readonly string[] };
 }
 
@@ -45,7 +49,6 @@ const defaults = {
     "He who moves a mountain begins by carrying away small stones.",
     "What costs you effort today will be your strength tomorrow.",
     "What you are looking for is also looking for you.",
-
     "A calm heart is worth more than a treasure.",
     "What you sow with constancy, you reap with joy.",
     "Trust your instincts.",
@@ -53,160 +56,150 @@ const defaults = {
   ],
 } as const;
 
-const { fortunes = defaults } = Astro.props;
+const { mode = "bw", fortunes = defaults } = Astro.props;
 ---
 
 <div
   class="fortune"
   data-fortune
+  data-ck={mode}
   data-stage="0"
   data-fortunes={JSON.stringify(fortunes)}
 >
   <div class="cc__stage">
     <div class="scene">
-      <!-- el papel va DETRÁS de la galleta: sube por la abertura -->
+      <!-- el papel va DETRÁS de la galleta: sube por la abertura del pliegue -->
       <div class="paper" role="status" aria-live="polite" aria-hidden="true">
         <p class="paper__text"></p>
       </div>
 
       <button type="button" class="cookie-btn" aria-label="Romper la galleta">
-        <svg viewBox="0 0 300 160" aria-hidden="true" focusable="false">
+        <svg viewBox="-37 4 363 213" aria-hidden="true" focusable="false">
           <g class="cookie">
-            <!-- lóbulo izquierdo -->
+            <!-- cuerpo: interior oscuro (tapado por el ala), papelito, labio y lóbulo -->
             <g class="half half-l">
               <path
-                class="fill fill-l"
-                d="M 144.0 56.9 C 128.3 57.3 112.6 73.0 110.9 95.6 C 110.0 113.9 119.6 130.5 136.1 137.9 C 138.7 139.6 143.1 139.2 146.6 137.9 C 141.4 118.3 138.3 90.4 140.5 74.7 L 143.5 68.6 L 141.8 63.4 Z"
+                class="deep"
+                d="M 138 92 L 138 87 Q 146 81 154 86 L 168 106 L 188 132 L 178 163 L 148.7 158.4 L 148.4 156 L 148.1 153.5 L 147.7 151.1 L 147.4 148.7 L 147 146.2 L 146.7 143.8 L 146.3 141.4 L 145.9 139 L 145.5 136.6 L 145.1 134.2 L 144.7 131.8 L 144.3 129.4 L 143.9 127 L 143.4 124.7 L 143 122.3 L 142.6 119.9 L 142.2 117.6 L 141.8 115.2 L 141.3 112.9 L 140.9 110.5 L 140.5 108.2 L 140.1 105.9 L 139.8 103.6 L 139.4 101.2 L 139 98.9 L 138.7 96.6 L 138.3 94.3 L 138 92 Z"
               ></path>
+              <g class="tip">
+                <path
+                  class="tip-fill"
+                  d="M 138 193 C 124 189 104 188 82 192 L 84 199 C 106 196 124 198 140 199.5 Z"
+                ></path>
+                <path
+                  class="tip-txt"
+                  d="M 92 195.5 C 104 193 118 193.5 130 196"
+                ></path>
+              </g>
+              <path
+                class="fill fill-lip"
+                transform="translate(-2.5 4.5)"
+                d="M 136 80 C 122 78 98 90 85 112 C 76 130 82 152 100 168 C 114 180 132 190 148 196 C 148.7 183.4 148.2 171 145.3 158.8 L 145.1 156.3 L 145 153.9 L 144.8 151.4 L 144.6 149 L 144.3 146.6 L 144.1 144.1 L 143.9 141.7 L 143.6 139.3 L 143.4 136.9 L 143.1 134.5 L 142.8 132.1 L 142.5 129.7 L 142.2 127.3 L 141.9 124.9 L 141.6 122.5 L 141.4 120.1 L 141.1 117.7 L 140.8 115.4 L 140.5 113 L 140.2 110.7 L 139.9 108.3 L 139.6 106 L 139.3 103.6 L 139 101.3 L 138.8 99 L 138.5 96.6 L 138.2 94.3 L 138 92 L 141 88 L 137 85 L 140 82 L 136 80 Z"
+              ></path>
+              <path
+                class="line lip-line"
+                transform="translate(-2.5 4.5)"
+                d="M 136 80 C 122 78 98 90 85 112 C 76 130 82 152 100 168 C 114 180 132 190 148 196 "
+              ></path>
+              <path
+                class="fill fill-l"
+                d="M 136 80 C 122 78 98 90 85 112 C 76 130 82 152 100 168 C 114 180 132 190 148 196 C 148.7 183.4 148.2 171 145.3 158.8 L 145.1 156.3 L 145 153.9 L 144.8 151.4 L 144.6 149 L 144.3 146.6 L 144.1 144.1 L 143.9 141.7 L 143.6 139.3 L 143.4 136.9 L 143.1 134.5 L 142.8 132.1 L 142.5 129.7 L 142.2 127.3 L 141.9 124.9 L 141.6 122.5 L 141.4 120.1 L 141.1 117.7 L 140.8 115.4 L 140.5 113 L 140.2 110.7 L 139.9 108.3 L 139.6 106 L 139.3 103.6 L 139 101.3 L 138.8 99 L 138.5 96.6 L 138.2 94.3 L 138 92 L 141 88 L 137 85 L 140 82 L 136 80 Z"
+              ></path>
+              <path
+                class="shade"
+                d="M 85 112 C 76 130 82 152 100 168 C 114 180 132 190 148 196 L 148 187 C 134 183 120 175 108 165 C 94 151 88 132 92 114 Z"
+              ></path>
+              <path
+                class="hatch"
+                d="M 89 126 L 95 125 M 89 138 L 95 136 M 93 150 L 99 146 M 100 160 L 105 155 M 110 170 L 114 164 M 122 179 L 125 172 M 135 186 L 137 179"
+              ></path>
+              <path class="hl" d="M 127 84 C 111 86 98 96 91 110"></path>
+              <path class="rim" d="M 88 134 C 88 148 95 160 108 170"></path>
+              <path class="rim" d="M 106 100 C 100 104 96 108 94 114"></path>
               <path
                 class="line"
-                d="M 144.0 56.9 C 128.3 57.3 112.6 73.0 110.9 95.6 C 110.0 113.9 119.6 130.5 136.1 137.9 C 138.7 139.6 143.1 139.2 146.6 137.9 C 141.4 118.3 138.3 90.4 140.5 74.7"
+                d="M 136 80 C 122 78 98 90 85 112 C 76 130 82 152 100 168 C 114 180 132 190 148 196 C 148.7 183.4 148.2 171 145.3 158.8 L 145.1 156.3 L 145 153.9 L 144.8 151.4 L 144.6 149 L 144.3 146.6 L 144.1 144.1 L 143.9 141.7 L 143.6 139.3 L 143.4 136.9 L 143.1 134.5 L 142.8 132.1 L 142.5 129.7 L 142.2 127.3 L 141.9 124.9 L 141.6 122.5 L 141.4 120.1 L 141.1 117.7 L 140.8 115.4 L 140.5 113 L 140.2 110.7 L 139.9 108.3 L 139.6 106 L 139.3 103.6 L 139 101.3 L 138.8 99 L 138.5 96.6 L 138.2 94.3 L 138 92"
               ></path>
+              <path class="line seam-top" d="M 138 92 L 136 80"></path>
               <path
-                class="rim"
-                d="M 120.5 79.1 C 117.8 87.8 117.8 97.4 120.5 107.0"
+                class="cut"
+                d="M 138 92 L 141 88 L 137 85 L 140 82 L 136 80 L 133.4 80 L 137.4 82 L 134.4 85 L 138.4 88 L 135.4 92 Z"
               ></path>
               <path
                 class="line edge"
-                d="M 140.5 74.7 L 143.5 68.6 L 141.8 63.4 L 144.0 56.9"
+                d="M 138 92 L 141 88 L 137 85 L 140 82 L 136 80"
               ></path>
             </g>
 
-            <!-- solapa derecha -->
+            <!-- ala derecha -->
             <g class="half half-r">
               <path
-                class="fill fill-r"
-                d="M 144.0 56.9 C 163.1 56.4 179.7 66.9 181.4 81.7 C 184.1 102.6 176.2 125.3 162.3 144.0 C 144.8 122.6 139.6 90.4 140.5 74.7 L 143.5 68.6 L 141.8 63.4 Z"
+                class="fill fill-lip"
+                transform="translate(2 4)"
+                d="M 136 80 L 148.7 158.4 C 165 164 190 172 211 172 C 210 158 202 142 192 124 C 176 96 152 80 136 80 Z"
               ></path>
+              <path
+                class="line lip-line"
+                transform="translate(2 4)"
+                d="M 148.7 158.4 C 165 164 190 172 211 172 C 210 158 202 142 192 124"
+              ></path>
+              <path
+                class="fill fill-r"
+                d="M 136 80 L 140 82 L 137 85 L 141 88 L 138 92 L 138.3 94.3 L 138.7 96.6 L 139 98.9 L 139.4 101.2 L 139.8 103.6 L 140.1 105.9 L 140.5 108.2 L 140.9 110.5 L 141.3 112.9 L 141.8 115.2 L 142.2 117.6 L 142.6 119.9 L 143 122.3 L 143.4 124.7 L 143.9 127 L 144.3 129.4 L 144.7 131.8 L 145.1 134.2 L 145.5 136.6 L 145.9 139 L 146.3 141.4 L 146.7 143.8 L 147 146.2 L 147.4 148.7 L 147.7 151.1 L 148.1 153.5 L 148.4 156 L 148.7 158.4 L 148.7 158.4 C 165 164 190 172 211 172 C 210 158 202 142 192 124 C 176 96 152 80 136 80 Z"
+              ></path>
+              <path
+                class="shade"
+                d="M 211 172 C 190 172 165 164 147 158.6 L 147 153 C 166 158 190 166 211 166 Z M 192 124 C 202 142 210 158 211 172 L 204 171 C 203 157 197 143 188 128 Z"
+              ></path>
+              <path
+                class="hatch"
+                d="M 160 155.5 L 162.5 160.5 M 168 158 L 171 163 M 176 160.5 L 179 165.5 M 184 162 L 187 167 M 192 163.5 L 195 168.5 M 200 165 L 203 170 M 197 136 L 191 135 M 203 149 L 197 147.5 M 207 160 L 201.5 158"
+              ></path>
+              <path class="hl" d="M 148 88 C 166 94 180 108 187 122"></path>
+              <path class="rim" d="M 152 108 C 154 118 155 128 154 138"></path>
+              <path class="rim" d="M 187 130 C 195 142 202 154 205 166"></path>
               <path
                 class="line"
-                d="M 144.0 56.9 C 163.1 56.4 179.7 66.9 181.4 81.7 C 184.1 102.6 176.2 125.3 162.3 144.0 C 144.8 122.6 139.6 90.4 140.5 74.7"
+                d="M 138 92 L 138.3 94.3 L 138.7 96.6 L 139 98.9 L 139.4 101.2 L 139.8 103.6 L 140.1 105.9 L 140.5 108.2 L 140.9 110.5 L 141.3 112.9 L 141.8 115.2 L 142.2 117.6 L 142.6 119.9 L 143 122.3 L 143.4 124.7 L 143.9 127 L 144.3 129.4 L 144.7 131.8 L 145.1 134.2 L 145.5 136.6 L 145.9 139 L 146.3 141.4 L 146.7 143.8 L 147 146.2 L 147.4 148.7 L 147.7 151.1 L 148.1 153.5 L 148.4 156 L 148.7 158.4 L 148.7 158.4 C 165 164 190 172 211 172 C 210 158 202 142 192 124 C 176 96 152 80 136 80"
               ></path>
+              <path class="line seam-top" d="M 138 92 L 136 80"></path>
               <path
-                class="rim"
-                d="M 170.1 71.2 C 176.2 79.1 177.1 90.4 175.3 100.9"
+                class="cut"
+                d="M 138 92 L 141 88 L 137 85 L 140 82 L 136 80 L 138.6 80 L 142.6 82 L 139.6 85 L 143.6 88 L 140.6 92 Z"
               ></path>
               <path
                 class="line edge"
-                d="M 140.5 74.7 L 143.5 68.6 L 141.8 63.4 L 144.0 56.9"
+                d="M 138 92 L 141 88 L 137 85 L 140 82 L 136 80"
               ></path>
             </g>
 
-            <!-- grietas finas, una etapa por click -->
+            <!-- grietas: una etapa por click -->
             <g class="cracks">
               <g class="crack crack-1">
                 <path
                   pathLength="1"
-                  d="M 140.5 74.7 L 143.5 68.6 L 141.8 63.4"
+                  d="M 138 92 L 141 88 L 137 85 L 140 82 L 136 80"
                 ></path>
-                <path pathLength="1" d="M 143.5 68.6 L 149.2 67.8"></path>
+                <path pathLength="1" d="M 141 88 L 149 87 L 152 92"></path>
               </g>
               <g class="crack crack-2">
-                <path pathLength="1" d="M 141.8 63.4 L 144.0 56.9"></path>
-                <path pathLength="1" d="M 141.8 63.4 L 137.0 61.7"></path>
+                <path
+                  pathLength="1"
+                  d="M 137 85 L 129 86 L 125 91 L 118 93"
+                ></path>
+                <path
+                  pathLength="1"
+                  d="M 152 92 L 160 93 L 164 99 L 171 101"
+                ></path>
               </g>
               <g class="crack crack-3">
-                <path
-                  pathLength="1"
-                  d="M 138.7 95.6 L 132.7 99.1 L 130.9 105.2"
-                ></path>
-                <path
-                  pathLength="1"
-                  d="M 146.2 113.9 L 153.6 112.2 L 156.2 107.0"
-                ></path>
+                <path pathLength="1" d="M 118 93 L 112 99 L 111 106"></path>
+                <path pathLength="1" d="M 171 101 L 178 108 L 177 116"></path>
               </g>
             </g>
-
-            <g class="crumbs crumbs-1">
-              <circle
-                class="crumb"
-                cx="142.2"
-                cy="66.0"
-                r="1.2"
-                style="--dx:-9px;--dy:10px"
-              ></circle>
-              <circle
-                class="crumb"
-                cx="143.1"
-                cy="70.4"
-                r="1.2"
-                style="--dx:10px;--dy:12px"
-              ></circle>
-              <circle
-                class="crumb"
-                cx="141.4"
-                cy="73.0"
-                r="1.2"
-                style="--dx:-6px;--dy:14px"
-              ></circle>
-            </g>
-            <g class="crumbs crumbs-2">
-              <circle
-                class="crumb"
-                cx="142.7"
-                cy="60.8"
-                r="1.2"
-                style="--dx:-10px;--dy:8px"
-              ></circle>
-              <circle
-                class="crumb"
-                cx="144.0"
-                cy="58.2"
-                r="1.2"
-                style="--dx:9px;--dy:6px"
-              ></circle>
-              <circle
-                class="crumb"
-                cx="141.8"
-                cy="63.4"
-                r="1.2"
-                style="--dx:-4px;--dy:12px"
-              ></circle>
-            </g>
-            <g class="crumbs crumbs-3">
-              <circle
-                class="crumb"
-                cx="134.8"
-                cy="97.8"
-                r="1.2"
-                style="--dx:-10px;--dy:10px"
-              ></circle>
-              <circle
-                class="crumb"
-                cx="150.1"
-                cy="113.1"
-                r="1.2"
-                style="--dx:10px;--dy:9px"
-              ></circle>
-              <circle
-                class="crumb"
-                cx="131.8"
-                cy="103.0"
-                r="1.2"
-                style="--dx:-8px;--dy:8px"
-              ></circle>
-            </g>
           </g>
+          <g class="debris"></g>
         </svg>
       </button>
     </div>

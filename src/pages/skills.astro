@@ -2,6 +2,7 @@
 import BaseLayout from "../layouts/BaseLayout.astro";
 import Section from "../components/ui/Section.astro";
 import BackLink from "../components/ui/BackLink.astro";
+import TopBar from "../components/ui/TopBar.astro";
 import GithubIcon from "../components/icons/GithubIcon.astro";
 import CopyCommand from "../components/skills/CopyCommand.astro";
 import SkillSection from "../components/skills/SkillSection.astro";
@@ -58,6 +59,7 @@ const copy = {
   <I18nSync />
   <main class="page">
     <Section>
+      <TopBar />
       <BackLink />
 
       <div class="skills-header">

@@ -62,7 +62,6 @@ const hasLogo = Boolean(logo) || Astro.slots.has("logo");
       </h3>
       {hasDesc && (
         <span class="link-card__desc">
-          <span class="link-card__sep" aria-hidden="true">/</span>
           <span class="lang-es">{descEs ?? desc}</span>
           <span class="lang-en">{descEn ?? desc}</span>
         </span>
