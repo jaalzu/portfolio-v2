@@ -22,28 +22,20 @@ const copy = {
     aboutTitle: "Mas sobre mi",
     componentsTitle: "Componentes",
     motionTitle: "Web Motion",
-    motionSub: "Principios de animaciones web",
+    motionSub: "Learning",
     skillsTitle: "Agentic Skills",
-    skillsSub: "Una colección de skills para tus interfaces.",
-    projects: [
-      "Marketplace de artículos nuevos y usados.",
-      "Elegí colores y fuentes en tiempo real.",
-      "Plataforma privada para la gestión de cursos.",
-    ],
+    skillsSub: "Skills",
+    projects: ["Fullstack App", "Color Picker", "Course Platform"],
   },
   en: {
     projectsTitle: "Projects",
     componentsTitle: "Components", // <- nuevo
     aboutTitle: "About Me",
     motionTitle: "Web Motion",
-    motionSub: "Principles of web animations",
+    motionSub: "Learning",
     skillsTitle: "Agentic Skills",
-    skillsSub: "A collection of skills to improve your interfaces.",
-    projects: [
-      "Marketplace for new and second-hand items.",
-      "Pick your colors and fonts in real time.",
-      "Private platform for course management.",
-    ],
+    skillsSub: "Skills",
+    projects: ["Fullstack App", "Color Picker", "Course Platform"],
   },
 } as const;
 
@@ -51,8 +43,8 @@ const projects = [
   {
     title: "TratoLibre",
     liveUrl: "https://tratolibre.vercel.app/",
-    descEs: "Marketplace de artículos nuevos y usados.",
-    descEn: "Marketplace for new and second-hand items.",
+    descEs: "Fullstack App",
+    descEn: "Fullstack App",
   },
   // {
   //   title: "PickYourColor",
@@ -76,7 +68,20 @@ try {
   // fallback to defaults
 }
 
-const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+const MONTHS = [
+  "Jan",
+  "Feb",
+  "Mar",
+  "Apr",
+  "May",
+  "Jun",
+  "Jul",
+  "Aug",
+  "Sep",
+  "Oct",
+  "Nov",
+  "Dec",
+];
 const [commitY, commitM, commitD] = lastCommitDate.split("-");
 const formattedUpdate =
   commitY && commitM && commitD
@@ -92,13 +97,13 @@ const formattedUpdate =
     </Section>
 
     <Section class="projects-section" index={0}>
-      <div class="projects-grid">
+      <div class="projects-grid reveal" style="--i: 0">
         <LinkCard
           href="https://github.com/jaalzu"
           external
           title="SireUI"
-          descEs="Componentes UI accesibles e interactivos listos para usar, con tokens limpios y motion."
-          descEn="Accessible, copy-paste UI components and interactive primitives with clean tokens and motion."
+          descEs="UI Library"
+          descEn="UI Library"
           index={0}
         />
 
@@ -156,7 +161,7 @@ const formattedUpdate =
           </ComponentCard>
         </div>
 
-        <ComponentCard size="md" class="short-card">
+        <ComponentCard size="md" class="short-card cookie-card">
           <FortuneCookie />
         </ComponentCard>
 
@@ -172,7 +177,7 @@ const formattedUpdate =
             </div>
           </div>
 
-          <div class="commit-strip">
+          <div class="commit-strip reveal" style="--i: 4">
             <span class="commit-strip__label">last update:</span>
             <span class="commit-strip__value">{formattedUpdate}</span>
           </div>
@@ -190,10 +195,40 @@ const formattedUpdate =
 </BaseLayout>
 
 <style>
+  .reveal {
+    opacity: 0;
+    animation: revealUp 0.6s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    animation-delay: calc(650ms + var(--i, 0) * 110ms);
+  }
+
+  :global(.components-section .cc.reveal) {
+    opacity: 0;
+    animation: revealUp 0.6s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    animation-delay: 1050ms;
+  }
+
+  .commit-strip.reveal {
+    animation-delay: 1140ms;
+  }
+
+  :global(html.no-home-intro) .reveal,
+  :global(html.no-home-intro .components-section .cc.reveal) {
+    animation: none !important;
+    opacity: 1 !important;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .reveal,
+    :global(.components-section .cc.reveal) {
+      animation: none;
+      opacity: 1;
+    }
+  }
+
   .page {
     max-width: var(--content-max-width);
     margin-inline: auto;
-    margin-bottom: 1.5rem;
+    margin-bottom: 2rem;
   }
   .projects-grid {
     display: grid;
@@ -260,6 +295,10 @@ const formattedUpdate =
   .components-grid :global(.short-card) {
     align-self: start;
     height: auto;
+  }
+
+  .components-grid :global(.cookie-card) {
+    max-height: 229px;
   }
 
   .destruct-stack {

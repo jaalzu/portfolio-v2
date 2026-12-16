@@ -70,7 +70,7 @@ const BREAK_PTS: Pt[] = [
   [152, 92],
   [160, 93],
 ];
-const GROUND: [number, number] = [196, 201]; // rango de y donde quedan las migas
+const GROUND: [number, number] = [216, 201]; // rango de y donde quedan las migas
 const GRAVITY = 0.0011; // unidades del viewBox por ms²
 
 const rand = (a: number, b: number) => a + Math.random() * (b - a);

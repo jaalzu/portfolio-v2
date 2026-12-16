@@ -32,13 +32,49 @@ html.no-home-intro .reveal {
 
 /* ---- barra superior ---- */
 .top-bar {
-  position: relative;
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: 50;
+  width: 100%;
+  padding: calc(var(--space-4) - 4px) max(0px, calc((100% - var(--content-max-width)) / 2))
+    var(--space-12);
   display: flex;
   justify-content: space-between;
   align-items: center;
   gap: var(--space-2);
-  margin-top: 0;
-  margin-bottom: var(--space-20);
+  background: linear-gradient(
+    to bottom,
+    color-mix(in srgb, var(--color-surface-1) 88%, transparent) 0%,
+    color-mix(in srgb, var(--color-surface-1) 50%, transparent) 50%,
+    transparent 100%
+  );
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  mask-image: linear-gradient(to bottom, #000 35%, rgba(0, 0, 0, 0.45) 70%, transparent 100%);
+  -webkit-mask-image: linear-gradient(to bottom, #000 35%, rgba(0, 0, 0, 0.45) 70%, transparent 100%);
+}
+
+@media (max-width: 768px) {
+  .top-bar {
+    padding-inline: calc(var(--space-4) + var(--space-1));
+  }
+}
+
+.top-bar .hero-identity__name {
+  margin: 0;
+  display: flex;
+  align-items: center;
+}
+
+.top-bar .name-tooltip {
+  display: flex;
+  align-items: center;
+}
+
+.hero {
+  padding-top: var(--space-24);
 }
 
 .top-bar__actions {
@@ -360,7 +396,8 @@ html.no-home-intro .reveal {
 /* Mismo fondo que su card contenedora, con un poco más de alto */
 .magnet-btn.hero__cta {
   padding-block: 0.7rem;
-  border: 1px solid color-mix(in oklch, var(--color-text-heading) 45%, transparent);
+  border: 1px solid
+    color-mix(in oklch, var(--color-text-heading) 45%, transparent);
   background-color: var(--color-surface-2);
 }
 

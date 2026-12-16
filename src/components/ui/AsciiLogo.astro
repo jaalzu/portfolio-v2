@@ -132,8 +132,14 @@ const ASCII_LOGO = [
 
   /* Sizes */
   .ascii-logo--sm .ascii-logo__art {
-    font-size: 3.5px;
+    font-size: 3px;
     line-height: 1.12;
+  }
+
+  @media (max-width: 768px) {
+    .ascii-logo--sm .ascii-logo__art {
+      font-size: 2.4px;
+    }
   }
 
   .ascii-logo--md .ascii-logo__art {
