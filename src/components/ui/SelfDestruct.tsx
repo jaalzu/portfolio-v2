@@ -9,8 +9,10 @@ import "./self-destruct.css";
 // Bloques completos (su caja SÍ es el contenido)
 const BLOCKS = [
   ".hero-card",
+  ".projects-grid",
   ".link-card",
   ".cc",
+  ".commit-strip",
   ".site-footer__ascii",
   ".section__title-divider",
 ];

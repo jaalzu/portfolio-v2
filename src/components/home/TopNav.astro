@@ -1,0 +1,94 @@
+---
+import ThemeToggle from "../ui/ThemeToggle.tsx";
+import AsciiLogo from "../ui/AsciiLogo.astro";
+---
+
+<div class="top-bar reveal reveal--after" style="--i: 0">
+  <p class="hero-identity__name">
+    <a class="name-tooltip" href="/" aria-label="Javier Alzú">
+      <AsciiLogo size="sm" />
+    </a>
+  </p>
+  <div class="top-bar__actions">
+    <button
+      type="button"
+      class="top-bar__lang-debug"
+      data-lang-debug
+      aria-label="Cambiar idioma"
+      title="Cambiar idioma (temporal)"
+    >
+      ES/EN
+    </button>
+    <ThemeToggle client:load />
+  </div>
+</div>
+
+<style>
+  /* =========================================================
+     NAVBAR / TOP-BAR
+     Acá podés ajustar el fondo, el difuminado (box-shadow)
+     y la altura/padding del nav fijo.
+     ========================================================= */
+  .top-bar {
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    z-index: 50;
+    width: 100%;
+    padding: calc(var(--space-4) - 4px)
+      max(0px, calc((100% - var(--content-max-width)) / 2))
+      var(--space-4);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: var(--space-2);
+
+    /* Fondo sólido del nav */
+    background: var(--color-surface-1);
+
+    /* Difuminado inferior:
+       offset-x | offset-y | blur-radius | spread-radius | color */
+    box-shadow: 0 12px 24px 8px var(--color-surface-1);
+  }
+
+  @media (max-width: 768px) {
+    .top-bar {
+      padding-inline: calc(var(--space-4) + var(--space-1));
+    }
+  }
+
+  .top-bar .hero-identity__name {
+    margin: 0;
+    display: flex;
+    align-items: center;
+    transform: translateY(-1px);
+  }
+
+  .top-bar .name-tooltip {
+    display: flex;
+    align-items: center;
+  }
+
+  .top-bar__actions {
+    display: flex;
+    align-items: center;
+    gap: var(--space-2);
+  }
+
+  .top-bar__lang-debug {
+    border: 0;
+    background: none;
+    padding: 2px 4px;
+    font-family: var(--font-family-mono);
+    font-size: 10px;
+    color: var(--color-text-muted);
+    opacity: 0.25;
+    cursor: pointer;
+    transition: opacity var(--transition-fast);
+  }
+
+  .top-bar__lang-debug:hover {
+    opacity: 0.85;
+  }
+</style>
