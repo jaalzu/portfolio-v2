@@ -1,8 +1,6 @@
 ---
-import ThemeToggle from "../ui/ThemeToggle.tsx";
-import Tooltip from "../ui/Tooltip.astro";
 import MagnetButton from "../ui/MagnetButton.astro";
-import AsciiLogo from "../ui/AsciiLogo.astro";
+import TopNav from "./TopNav.astro";
 import "./hero.css";
 
 const rotating = [
@@ -36,25 +34,7 @@ const copy = {
 } as const;
 ---
 
-<div class="top-bar reveal reveal--after" style="--i: 0">
-  <p class="hero-identity__name">
-    <a class="name-tooltip" href="/" aria-label="Javier Alzú">
-      <AsciiLogo size="sm" />
-    </a>
-  </p>
-  <div class="top-bar__actions">
-    <button
-      type="button"
-      class="top-bar__lang-debug"
-      data-lang-debug
-      aria-label="Cambiar idioma"
-      title="Cambiar idioma (temporal)"
-    >
-      ES/EN
-    </button>
-    <ThemeToggle client:load />
-  </div>
-</div>
+<TopNav />
 
 <script>
   import { applyLangToRoot, persistLang, rootLang, type Lang } from "../../lib/lang";

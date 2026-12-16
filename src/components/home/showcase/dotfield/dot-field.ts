@@ -73,6 +73,12 @@ export function initDotField(
     if (c) color = c;
   };
 
+  const mo = new MutationObserver(readColor);
+  mo.observe(document.documentElement, {
+    attributes: true,
+    attributeFilter: ["data-tint", "data-theme", "style"],
+  });
+
   const resize = () => {
     dpr = window.devicePixelRatio || 1;
     W = canvas.clientWidth;

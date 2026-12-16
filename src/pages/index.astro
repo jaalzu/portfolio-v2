@@ -97,7 +97,8 @@ const formattedUpdate =
     </Section>
 
     <Section class="projects-section" index={0}>
-      <div class="projects-grid reveal" style="--i: 0">
+      <div class="reveal" style="--i: 0">
+      <div class="projects-grid" data-fall>
         <LinkCard
           href="https://github.com/jaalzu"
           external
@@ -141,6 +142,7 @@ const formattedUpdate =
           />
         ))}
       </div>
+      </div>
     </Section>
 
     <Section class="components-section" index={1}>
@@ -177,7 +179,7 @@ const formattedUpdate =
             </div>
           </div>
 
-          <div class="commit-strip reveal" style="--i: 4">
+          <div class="commit-strip reveal" style="--i: 4" data-fall>
             <span class="commit-strip__label">last update:</span>
             <span class="commit-strip__value">{formattedUpdate}</span>
           </div>
@@ -228,7 +230,7 @@ const formattedUpdate =
   .page {
     max-width: var(--content-max-width);
     margin-inline: auto;
-    margin-bottom: 2rem;
+    margin-bottom: 3rem;
   }
   .projects-grid {
     display: grid;
@@ -241,7 +243,7 @@ const formattedUpdate =
     border: 1px solid var(--color-border-softer);
     border-radius: var(--radius-base);
     box-shadow: var(--shadow-card);
-    overflow: hidden;
+    overflow: visible;
   }
 
   :global(:root[data-tint]:not([data-theme="light"])) .projects-grid {

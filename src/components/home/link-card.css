@@ -58,8 +58,7 @@ html.no-home-intro .link-card.reveal {
   --lc-pad: var(--space-3);
   display: flex;
   align-items: center;
-  justify-content: space-between;
-  gap: var(--space-3);
+  gap: var(--space-2);
   padding: 4px var(--lc-pad);
   min-height: 48px;
   border-radius: var(--radius-inner);
@@ -185,6 +184,7 @@ html.no-home-intro .link-card.reveal {
 .link-card__desc {
   display: block;
   order: 3;
+  margin-left: auto;
   min-width: 0;
   max-width: 68ch;
   margin-top: 0;
