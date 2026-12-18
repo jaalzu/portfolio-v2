@@ -4,7 +4,7 @@
  * el contenido sigue al dedo 1:1, al soltar sigue con inercia y fricción.
  *  - Arriba: pared dura, no se estira (no aparece nada en blanco).
  *  - Abajo: se estira un poco (hasta MAX_BOTTOM) y vuelve con resorte.
- * Rueda del mouse y teclado con easing suave. Likes en memoria.
+ * Rueda del mouse y teclado con easing suave. Likes persistidos en Firebase.
  * Barra de estado: hora real del visitante + batería que se gasta con el tiempo.
  * Se importa desde PhoneFeed.astro.
  */
@@ -207,7 +207,6 @@ function initPhoneFeed() {
     };
 
     // ---------- likes ----------
-    // TODO (DB): acá se mandaría el like al backend y se leería el estado inicial.
     const setLike = (post: HTMLElement, liked: boolean) => {
       const btn = post.querySelector<HTMLButtonElement>("[data-like]")!;
       const count = btn.querySelector<HTMLElement>("[data-count]")!;
@@ -216,14 +215,66 @@ function initPhoneFeed() {
       btn.setAttribute("aria-pressed", String(liked));
       count.textContent = String(base + (liked ? 1 : 0));
     };
+    const likeOnce = async (post: HTMLElement) => {
+      const postId = post.dataset.postId;
+      const btn = post.querySelector<HTMLButtonElement>("[data-like]");
+      if (!postId || !btn || btn.disabled || isLiked(post)) return;
+
+      btn.disabled = true;
+      // UI optimista: se actualiza sin esperar la red.
+      setLike(post, true);
+      try {
+        const { likePost } = await import("@/lib/firebase");
+        const added = await likePost(postId);
+        if (added) {
+          localStorage.setItem(`feed-liked:${postId}`, "1");
+          return;
+        }
+
+        // Firebase ya tenía este voto registrado: mantenemos el estado liked.
+        localStorage.setItem(`feed-liked:${postId}`, "1");
+      } catch (error) {
+        console.error("No se pudo registrar el like", error);
+        // Rollback si la escritura falla.
+        setLike(post, false);
+        btn.disabled = false;
+      }
+    };
     const isLiked = (post: HTMLElement) =>
       post.querySelector("[data-like]")!.classList.contains("is-liked");
+
+    const loadLikeCounts = async () => {
+      try {
+        const { getPostLikes } = await import("@/lib/firebase");
+        await Promise.all(
+          posts.map(async (post) => {
+            const postId = post.dataset.postId;
+            const btn = post.querySelector<HTMLButtonElement>("[data-like]");
+            const count = btn?.querySelector<HTMLElement>("[data-count]");
+            if (!postId || !btn || !count) return;
+            const likes = await getPostLikes(postId);
+            btn.dataset.likes = String(likes);
+            count.textContent = String(likes);
+          }),
+        );
+      } catch (error) {
+        console.error("No se pudieron cargar los likes", error);
+      }
+    };
+
+    posts.forEach((post) => {
+      const postId = post.dataset.postId;
+      if (postId && localStorage.getItem(`feed-liked:${postId}`) === "1") {
+        setLike(post, true);
+      }
+    });
+    void loadLikeCounts();
 
     root.addEventListener("click", (e) => {
       const btn = (e.target as Element).closest("[data-like]");
       if (!btn) return;
       const post = btn.closest<HTMLElement>("[data-post]")!;
-      setLike(post, !isLiked(post));
+      void likeOnce(post);
     });
 
     // ---------- drag ----------
@@ -284,7 +335,7 @@ function initPhoneFeed() {
             const now = Date.now();
             if (media === lastMedia && now - lastTap < DOUBLE_TAP) {
               const post = media.closest<HTMLElement>("[data-post]")!;
-              setLike(post, true);
+              void likeOnce(post);
               const burst = media.querySelector<HTMLElement>("[data-burst]")!;
               burst.classList.remove("is-on");
               void burst.offsetWidth; // reinicia la animación

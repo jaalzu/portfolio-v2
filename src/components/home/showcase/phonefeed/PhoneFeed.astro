@@ -80,8 +80,10 @@ const HEART =
         >
           <div class="pfeed__track" data-track>
             {posts.map((post, i) => (
-              <article class="pfeed__post" data-post>
-                <div class:list={["pfeed__media", post.isAd && "pfeed__media--ad"]}>
+              <article class="pfeed__post" data-post data-post-id={post.name}>
+                <div
+                  class:list={["pfeed__media", post.isAd && "pfeed__media--ad"]}
+                >
                   {post.isAd ? (
                     <img
                       class="pfeed__ad-logo"
@@ -131,7 +133,12 @@ const HEART =
                   </div>
 
                   {(post.es || post.en) && (
-                    <p class:list={["pfeed__text", post.isAd && "pfeed__text--ad"]}>
+                    <p
+                      class:list={[
+                        "pfeed__text",
+                        post.isAd && "pfeed__text--ad",
+                      ]}
+                    >
                       {post.isAd ? (
                         <a
                           class="pfeed__ad-link"
@@ -141,7 +148,15 @@ const HEART =
                         >
                           <span class="lang-es">{post.es}</span>
                           <span class="lang-en">{post.en}</span>
-                          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                          <svg
+                            viewBox="0 0 24 24"
+                            fill="none"
+                            stroke="currentColor"
+                            stroke-width="2"
+                            stroke-linecap="round"
+                            stroke-linejoin="round"
+                            aria-hidden="true"
+                          >
                             <path d="M7 17L17 7" />
                             <path d="M7 7h10v10" />
                           </svg>
@@ -160,14 +175,14 @@ const HEART =
                       type="button"
                       class="pfeed__like"
                       data-like
-                      data-likes={post.likes}
+                      data-likes="0"
                       aria-pressed="false"
                       aria-label="Like"
                     >
                       <svg viewBox="0 0 24 24" aria-hidden="true">
                         <path d={HEART} />
                       </svg>
-                      <span data-count>{post.likes}</span>
+                      <span data-count>0</span>
                     </button>
                   )}
                 </div>

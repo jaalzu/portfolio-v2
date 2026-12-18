@@ -8,6 +8,7 @@ import Footer from "../components/home/Footer.astro";
 import Hero from "../components/home/Hero.astro";
 import I18nSync from "../components/I18nSync.astro";
 import LinkCard from "../components/home/LinkCard.astro";
+import GithubPanel from "../components/home/GithubPanel.astro";
 import ComponentCard from "../components/home/showcase/ComponentCard.astro";
 import ColorPicker from "../components/home/showcase/colorpicker/ColorPicker.tsx";
 import FortuneCookie from "../components/home/showcase/cookie/FortuneCookie.astro";
@@ -184,6 +185,10 @@ const formattedUpdate =
             <span class="commit-strip__value">{formattedUpdate}</span>
           </div>
         </div>
+
+        <ComponentCard size="full" class="github-card">
+          <GithubPanel />
+        </ComponentCard>
       </div>
     </Section>
   </main>
@@ -232,6 +237,10 @@ const formattedUpdate =
     margin-inline: auto;
     margin-bottom: 3rem;
   }
+
+  .github-card :global(.github-panel) { width: 100%; height: auto; margin: 0; box-shadow: none; }
+  :global(.github-card) { height: auto !important; min-height: 0; align-self: start; }
+  :global(.github-card) { margin-top: calc(var(--space-2) * -1 - 3px); }
   .projects-grid {
     display: grid;
     grid-template-columns: minmax(0, 1fr);
@@ -347,6 +356,7 @@ const formattedUpdate =
     background: var(--color-surface-2);
     border: 1px solid var(--color-border-softer);
     border-radius: var(--radius-base);
+    box-shadow: var(--shadow-card);
     font-family: var(--font-family-mono);
     font-size: var(--text-xs);
     color: var(--color-text-muted);

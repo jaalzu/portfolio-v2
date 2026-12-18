@@ -36,9 +36,8 @@ import AsciiLogo from "../ui/AsciiLogo.astro";
     right: 0;
     z-index: 50;
     width: 100%;
-    padding: calc(var(--space-4) - 4px)
-      max(0px, calc((100% - var(--content-max-width)) / 2))
-      var(--space-4);
+    min-height: 42px;
+    padding: 4px max(0px, calc((100% - var(--content-max-width)) / 2));
     display: flex;
     justify-content: space-between;
     align-items: center;
@@ -49,7 +48,7 @@ import AsciiLogo from "../ui/AsciiLogo.astro";
 
     /* Difuminado inferior:
        offset-x | offset-y | blur-radius | spread-radius | color */
-    box-shadow: 0 12px 24px 8px var(--color-surface-1);
+    box-shadow: 0 5px 10px 3px var(--color-surface-1);
   }
 
   @media (max-width: 768px) {
