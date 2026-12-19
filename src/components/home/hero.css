@@ -30,138 +30,13 @@ html.no-home-intro .reveal {
   }
 }
 
-/* ---- barra superior ---- */
-.top-bar {
-  position: fixed;
-  top: 0;
-  left: 0;
-  right: 0;
-  z-index: 50;
-  width: 100%;
-  padding: calc(var(--space-4) - 4px) max(0px, calc((100% - var(--content-max-width)) / 2))
-    var(--space-4);
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  gap: var(--space-2);
-  background: var(--color-surface-1);
-  box-shadow: 0 12px 24px 8px var(--color-surface-1);
-}
-
-@media (max-width: 768px) {
-  .top-bar {
-    padding-inline: calc(var(--space-4) + var(--space-1));
-  }
-}
-
-.top-bar .hero-identity__name {
-  margin: 0;
-  display: flex;
-  align-items: center;
-  transform: translateY(-1px);
-}
-
-.top-bar .name-tooltip {
-  display: flex;
-  align-items: center;
-}
-
 .hero {
   padding-top: var(--space-24);
-}
-
-.top-bar__actions {
-  display: flex;
-  align-items: center;
-  gap: var(--space-2);
-}
-
-.top-bar__lang-debug {
-  border: 0;
-  background: none;
-  padding: 2px 4px;
-  font-family: var(--font-family-mono);
-  font-size: 10px;
-  color: var(--color-text-muted);
-  opacity: 0.25;
-  cursor: pointer;
-  transition: opacity var(--transition-fast);
-}
-.top-bar__lang-debug:hover {
-  opacity: 0.85;
-}
-
-.hero-identity__name {
-  margin: 0;
-  display: flex;
-  align-items: center;
-  min-height: 42px;
-  padding-top: 2px;
-  font-size: var(--text-md);
-  font-weight: var(--font-weight-semibold);
-  color: var(--color-text-heading);
-  line-height: var(--leading-tight);
-}
-
-.name-tooltip {
-  position: relative;
-  top: 3px;
-  font-size: 0.9em;
-  color: inherit;
-  text-decoration: none;
-}
-
-.name-tooltip:focus {
-  outline: none;
-}
-.name-tooltip:focus-visible {
-  outline: var(--focus-ring-width) solid var(--color-focus);
-  outline-offset: var(--focus-ring-offset);
 }
 
 /* ---- hero ---- */
 .hero {
   position: relative;
-}
-
-/* Capa fija: los glows quedan anclados al viewport, así al scrollear
-   se mantienen como parte del fondo. El track replica el ancho y el
-   centrado de .page para que el glow siga justo detrás del h1. */
-.hero__glows {
-  position: fixed;
-  inset: 0;
-  z-index: -1;
-  display: flex;
-  justify-content: center;
-  pointer-events: none;
-}
-
-.hero__glows-track {
-  position: relative;
-  width: 100%;
-  max-width: var(--content-max-width);
-}
-
-/* top = padding de la sección + barra superior + los 60px originales
-   desde el borde del hero (queda detrás del h1). Un solo glow, centrado
-   y más ancho para que se expanda hacia los lados. */
-.glow {
-  position: absolute;
-  width: min(900px, 120vw);
-  height: 340px;
-  top: calc(var(--space-2) + 1rem + 42px + var(--space-20) + 140px);
-  left: 50%;
-  right: auto;
-  transform: translateX(-50%);
-  background: radial-gradient(
-    ellipse at center,
-    var(--color-text) 0%,
-    transparent 68%
-  );
-  opacity: 0.05;
-  filter: blur(30px);
-  border-radius: 50%;
-  pointer-events: none;
 }
 
 .hero__title {
@@ -386,27 +261,22 @@ html.no-home-intro .reveal {
   margin-left: -2px;
 }
 
-/* Mismo fondo que su card contenedora, con un poco más de alto */
 .magnet-btn.hero__cta {
-  padding-block: 0.7rem;
-  border: 1px solid
-    color-mix(in oklch, var(--color-text-heading) 45%, transparent);
-  background-color: var(--color-surface-2);
-}
-
-.magnet-btn.hero__cta .magnet-btn__arrow {
-  width: 15px;
-  height: 15px;
-  translate: 0 1px;
+  padding: 8px 16px;
+  border: 0;
+  border-radius: var(--radius-full);
+  background-color: var(--color-surface-3);
 }
 
 .magnet-btn.hero__cta:hover,
 .magnet-btn.hero__cta:focus-visible {
-  background-color: var(--color-surface-2);
+  background-color: var(--color-surface-3);
 }
 
-:root[data-tint]:not([data-theme="light"]) .magnet-btn.hero__cta {
-  background-color: var(--color-surface-1);
+.magnet-btn.hero__cta .magnet-btn__arrow {
+  width: 16px;
+  height: 16px;
+  translate: 0 0;
 }
 
 /* ---- hero card: mismo sistema que link-card / showcase ----
@@ -444,26 +314,12 @@ html.no-home-intro .reveal {
 }
 
 @media (max-width: 768px) {
-  .top-bar {
-    margin-bottom: var(--space-12);
-  }
   .hero__title {
     font-size: 2.15rem;
     line-height: calc(1.1em + 5px);
   }
   .hero-card {
     margin-top: 6.5rem !important;
-  }
-  /* el track ocupa todo el ancho: compensamos el padding de .page */
-  .glow {
-    width: min(640px, 130vw);
-    height: 280px;
-    top: calc(
-      var(--space-2) + 1rem + var(--space-8) + 42px + var(--space-12) + 60px
-    );
-    left: 50%;
-    right: auto;
-    transform: translateX(-50%);
   }
 }
 

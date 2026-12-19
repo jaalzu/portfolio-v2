@@ -112,9 +112,16 @@ const { title, description = "Portfolio javalzu" } = Astro.props;
           apply(e.newDocument.documentElement);
           // Mantener el tinte al navegar dentro de la sesión (sin recargar),
           // sin persistirlo: al recargar se pierde igual.
-          const tint = document.documentElement.dataset.tint;
-          if (tint === "r" || tint === "g" || tint === "b")
-            e.newDocument.documentElement.dataset.tint = tint;
+          const root = document.documentElement;
+          const newRoot = e.newDocument.documentElement;
+          const tint = root.dataset.tint;
+          if (tint) {
+            newRoot.dataset.tint = tint;
+            ["--h", "--tl", "--tc"].forEach((prop) => {
+              const value = root.style.getPropertyValue(prop);
+              if (value) newRoot.style.setProperty(prop, value);
+            });
+          }
         });
       })();
     </script>

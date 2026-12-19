@@ -143,20 +143,9 @@
 }
 
 .github-panel__follow {
-  min-width: 70px;
   margin-left: auto;
-  padding: 6px 14px;
-  border: 1px solid var(--color-border);
-  border-radius: 6px;
-  font-size: 13px;
-  line-height: 18px;
-  text-align: center;
   position: relative;
   top: 1px;
-}
-
-:root[data-tint] .github-panel__follow {
-  border-color: color-mix(in srgb, var(--color-primary) 35%, transparent);
 }
 
 @media (max-width: 600px) {

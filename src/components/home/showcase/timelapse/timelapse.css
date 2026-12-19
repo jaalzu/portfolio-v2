@@ -5,14 +5,14 @@
 }
 
 .last-update {
-  --lcd-on: #3ddc65;
-  --lcd-off: color-mix(in srgb, var(--lcd-on) 14%, transparent);
+  --lcd-on: var(--color-text-heading);
 
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: var(--space-3);
-  padding: var(--space-2) var(--space-3);
+  gap: calc(var(--space-3) - 1px);
+  margin-top: 2px;
+  padding: calc(var(--space-2) + 1px) var(--space-3);
   color: var(--color-text-muted);
   background: var(--color-surface-2);
   border: 1px solid var(--color-border-softer);
@@ -37,7 +37,7 @@
 .last-update__timer {
   display: inline-flex;
   align-items: baseline;
-  gap: 6px;
+  gap: 5px;
   color: var(--lcd-on);
 }
 
@@ -50,7 +50,6 @@
 
 .num {
   position: relative;
-  isolation: isolate;
   font-family: "Digital Numbers", var(--font-family-mono);
   font-size: clamp(0.8rem, 1.7vw, 1rem);
   letter-spacing: 0.06em;
@@ -60,17 +59,6 @@
   color: var(--lcd-on);
 }
 
-/* segmentos apagados, detrás */
-.num::before {
-  content: attr(data-ghost);
-  position: absolute;
-  top: 0;
-  left: 0;
-  z-index: -1;
-  color: var(--lcd-off);
-  white-space: nowrap;
-}
-
 /* unidades: mono, minúscula, legibles */
 .unit-group i {
   font-style: normal;
@@ -78,7 +66,7 @@
   font-size: 12px;
   line-height: 1;
   text-transform: lowercase;
-  color: color-mix(in srgb, var(--lcd-on) 70%, var(--color-text-muted));
+  color: color-mix(in srgb, var(--lcd-on) 60%, var(--color-text-muted));
 }
 
 .sep {
@@ -86,6 +74,7 @@
   align-self: stretch;
   width: 3px;
   flex-shrink: 0;
+  opacity: 0.8;
 }
 
 .sep::before,
@@ -104,11 +93,11 @@
 
 @media (max-width: 560px) {
   .last-update {
-    padding: var(--space-2);
+    padding: calc(var(--space-2) + 1px) var(--space-2);
     gap: var(--space-2);
   }
   .last-update__timer {
-    gap: 4px;
+    gap: 3px;
   }
   .num {
     font-size: 0.75rem;

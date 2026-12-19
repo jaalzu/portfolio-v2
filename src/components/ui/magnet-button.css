@@ -24,6 +24,18 @@
   background-color: var(--color-surface-3);
 }
 
+/* Estilo de botón de GitHub (ej. Follow): pill, compacto y sin borde */
+.magnet-btn--github {
+  min-width: 70px;
+  padding: 6px 14px;
+  border: 0;
+  border-radius: var(--radius-full);
+  background-color: var(--color-surface-3);
+  font-size: 13px;
+  line-height: 18px;
+  text-align: center;
+}
+
 .magnet-btn__arrow {
   width: 13px;
   height: 13px;

@@ -36,25 +36,7 @@ const copy = {
 
 <TopNav />
 
-<script>
-  import { applyLangToRoot, persistLang, rootLang, type Lang } from "../../lib/lang";
-
-  document.querySelectorAll<HTMLButtonElement>("[data-lang-debug]").forEach((btn) => {
-    btn.addEventListener("click", () => {
-      const next: Lang = rootLang() === "es" ? "en" : "es";
-      applyLangToRoot(next);
-      persistLang(next);
-      document.dispatchEvent(new CustomEvent("langchange", { detail: { lang: next } }));
-    });
-  });
-</script>
-
 <div class="hero">
-  <div class="hero__glows" aria-hidden="true">
-    <div class="hero__glows-track">
-      <span class="glow"></span>
-    </div>
-  </div>
   <h1 class="hero__title reveal reveal--after" style="--i: 1">
     <span class="lang-es">
       <span class="hero__title-static">{copy.es.titleLead}</span>{" "}
