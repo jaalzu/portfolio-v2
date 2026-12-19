@@ -1,5 +1,6 @@
 // dot-field.ts
-// Campo de dots reactivo (hover + click + arrastre) con look "en construcción".
+// Campo de dots reactivo (hover + click + arrastre), variante "Desfasado":
+// cada columna cambia a saltos, en su propio momento.
 // Lee el color de `--color-primary` desde CSS (ver dot-field.css).
 
 type Ripple = { x: number; y: number; t: number; amp: number; life?: number };
@@ -26,6 +27,10 @@ export interface DotFieldOptions {
   radius?: number;
   /** Zona invisible alrededor del campo donde el hover ya empieza a entrar. */
   margin?: number;
+  /** Cuadros por segundo del cambio a saltos. Más alto = más dinámico. */
+  fps?: number;
+  /** true: las ondas del click se dibujan como una capa encima y no mueven los dots de fondo. */
+  overlay?: boolean;
 }
 
 export function initDotField(
@@ -39,6 +44,11 @@ export function initDotField(
   const cell = Number(root.dataset.cell) || opts.cell || 8;
   const R = Number(root.dataset.radius) || opts.radius || 70;
   const margin = Number(root.dataset.margin) || opts.margin || 56;
+  const fps = Number(root.dataset.fps) || opts.fps || 10;
+  const overlay =
+    root.dataset.overlay != null
+      ? root.dataset.overlay === "true"
+      : (opts.overlay ?? false);
   const reduceMotion = matchMedia("(prefers-reduced-motion: reduce)").matches;
 
   let W = 0;
@@ -51,21 +61,21 @@ export function initDotField(
 
   // cursor suavizado + intensidad que entra/sale con ease
   const mouse = { x: 0, y: 0, tx: 0, ty: 0 };
-  let strength = 0; // intensidad actual (0..1), se acerca sola a `target`
-  let target = 0; // intensidad objetivo según la distancia al campo
-  let armed = true; // una "entrada" por visita
+  let strength = 0;
+  let target = 0;
+  let armed = true;
   let lastEntry = -10;
   let hasPos = false;
   const ripples: Ripple[] = [];
 
   // presionar + arrastrar
   let pressed = false;
-  let press = 0; // 0..1 con ease
+  let press = 0;
   const lastTrail: Pt = { x: 0, y: 0 };
 
   // mantener apretado: todos los dots se juntan en el cursor; al soltar, explotan
   let pressT = 0;
-  let gather = 0; // 0..1: cuánto se juntaron
+  let gather = 0;
   const blast = { on: false, t0: 0, g0: 0, cx: 0, cy: 0 };
 
   const readColor = () => {
@@ -91,12 +101,11 @@ export function initDotField(
 
   const onMove = (e: PointerEvent) => {
     const r = canvas.getBoundingClientRect();
-    // distancia del cursor al rectángulo (0 si está adentro)
     const ox = Math.max(r.left - e.clientX, 0, e.clientX - r.right);
     const oy = Math.max(r.top - e.clientY, 0, e.clientY - r.bottom);
     const d = Math.hypot(ox, oy);
     const k = Math.max(0, 1 - d / margin);
-    target = k * k * (3 - 2 * k); // smoothstep
+    target = k * k * (3 - 2 * k);
 
     mouse.tx = e.clientX - r.left;
     mouse.ty = e.clientY - r.top;
@@ -108,7 +117,6 @@ export function initDotField(
 
     const now = performance.now() / 1000;
 
-    // arrastrando: va dejando ondas cortas a su paso
     if (pressed) {
       const dd = Math.hypot(mouse.tx - lastTrail.x, mouse.ty - lastTrail.y);
       if (dd > 18) {
@@ -171,7 +179,6 @@ export function initDotField(
       e.type !== "pointercancel" &&
       gather > 0.12
     ) {
-      // soltar tras mantener apretado: pum, explotan
       const now = performance.now() / 1000;
       blast.on = true;
       blast.t0 = now;
@@ -182,19 +189,16 @@ export function initDotField(
       gather = 0;
     }
     pressed = false;
-    // en touch no hay hover: al soltar, el efecto se va solo
     if (e.pointerType !== "mouse") onLeaveWindow();
   };
 
   function draw(t: number) {
     if (!ctx) return;
 
-    // easing de entrada/salida: nada aparece de golpe
     strength += (target - strength) * 0.07;
     if (Math.abs(target - strength) < 0.001) strength = target;
     press += ((pressed ? 1 : 0) - press) * 0.15;
     if (Math.abs((pressed ? 1 : 0) - press) < 0.001) press = pressed ? 1 : 0;
-    // se va juntando de a poco mientras se mantiene apretado
     gather =
       pressed && !reduceMotion ? smooth(clamp01((t - pressT - 0.12) / 1.2)) : 0;
     mouse.x += (mouse.tx - mouse.x) * 0.12;
@@ -213,31 +217,35 @@ export function initDotField(
     const rows = Math.floor(H / cell);
     const ox = (W - cols * cell) / 2 + cell / 2;
     const oy = (H - rows * cell) / 2 + cell / 2;
-    const flick = Math.floor(t * 5);
     const sources: { x: number; y: number; k: number; p: number }[] = [];
     if (strength > 0.005)
       sources.push({ x: mouse.x, y: mouse.y, k: strength, p: press });
 
     for (let i = 0; i < cols; i++) {
-      const fx = i / cols;
-      // se deshace hacia la derecha
-      const fade = Math.min(1, fx * 6 + 0.35) * Math.pow(1 - fx, 0.6);
+      // Desfasado: cada columna tiene su propio reloj (corrido hasta 1 s)
+      // y cambia a `fps` cuadros por segundo.
+      const T = Math.floor((t + hash(i, 0, 1)) * fps) / fps;
 
       for (let j = 0; j < rows; j++) {
         const x = ox + i * cell;
         const y = oy + j * cell;
-        const v = noise(i * 0.9, j * 1.3, t * 1.1) * 0.5 + 0.5;
+        const v = noise(i * 0.9, j * 1.3, T * 0.7) * 0.5 + 0.5;
+        const l = Math.floor(v * 3.99) / 3; // 4 niveles: 0, 1/3, 2/3, 1
 
-        let s = Math.max(0.8, (v - 0.1) * cell * 0.5);
-        // base bien visible
-        let a = (0.5 + 0.5 * v) * (fade + 0.3);
+        let s = 0.8 + l * cell * 0.4;
+        let a = 0.2 + 0.7 * l;
 
         let dx = 0;
         let dy = 0;
 
-        const h9 = hash(i, j, 9); // cada dot tiene su propio ritmo
+        // capa de ondas encima (solo si overlay): no toca los dots de fondo
+        let os = 0;
+        let oa = 0;
+        let odx = 0;
+        let ody = 0;
+
+        const h9 = hash(i, j, 9);
         if (gather > 0.001) {
-          // todos tiran hacia el cursor y se amontonan
           const gi = clamp01(gather * 1.25 - h9 * 0.25);
           dx += (mouse.x - x) * gi * 0.94 + (Math.random() - 0.5) * gi * 2.2;
           dy += (mouse.y - y) * gi * 0.94 + (Math.random() - 0.5) * gi * 2.2;
@@ -245,7 +253,6 @@ export function initDotField(
           a += gi * 0.15;
         }
         if (blast.on) {
-          // explosión: salen disparados, se pasan de su lugar y vuelven
           const age = t - blast.t0;
           const tau = age * (0.85 + 0.3 * h9);
           const g0i = clamp01(blast.g0 * 1.25 - h9 * 0.25);
@@ -260,19 +267,17 @@ export function initDotField(
           const mx = x - src.x;
           const my = y - src.y;
           const d = Math.hypot(mx, my);
-          const Re = R * (1 + 0.35 * src.p); // al presionar, abarca más
+          const Re = R * (1 + 0.35 * src.p);
           if (d < Re) {
             const k = Math.pow(1 - d / Re, 2) * src.k;
             s += k * (2 + 2.5 * src.p);
             a += k * (0.28 + 0.3 * src.p);
             const n = d || 1;
-            // hover: empuja. Presionado: atrae hacia el cursor (sin pasarse)
             let amt = k * 5 * (1 - 2.2 * src.p);
             if (amt < 0) amt = Math.max(amt, -d * 0.85);
             dx += (mx / n) * amt;
             dy += (my / n) * amt;
             if (src.p > 0.01) {
-              // temblor al apretar
               dx += (Math.random() - 0.5) * k * src.p * 2.5;
               dy += (Math.random() - 0.5) * k * src.p * 2.5;
             }
@@ -288,28 +293,48 @@ export function initDotField(
           const q = (d - age * 220) / 18;
           const wv = Math.exp(-q * q) * Math.max(0, 1 - age / life) * r.amp;
           if (wv > 0.01) {
-            s += wv * 4;
-            a += wv;
             const n = d || 1;
-            dx += (rx / n) * wv * 6;
-            dy += (ry / n) * wv * 6;
+            if (overlay) {
+              os += wv * 4;
+              oa += wv;
+              odx += (rx / n) * wv * 6;
+              ody += (ry / n) * wv * 6;
+            } else {
+              s += wv * 4;
+              a += wv;
+              dx += (rx / n) * wv * 6;
+              dy += (ry / n) * wv * 6;
+            }
           }
         }
 
         a = Math.min(1, a);
-        if (a < 0.03) continue;
-
-        ctx.globalAlpha = a;
-        ctx.beginPath();
-        ctx.arc(x + dx, y + dy, Math.max(0.45, s / 2), 0, Math.PI * 2);
-        ctx.fill();
+        if (a >= 0.03) {
+          ctx.globalAlpha = a;
+          ctx.beginPath();
+          ctx.arc(x + dx, y + dy, Math.max(0.45, s / 2), 0, Math.PI * 2);
+          ctx.fill();
+        }
+        if (oa > 0.03) {
+          // dot extra encima, en su lugar de la grilla
+          ctx.globalAlpha = Math.min(1, oa);
+          ctx.beginPath();
+          ctx.arc(
+            x + odx,
+            y + ody,
+            Math.max(0.6, (1.6 + os) / 2),
+            0,
+            Math.PI * 2,
+          );
+          ctx.fill();
+        }
       }
     }
   }
 
   const loop = (ms: number) => {
     if (visible) {
-      if (++frameCount % 30 === 0) readColor(); // sigue cambios de tema
+      if (++frameCount % 30 === 0) readColor();
       draw(ms / 1000);
     }
     raf = requestAnimationFrame(loop);
@@ -322,7 +347,6 @@ export function initDotField(
   });
   io.observe(canvas);
 
-  // se escucha en document: así el hover "viene de antes" de tocar el campo
   document.addEventListener("pointermove", onMove, { passive: true });
   document.addEventListener("pointerdown", onDown, { passive: true });
   document.addEventListener("pointerup", onUp, { passive: true });
@@ -336,6 +360,7 @@ export function initDotField(
     cancelAnimationFrame(raf);
     ro.disconnect();
     io.disconnect();
+    mo.disconnect();
     document.removeEventListener("pointermove", onMove);
     document.removeEventListener("pointerdown", onDown);
     document.removeEventListener("pointerup", onUp);

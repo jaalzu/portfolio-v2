@@ -1,0 +1,23 @@
+---
+import MagnetButton from "../../../ui/MagnetButton.astro";
+import "./github-panel.css";
+---
+
+<section class="github-panel" data-github-panel aria-labelledby="github-panel-title">
+  <div class="github-panel__activity">
+    <div class="github-panel__months" data-github-months></div>
+    <div class="github-panel__graph" data-github-graph aria-label="Contribuciones de GitHub"></div>
+  </div>
+  <div class="github-panel__profile">
+    <img data-github-avatar src="https://github.com/jaalzu.png?size=96" alt="" />
+    <div class="github-panel__identity">
+      <a id="github-panel-title" href="https://github.com/jaalzu" target="_blank" rel="noopener noreferrer">jaalzu</a>
+      <span data-github-recent>always in motion</span>
+    </div>
+    <MagnetButton class="github-panel__follow" href="https://github.com/jaalzu" target="_blank" rel="noopener noreferrer">Follow</MagnetButton>
+  </div>
+</section>
+
+<script>
+  import "./github-panel.ts";
+</script>

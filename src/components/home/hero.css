@@ -448,7 +448,7 @@ html.no-home-intro .reveal {
     margin-bottom: var(--space-12);
   }
   .hero__title {
-    font-size: 1.65rem;
+    font-size: 2.15rem;
     line-height: calc(1.1em + 5px);
   }
   .hero-card {
@@ -464,5 +464,12 @@ html.no-home-intro .reveal {
     left: 50%;
     right: auto;
     transform: translateX(-50%);
+  }
+}
+
+/* Tablet: un poco más de presencia que en mobile. */
+@media (min-width: 561px) and (max-width: 1024px) {
+  .hero__title {
+    font-size: 2.5rem;
   }
 }
