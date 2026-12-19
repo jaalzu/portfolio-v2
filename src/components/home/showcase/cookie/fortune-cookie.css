@@ -25,14 +25,33 @@
 /* Textura real del papel y la serif del mensaje. */
 .fortune .paper {
   background-image:
-    linear-gradient(90deg, oklch(0 0 0 / 0.1), transparent 6%, transparent 94%, oklch(0 0 0 / 0.1)),
+    linear-gradient(
+      90deg,
+      oklch(0 0 0 / 0.1),
+      transparent 6%,
+      transparent 94%,
+      oklch(0 0 0 / 0.1)
+    ),
     url("/paper-texture.jpg");
-  background-size: 100% 100%, 220px 220px;
+  background-size:
+    100% 100%,
+    220px 220px;
   font-family: "Newsreader", Georgia, serif;
   font-weight: 500;
   font-size: calc(clamp(0.68rem, 3.5cqw, 0.84rem) + 1px);
 }
-
+/* color base (sin rgb system): galleta dorada */
+.fortune[data-ck="color"] {
+  --ck-fill: oklch(0.82 0.12 80);
+  --ck-lip: oklch(0.75 0.13 75);
+  --ck-line: oklch(0.5 0.09 60);
+  --ck-rim: oklch(0.6 0.11 65);
+  --ck-cut: oklch(0.9 0.08 85);
+  --ck-shade: oklch(0.6 0.11 65 / 0.4);
+  --ck-hl: oklch(0.95 0.06 90);
+  --ck-hatch: transparent;
+  --ck-crack: var(--ck-line);
+}
 /* En RGB oscuro la cookie no hereda el fondo oscuro/tintado del resto. */
 :root[data-tint]:not([data-theme="light"]) .fortune .paper {
   --ck-paper: #e9dfc8;
@@ -86,11 +105,7 @@
 /* tint: el papel usa el fondo del contenedor y el texto se tiñe */
 :root[data-tint] .fortune {
   --ck-paper: var(--ck-bg);
-  --ck-paper-ink: color-mix(
-    in oklch,
-    var(--color-primary) 80%,
-    oklch(0.2 0 0)
-  );
+  --ck-paper-ink: color-mix(in oklch, var(--color-primary) 80%, oklch(0.2 0 0));
   --pp-shadow:
     0 1px 3px color-mix(in oklch, var(--color-primary) 28%, transparent),
     0 0 1px color-mix(in oklch, var(--color-primary) 35%, transparent);
@@ -319,14 +334,18 @@
   background-color: var(--ck-paper);
   /* curvatura en los extremos + textura de papel (grano fino + fibras apenas insinuadas).
      background-color suelto: el shorthand borraría las texturas */
-  background-image: linear-gradient(
-    90deg,
-    oklch(0 0 0 / 0.1),
-    transparent 6%,
-    transparent 94%,
-    oklch(0 0 0 / 0.1)
-  ), url("/paper-texture.jpg");
-  background-size: 100% 100%, 220px 220px;
+  background-image:
+    linear-gradient(
+      90deg,
+      oklch(0 0 0 / 0.1),
+      transparent 6%,
+      transparent 94%,
+      oklch(0 0 0 / 0.1)
+    ),
+    url("/paper-texture.jpg");
+  background-size:
+    100% 100%,
+    220px 220px;
 
   color: var(--ck-paper-ink);
   border: 0;
@@ -356,7 +375,19 @@
   transform: translate(-50%, -100%) rotate(-1.5deg);
   transition-delay: 0.14s;
 }
-
+.fortune .tex {
+  opacity: 1;
+  mix-blend-mode: normal;
+  pointer-events: none;
+}
+:root[data-tint] .fortune .tex {
+  mix-blend-mode: multiply;
+  opacity: 0.7;
+}
+/* en blanco y negro no hace falta */
+.fortune[data-ck="bw"] .tex {
+  display: none;
+}
 @media (prefers-reduced-motion: reduce) {
   .fortune *,
   .fortune *::before {
@@ -365,4 +396,12 @@
     animation-duration: 0.01ms !important;
     animation-delay: 0s !important;
   }
+}
+/* RGB: fuera la sombra de abajo, el resto igual */
+.fortune[data-ck="color"] .shade,
+.fortune[data-ck="color"] .hatch {
+  display: none;
+}
+.fortune .half-r {
+  translate: -1px;
 }

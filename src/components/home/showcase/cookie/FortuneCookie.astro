@@ -75,6 +75,16 @@ const { mode = "bw", fortunes = defaults } = Astro.props;
 
       <button type="button" class="cookie-btn" aria-label="Romper la galleta">
         <svg viewBox="-37 4 363 213" aria-hidden="true" focusable="false">
+          <!-- recortes para la textura (la forma de cada mitad) -->
+          <defs>
+            <clipPath id="ck-clip-l">
+              <use href="#ck-path-l"></use>
+            </clipPath>
+            <clipPath id="ck-clip-r">
+              <use href="#ck-path-r"></use>
+            </clipPath>
+          </defs>
+
           <g class="cookie">
             <!-- cuerpo: interior oscuro (tapado por el ala), papelito, labio y lóbulo -->
             <g class="half half-l">
@@ -85,11 +95,7 @@ const { mode = "bw", fortunes = defaults } = Astro.props;
               <g class="tip">
                 <path
                   class="tip-fill"
-                  d="M 138 193 C 124 189 104 188 82 192 L 84 199 C 106 196 124 198 140 199.5 Z"
-                ></path>
-                <path
-                  class="tip-txt"
-                  d="M 92 195.5 C 104 193 118 193.5 130 196"
+                  d="M 138 186 C 124 182 104 181 82 185 L 84 199 C 106 196 124 198 140 199.5 Z"
                 ></path>
               </g>
               <path
@@ -103,9 +109,21 @@ const { mode = "bw", fortunes = defaults } = Astro.props;
                 d="M 136 80 C 122 78 98 90 85 112 C 76 130 82 152 100 168 C 114 180 132 190 148 196 "
               ></path>
               <path
+                id="ck-path-l"
                 class="fill fill-l"
                 d="M 136 80 C 122 78 98 90 85 112 C 76 130 82 152 100 168 C 114 180 132 190 148 196 C 148.7 183.4 148.2 171 145.3 158.8 L 145.1 156.3 L 145 153.9 L 144.8 151.4 L 144.6 149 L 144.3 146.6 L 144.1 144.1 L 143.9 141.7 L 143.6 139.3 L 143.4 136.9 L 143.1 134.5 L 142.8 132.1 L 142.5 129.7 L 142.2 127.3 L 141.9 124.9 L 141.6 122.5 L 141.4 120.1 L 141.1 117.7 L 140.8 115.4 L 140.5 113 L 140.2 110.7 L 139.9 108.3 L 139.6 106 L 139.3 103.6 L 139 101.3 L 138.8 99 L 138.5 96.6 L 138.2 94.3 L 138 92 L 141 88 L 137 85 L 140 82 L 136 80 Z"
               ></path>
+              <!-- textura (mitad izquierda) -->
+              <image
+                class="tex"
+                href="/fortunecookie.png"
+                x="72"
+                y="62"
+                width="157"
+                height="157"
+                clip-path="url(#ck-clip-l)"
+                preserveAspectRatio="none"
+              />
               <path
                 class="shade"
                 d="M 85 112 C 76 130 82 152 100 168 C 114 180 132 190 148 196 L 148 187 C 134 183 120 175 108 165 C 94 151 88 132 92 114 Z"
@@ -145,9 +163,21 @@ const { mode = "bw", fortunes = defaults } = Astro.props;
                 d="M 148.7 158.4 C 165 164 190 172 211 172 C 210 158 202 142 192 124"
               ></path>
               <path
+                id="ck-path-r"
                 class="fill fill-r"
                 d="M 136 80 L 140 82 L 137 85 L 141 88 L 138 92 L 138.3 94.3 L 138.7 96.6 L 139 98.9 L 139.4 101.2 L 139.8 103.6 L 140.1 105.9 L 140.5 108.2 L 140.9 110.5 L 141.3 112.9 L 141.8 115.2 L 142.2 117.6 L 142.6 119.9 L 143 122.3 L 143.4 124.7 L 143.9 127 L 144.3 129.4 L 144.7 131.8 L 145.1 134.2 L 145.5 136.6 L 145.9 139 L 146.3 141.4 L 146.7 143.8 L 147 146.2 L 147.4 148.7 L 147.7 151.1 L 148.1 153.5 L 148.4 156 L 148.7 158.4 L 148.7 158.4 C 165 164 190 172 211 172 C 210 158 202 142 192 124 C 176 96 152 80 136 80 Z"
               ></path>
+              <!-- textura (ala derecha) -->
+              <image
+                class="tex"
+                href="/fortunecookie.png"
+                x="72"
+                y="62"
+                width="157"
+                height="157"
+                clip-path="url(#ck-clip-r)"
+                preserveAspectRatio="none"
+              />
               <path
                 class="shade"
                 d="M 211 172 C 190 172 165 164 147 158.6 L 147 153 C 166 158 190 166 211 166 Z M 192 124 C 202 142 210 158 211 172 L 204 171 C 203 157 197 143 188 128 Z"

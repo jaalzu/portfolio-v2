@@ -1,39 +1,96 @@
 ---
 import "./timelapse.css";
+
+interface Props {
+  updatedAt?: string;
+}
+
+const { updatedAt = new Date().toISOString() } = Astro.props;
+const updatedMs = new Date(updatedAt).getTime();
+const elapsed = Number.isFinite(updatedMs)
+  ? Math.max(0, Math.floor((Date.now() - updatedMs) / 1000))
+  : 0;
+const hours = Math.floor(elapsed / 3600);
+const minutes = Math.floor((elapsed % 3600) / 60);
+const seconds = elapsed % 60;
+const pad = (value: number) => String(value).padStart(2, "0");
 ---
 
-<div class="last-update" data-last-update>
+<div class="last-update" data-last-update data-updated-at={updatedAt}>
   <span class="last-update__label">last update</span>
   <span
     class="last-update__timer"
-    aria-label="123 days 4 hours 22 minutes 8 seconds ago"
+    aria-label={`${hours} hours ${minutes} minutes ${seconds} seconds ago`}
   >
     <span class="unit-group">
-      <span class="num" data-ghost="888">
-        123
-      </span>
-      <i>d</i>
-    </span>
-    <span class="sep" aria-hidden="true"></span>
-    <span class="unit-group">
-      <span class="num" data-ghost="88">
-        04
+      <span class="num">
+        {pad(hours)}
       </span>
       <i>h</i>
     </span>
     <span class="sep" aria-hidden="true"></span>
     <span class="unit-group">
-      <span class="num" data-ghost="88">
-        22
+      <span class="num">
+        {pad(minutes)}
       </span>
       <i>m</i>
     </span>
     <span class="sep" aria-hidden="true"></span>
     <span class="unit-group">
-      <span class="num" data-ghost="88">
-        08
+      <span class="num">
+        {pad(seconds)}
       </span>
       <i>s</i>
     </span>
   </span>
 </div>
+
+<script>
+  let timer: number | undefined;
+
+  const pad = (value: number) => String(value).padStart(2, "0");
+
+  const stopTimeLapse = () => {
+    if (timer !== undefined) {
+      window.clearInterval(timer);
+      timer = undefined;
+    }
+  };
+
+  const initTimeLapse = () => {
+    stopTimeLapse();
+
+    const root = document.querySelector<HTMLElement>("[data-last-update]");
+    if (!root) return;
+
+    const updatedAt = new Date(root.dataset.updatedAt ?? "").getTime();
+    if (!Number.isFinite(updatedAt)) return;
+
+    const nums = Array.from(root.querySelectorAll<HTMLElement>(".num"));
+    const timerEl = root.querySelector<HTMLElement>(".last-update__timer");
+    if (nums.length < 3) return;
+
+    const update = () => {
+      const total = Math.max(0, Math.floor((Date.now() - updatedAt) / 1000));
+      const hours = Math.floor(total / 3600);
+      const minutes = Math.floor((total % 3600) / 60);
+      const seconds = total % 60;
+      const values = [pad(hours), pad(minutes), pad(seconds)];
+
+      values.forEach((value, index) => {
+        nums[index].textContent = value;
+      });
+
+      timerEl?.setAttribute(
+        "aria-label",
+        `${hours} hours ${minutes} minutes ${seconds} seconds ago`,
+      );
+    };
+
+    update();
+    timer = window.setInterval(update, 1000);
+  };
+
+  document.addEventListener("astro:page-load", initTimeLapse);
+  document.addEventListener("astro:before-swap", stopTimeLapse);
+</script>

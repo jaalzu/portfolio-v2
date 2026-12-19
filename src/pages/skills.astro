@@ -2,7 +2,7 @@
 import BaseLayout from "../layouts/BaseLayout.astro";
 import Section from "../components/ui/Section.astro";
 import BackLink from "../components/ui/BackLink.astro";
-import TopBar from "../components/ui/TopBar.astro";
+import TopNav from "../components/home/TopNav.astro";
 import GithubIcon from "../components/icons/GithubIcon.astro";
 import CopyCommand from "../components/skills/CopyCommand.astro";
 import SkillSection from "../components/skills/SkillSection.astro";
@@ -57,9 +57,9 @@ const copy = {
 
 <BaseLayout title="Skills — Javier Alzú">
   <I18nSync />
+  <TopNav />
   <main class="page">
     <Section>
-      <TopBar />
       <BackLink />
 
       <div class="skills-header">
@@ -248,10 +248,7 @@ const copy = {
       margin-bottom: var(--space-2);
     }
   }
-  /* Compensa el BackLink fijo (fuera del flujo) en desktop */
-  @media (min-width: 1101px) {
-    .page {
-      padding-top: 6rem;
-    }
+  .page {
+    padding-top: var(--space-24);
   }
 </style>
