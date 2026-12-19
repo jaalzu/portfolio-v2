@@ -8,7 +8,7 @@ import Footer from "../components/home/Footer.astro";
 import Hero from "../components/home/Hero.astro";
 import I18nSync from "../components/I18nSync.astro";
 import LinkCard from "../components/home/LinkCard.astro";
-import GithubPanel from "../components/home/GithubPanel.astro";
+import GithubPanel from "../components/home/showcase/githubpanel/GithubPanel.astro";
 import ComponentCard from "../components/home/showcase/ComponentCard.astro";
 import ColorPicker from "../components/home/showcase/colorpicker/ColorPicker.tsx";
 import FortuneCookie from "../components/home/showcase/cookie/FortuneCookie.astro";
@@ -17,6 +17,7 @@ import SelfDestruct from "../components/ui/SelfDestruct.tsx";
 
 import GlobeWire from "../components/home/showcase/globe2/GlobeWire.tsx";
 import DotField from "../components/home/showcase/dotfield/DotField.astro";
+import TimeLapse from "../components/home/showcase/timelapse/TimeLapse.astro";
 const copy = {
   es: {
     projectsTitle: "Proyectos",
@@ -57,9 +58,9 @@ const projects = [
 ];
 
 let lastCommitHash = "8c1424f";
-let lastCommitDate = "2026-12-13";
+let lastCommitDate = "2026-12-13T00:00:00Z";
 try {
-  const raw = execSync('git log -1 --format="%h|%ad" --date=short', {
+  const raw = execSync('git log -1 --format="%h|%aI"', {
     encoding: "utf8",
   }).trim();
   const [hash, date] = raw.split("|");
@@ -68,26 +69,6 @@ try {
 } catch {
   // fallback to defaults
 }
-
-const MONTHS = [
-  "Jan",
-  "Feb",
-  "Mar",
-  "Apr",
-  "May",
-  "Jun",
-  "Jul",
-  "Aug",
-  "Sep",
-  "Oct",
-  "Nov",
-  "Dec",
-];
-const [commitY, commitM, commitD] = lastCommitDate.split("-");
-const formattedUpdate =
-  commitY && commitM && commitD
-    ? `${commitD}/${MONTHS[Number(commitM) - 1] ?? commitM}/${commitY}`
-    : lastCommitDate;
 ---
 
 <BaseLayout title="Javier Alzú">
@@ -99,50 +80,50 @@ const formattedUpdate =
 
     <Section class="projects-section" index={0}>
       <div class="reveal" style="--i: 0">
-      <div class="projects-grid" data-fall>
-        <LinkCard
-          href="https://github.com/jaalzu"
-          external
-          title="SireUI"
-          descEs="UI Library"
-          descEn="UI Library"
-          index={0}
-        />
-
-        <LinkCard
-          href="/motion"
-          titleEs={copy.es.motionTitle}
-          titleEn={copy.en.motionTitle}
-          descEs={copy.es.motionSub}
-          descEn={copy.en.motionSub}
-          index={1}
-        />
-
-        <LinkCard
-          href="/skills"
-          titleEs={copy.es.skillsTitle}
-          titleEn={copy.en.skillsTitle}
-          descEs={copy.es.skillsSub}
-          descEn={copy.en.skillsSub}
-          index={2}
-        />
-
-        {projects.map((project, i) => (
+        <div class="projects-grid" data-fall>
           <LinkCard
-            href={project.liveUrl}
+            href="https://github.com/jaalzu"
             external
-            title={project.title}
-            descEs={project.descEs}
-            descEn={project.descEn}
-            index={i + 3}
-            class={
-              project.title === "PickYourColor"
-                ? "link-card--mobile-hidden"
-                : undefined
-            }
+            title="SireUI"
+            descEs="UI Library"
+            descEn="UI Library"
+            index={0}
           />
-        ))}
-      </div>
+
+          {projects.map((project, i) => (
+            <LinkCard
+              href={project.liveUrl}
+              external
+              title={project.title}
+              descEs={project.descEs}
+              descEn={project.descEn}
+              index={i + 1}
+              class={
+                project.title === "PickYourColor"
+                  ? "link-card--mobile-hidden"
+                  : undefined
+              }
+            />
+          ))}
+
+          <LinkCard
+            href="/motion"
+            titleEs={copy.es.motionTitle}
+            titleEn={copy.en.motionTitle}
+            descEs={copy.es.motionSub}
+            descEn={copy.en.motionSub}
+            index={2}
+          />
+
+          <LinkCard
+            href="/skills"
+            titleEs={copy.es.skillsTitle}
+            titleEn={copy.en.skillsTitle}
+            descEs={copy.es.skillsSub}
+            descEn={copy.en.skillsSub}
+            index={3}
+          />
+        </div>
       </div>
     </Section>
 
@@ -180,10 +161,7 @@ const formattedUpdate =
             </div>
           </div>
 
-          <div class="commit-strip reveal" style="--i: 4" data-fall>
-            <span class="commit-strip__label">last update:</span>
-            <span class="commit-strip__value">{formattedUpdate}</span>
-          </div>
+          <TimeLapse />
         </div>
 
         <ComponentCard size="full" class="github-card">
@@ -235,12 +213,23 @@ const formattedUpdate =
   .page {
     max-width: var(--content-max-width);
     margin-inline: auto;
-    margin-bottom: 3rem;
+    margin-bottom: 0;
   }
 
-  .github-card :global(.github-panel) { width: 100%; height: auto; margin: 0; box-shadow: none; }
-  :global(.github-card) { height: auto !important; min-height: 0; align-self: start; }
-  :global(.github-card) { margin-top: calc(var(--space-2) * -1 - 3px); }
+  .github-card :global(.github-panel) {
+    width: 100%;
+    height: auto;
+    margin: 0;
+    box-shadow: none;
+  }
+  :global(.github-card) {
+    height: auto !important;
+    min-height: 0;
+    align-self: start;
+  }
+  :global(.github-card) {
+    margin-top: calc(var(--space-2) * -1 - 3px);
+  }
   .projects-grid {
     display: grid;
     grid-template-columns: minmax(0, 1fr);
@@ -266,7 +255,7 @@ const formattedUpdate =
     grid-auto-flow: dense;
     gap: var(--space-4);
     margin-top: 0;
-    margin-bottom: var(--space-4);
+    margin-bottom: 0;
   }
 
   /* El celular ocupa 2 filas. A su derecha, el globo mantiene su tamaño
@@ -364,12 +353,6 @@ const formattedUpdate =
 
   :global(:root[data-tint]:not([data-theme="light"])) .commit-strip {
     background: var(--color-surface-1);
-  }
-
-  .commit-strip__value {
-    margin-left: auto;
-    color: var(--color-text-heading);
-    font-variant-numeric: tabular-nums;
   }
 
   /* Un poco más de alto para el contenedor del botón. */

@@ -3,25 +3,26 @@
 import "./dot-field.css";
 
 interface Props {
-  /** Alto del campo, cualquier unidad CSS. */
   height?: string;
-  /** Separación entre dots en px (más chico = más denso). */
   cell?: number;
-  /** Radio de influencia del cursor en px. */
   radius?: number;
-  /** Zona invisible (px) alrededor del campo donde el hover ya empieza a entrar. */
   margin?: number;
-  /** Ondas y cursor fantasma que aparecen solos de vez en cuando. */
   ambient?: boolean;
   class?: string;
+  fps?: number;
+  variant?: "pasillo" | "vortice" | "desfasado";
+  overlay?: boolean;
 }
 
 const {
+  fps = 10,
+  overlay = false,
   height = "120px",
   cell = 8,
   radius = 70,
   margin = 56,
   ambient = true,
+
   class: className,
 } = Astro.props;
 ---
@@ -32,8 +33,12 @@ const {
   data-cell={cell}
   data-radius={radius}
   data-margin={margin}
+  data-fps={fps}
+  data-overlay={String(overlay)}
   data-ambient={String(ambient)}
   style={`--dot-field-height:${height}`}
+  data-fps={fps}
+  data-overlay={String(overlay)}
   aria-hidden="true"
 >
   <canvas></canvas>

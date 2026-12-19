@@ -1,0 +1,120 @@
+@font-face {
+  font-family: "Digital Numbers";
+  src: url("/fonts/digital-numbers/DigitalNumbers-Regular.woff") format("woff");
+  font-display: swap;
+}
+
+.last-update {
+  --lcd-on: #3ddc65;
+  --lcd-off: color-mix(in srgb, var(--lcd-on) 14%, transparent);
+
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  padding: var(--space-2) var(--space-3);
+  color: var(--color-text-muted);
+  background: var(--color-surface-2);
+  border: 1px solid var(--color-border-softer);
+  border-radius: var(--radius-base);
+  box-shadow: var(--shadow-card);
+  font: var(--text-xs) var(--font-family-mono);
+}
+
+:root[data-tint] .last-update {
+  --lcd-on: var(--color-primary);
+}
+
+:root[data-tint]:not([data-theme="light"]) .last-update {
+  background: var(--color-surface-1);
+}
+
+.last-update__label {
+  font-family: var(--font-family-mono);
+}
+
+/* sin panel: solo los números y unidades */
+.last-update__timer {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 6px;
+  color: var(--lcd-on);
+}
+
+/* número + unidad pegados */
+.unit-group {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 3px;
+}
+
+.num {
+  position: relative;
+  isolation: isolate;
+  font-family: "Digital Numbers", var(--font-family-mono);
+  font-size: clamp(0.8rem, 1.7vw, 1rem);
+  letter-spacing: 0.06em;
+  line-height: 1;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+  color: var(--lcd-on);
+}
+
+/* segmentos apagados, detrás */
+.num::before {
+  content: attr(data-ghost);
+  position: absolute;
+  top: 0;
+  left: 0;
+  z-index: -1;
+  color: var(--lcd-off);
+  white-space: nowrap;
+}
+
+/* unidades: mono, minúscula, legibles */
+.unit-group i {
+  font-style: normal;
+  font-family: var(--font-family-mono);
+  font-size: 12px;
+  line-height: 1;
+  text-transform: lowercase;
+  color: color-mix(in srgb, var(--lcd-on) 70%, var(--color-text-muted));
+}
+
+.sep {
+  position: relative;
+  align-self: stretch;
+  width: 3px;
+  flex-shrink: 0;
+}
+
+.sep::before,
+.sep::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  width: 3px;
+  height: 3px;
+  border-radius: 1px;
+  background: var(--lcd-on);
+}
+
+.sep::before { top: calc(50% - 5px); }
+.sep::after { top: calc(50% + 2px); }
+
+@media (max-width: 560px) {
+  .last-update {
+    padding: var(--space-2);
+    gap: var(--space-2);
+  }
+  .last-update__timer {
+    gap: 4px;
+  }
+  .num {
+    font-size: 0.75rem;
+    letter-spacing: 0.04em;
+  }
+  .unit-group i {
+    font-size: 11px;
+  }
+}

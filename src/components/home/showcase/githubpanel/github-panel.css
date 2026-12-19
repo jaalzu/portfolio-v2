@@ -1,0 +1,184 @@
+.github-panel {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  background: transparent;
+  color: var(--color-text-muted);
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+}
+
+.github-panel__activity {
+  padding: 0 var(--space-3) var(--space-3);
+  -webkit-mask-image: linear-gradient(
+    to right,
+    #000 0%, #000 35%, rgba(0, 0, 0, 0.7) 44%,
+    rgba(0, 0, 0, 0.4) 53%, rgba(0, 0, 0, 0.15) 60%, transparent 68%
+  );
+  mask-image: linear-gradient(
+    to right,
+    #000 0%, #000 35%, rgba(0, 0, 0, 0.7) 44%,
+    rgba(0, 0, 0, 0.4) 53%, rgba(0, 0, 0, 0.15) 60%, transparent 68%
+  );
+}
+
+.github-panel__months,
+.github-panel__graph {
+  --cell: 10px;
+  --gap: 4px;
+}
+
+.github-panel__months {
+  display: grid;
+  grid-template-columns: repeat(var(--github-columns, 1), var(--cell));
+  justify-content: space-between;
+  column-gap: var(--gap);
+  min-height: 14px;
+  padding-left: 24px;
+  margin-bottom: 4px;
+  color: var(--color-text-muted);
+  opacity: 0.9;
+  font: 11px var(--font-family-mono);
+}
+
+.github-panel__months span {
+  display: block;
+  overflow: visible;
+  white-space: nowrap;
+}
+
+.github-panel__graph {
+  display: grid;
+  grid-auto-flow: column;
+  grid-template-columns: repeat(var(--github-columns, 1), var(--cell));
+  grid-template-rows: repeat(7, var(--cell));
+  justify-content: space-between;
+  column-gap: var(--gap);
+  row-gap: 3px;
+  width: 100%;
+  direction: ltr;
+}
+
+.github-panel__graph .github-day {
+  width: var(--cell);
+  height: var(--cell);
+  border: 0.5px solid color-mix(in srgb, var(--color-text-muted) 22%, transparent);
+  border-radius: 2px;
+  direction: ltr;
+}
+
+:root:not([data-theme="light"]) .github-panel__graph .github-day { border: 0; }
+:root[data-theme="light"] .github-panel__graph .github-day {
+  border: 0.5px solid color-mix(in srgb, var(--color-text-muted) 22%, transparent);
+}
+
+.github-panel__graph .github-day--0 { background: var(--github-level-0); }
+.github-panel__graph .github-day--1 { background: var(--github-level-1); }
+.github-panel__graph .github-day--2 { background: var(--github-level-2); }
+.github-panel__graph .github-day--3 { background: var(--github-level-3); }
+.github-panel__graph .github-day--4 { background: var(--github-level-4); }
+
+.github-panel__profile {
+  position: absolute;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  width: 38%;
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  margin: 0;
+  padding: 0 var(--space-2);
+}
+
+.github-panel__profile::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  top: -40px;
+  bottom: -40px;
+  left: -110px;
+  width: 140px;
+  pointer-events: none;
+  background: linear-gradient(
+    to right,
+    transparent,
+    var(--cc-bg, var(--color-surface-2)) 72%,
+    var(--cc-bg, var(--color-surface-2))
+  );
+  opacity: 0.72;
+  filter: blur(12px);
+}
+
+.github-panel__profile img {
+  width: 42px;
+  height: 42px;
+  flex-shrink: 0;
+  border-radius: 50%;
+}
+
+.github-panel__identity {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  gap: calc(var(--space-1) - 2px);
+}
+
+.github-panel__identity a {
+  color: var(--color-text-heading);
+  font-size: calc(1em - 2px);
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.github-panel__identity span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: var(--text-sm);
+  line-height: 1;
+}
+
+.github-panel__follow {
+  min-width: 70px;
+  margin-left: auto;
+  padding: 6px 14px;
+  border: 1px solid var(--color-border);
+  border-radius: 6px;
+  font-size: 13px;
+  line-height: 18px;
+  text-align: center;
+  position: relative;
+  top: 1px;
+}
+
+:root[data-tint] .github-panel__follow {
+  border-color: color-mix(in srgb, var(--color-primary) 35%, transparent);
+}
+
+@media (max-width: 600px) {
+  .github-panel__activity {
+    -webkit-mask-image: linear-gradient(to right, #000 72%, transparent 100%);
+    mask-image: linear-gradient(to right, #000 72%, transparent 100%);
+  }
+
+  .github-panel__months,
+  .github-panel__graph {
+    --cell: 8px;
+    --gap: 3px;
+  }
+
+  .github-panel__profile {
+    position: relative;
+    top: auto;
+    right: auto;
+    bottom: auto;
+    left: auto;
+    width: auto;
+    margin-top: var(--space-2);
+    padding: 0 var(--space-2);
+  }
+}
