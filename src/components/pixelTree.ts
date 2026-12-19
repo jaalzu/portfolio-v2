@@ -63,18 +63,18 @@ const COLS = 84;
 const ROWS = 116;
 const GROUND = 107;
 const CX = 42;
-const TREE_ROWS = 92; // rows from the top of the crown to the roots
+const TREE_ROWS = 76; // rows from the top of the crown to the roots
 const SPEED = 15; // cells per tree-second
 const STEP = 0.5;
-const MAXD = 4;
+const MAXD = 3;
 const SPROUT = 0.3;
-const LAT = [2, 3, 1, 0]; // side branches per depth
+const LAT = [0, 2, 2, 0]; // side branches per depth
 const POP = 0.6;
 const FLASH = 0.5;
 const GROUND_ALPHA = 0.5; // the meadow is fainter so the tree stands out
-const HOVER_PX = 90; // radius of the hover glow, in css pixels
-const HEAT_PEAK = 1;
-const HEAT_FADE = 0.6; // per second
+const HOVER_PX = 80; // radius of the hover glow, in css pixels
+const HEAT_PEAK = 0.4;
+const HEAT_FADE = 0.45; // per second
 
 function mulberry32(a: number): () => number {
   return function () {
@@ -122,14 +122,14 @@ function noiseFns(seed: number): {
   return { hash, vnoise };
 }
 
-// Twigs sit above leaves so the thin branches show through the blossom.
+// Leaves sit above the limbs, so the crown reads as one bushy mass. Only the trunk stays on top.
 const RANK: Record<Kind, number> = {
   ground: 1,
   decor: 1.2,
   sun: 1.2,
   moon: 1.2,
-  leaf: 2,
   twig: 2.5,
+  leaf: 2.8,
   wood: 3,
 };
 
@@ -209,9 +209,9 @@ function buildTree(seed: number): { cells: Cell[]; endT: number } {
     }
     for (let i = 0; i <= n; i++) {
       let r = r0 + (r1 - r0) * (i / n);
-      if (depth === 0) r += Math.max(0, 1.9 - i * STEP * 0.32);
+      if (depth === 0) r += Math.max(0, 1.2 - i * STEP * 0.32);
       const t = t0 + (i * STEP) / SPEED;
-      disc(x, y, r, t, depth >= 2 ? "twig" : "wood");
+      disc(x, y, r, t, depth >= 1 ? "twig" : "wood");
       for (const L of lat) {
         if (L.i === i) {
           grow(
@@ -227,23 +227,35 @@ function buildTree(seed: number): { cells: Cell[]; endT: number } {
       }
       ang += (rand() - 0.5) * (depth >= 2 ? 0.28 : 0.16);
       ang += wrap(-Math.PI / 2 - ang) * (Math.sin(ang) < 0 ? 0.018 : 0.01);
-      if (y < 32 && Math.sin(ang) < 0) ang += Math.cos(ang) >= 0 ? 0.05 : -0.05;
-      if (
-        (x < 12 && Math.cos(ang) < 0) ||
-        (x > COLS - 12 && Math.cos(ang) > 0)
-      ) {
+      if (y < 38 && Math.sin(ang) < 0) ang += Math.cos(ang) >= 0 ? 0.05 : -0.05;
+      if ((x < 6 && Math.cos(ang) < 0) || (x > COLS - 6 && Math.cos(ang) > 0)) {
         ang += wrap(-Math.PI / 2 - ang) * 0.12;
       }
       x += Math.cos(ang) * STEP;
       y += Math.sin(ang) * STEP;
     }
     const tEnd = t0 + (n * STEP) / SPEED;
-    if (depth < MAXD) {
+    if (depth === 0) {
+      // The trunk opens into a fan of limbs that spread wide, like an umbrella.
+      const fan = [-1.0, -0.5, 0.02, 0.5, 1.0];
+      const lens = [20, 19, 16, 19, 20];
+      fan.forEach((o, i) =>
+        grow(
+          x,
+          y,
+          ang + o + (rand() - 0.5) * 0.18,
+          lens[i] * (0.92 + rand() * 0.16),
+          r1 * 0.9,
+          1,
+          tEnd,
+        ),
+      );
+    } else if (depth < MAXD) {
       grow(
         x,
         y,
-        ang - (0.3 + rand() * 0.4),
-        len * (0.62 + rand() * 0.12),
+        ang - (0.35 + rand() * 0.4),
+        len * (0.55 + rand() * 0.13),
         r1 * 0.9,
         depth + 1,
         tEnd,
@@ -251,14 +263,14 @@ function buildTree(seed: number): { cells: Cell[]; endT: number } {
       grow(
         x,
         y,
-        ang + (0.3 + rand() * 0.4),
-        len * (0.62 + rand() * 0.12),
+        ang + (0.35 + rand() * 0.4),
+        len * (0.55 + rand() * 0.13),
         r1 * 0.9,
         depth + 1,
         tEnd,
       );
     } else {
-      tips.push({ x, y, t: tEnd, R: 2.7 + rand() * 2.1 });
+      tips.push({ x, y, t: tEnd, R: 3 + rand() * 2 });
     }
   }
 
@@ -280,7 +292,47 @@ function buildTree(seed: number): { cells: Cell[]; endT: number } {
     }
   }
 
-  grow(CX, GROUND - 1, -Math.PI / 2 + (rand() - 0.5) * 0.1, 34, 2.6, 0, SPROUT);
+  // A wide dome of foliage, dense on top and thinner underneath so the
+  // limbs show through. Clumps come from two layers of noise.
+  function crown(t0: number, t1: number): void {
+    const cy = 61;
+    const rx = 37;
+    const ryUp = 26;
+    const ryDn = 18;
+    for (let y = cy - ryUp - 4; y <= cy + ryDn + 4; y++) {
+      for (let x = CX - rx - 4; x <= CX + rx + 4; x++) {
+        const dy = y - cy;
+        const e = Math.hypot((x - CX) / rx, dy / (dy < 0 ? ryUp : ryDn));
+        const n =
+          0.5 * vnoise(x * 0.35, y * 0.35) +
+          0.5 * vnoise(x * 0.9 + 7, y * 0.9 + 3);
+        if (e + (n - 0.5) * 0.75 > 1) continue;
+        const low = clamp01(dy / ryDn);
+        if (vnoise(x * 0.8 + 40, y * 0.8) < 0.06 + 0.14 * low) continue;
+        put(
+          x,
+          y,
+          t0 + (t1 - t0) * Math.min(1, e) * 0.9 + rand() * 0.25,
+          "leaf",
+        );
+      }
+    }
+  }
+
+  const TRUNK = 30;
+  grow(
+    CX,
+    GROUND - 1,
+    -Math.PI / 2 + (rand() - 0.5) * 0.1,
+    TRUNK,
+    2.4,
+    0,
+    SPROUT,
+  );
+  const tFork = SPROUT + TRUNK / SPEED;
+  let tLast = tFork + 1;
+  for (const tip of tips) tLast = Math.max(tLast, tip.t);
+  crown(tFork + 0.3, tLast);
   for (const tip of tips) canopy(tip.x, tip.y, tip.R, tip.t);
 
   const cells = [...map.values()];
@@ -505,6 +557,22 @@ export function build(
         put(sx + dx, sy + dy, 3.2 + d * 0.05, "moon", 0.85 - (d / 6) * 0.15);
     }
   }
+  // A faint halo around the crescent: one ring of squares that fades out.
+  const cres = (dx: number, dy: number): boolean =>
+    Math.hypot(dx, dy) <= 6 && Math.hypot(dx - 3, dy + 1.5) > 5.2;
+  const crescent: [number, number][] = [];
+  for (let dy = -6; dy <= 6; dy++)
+    for (let dx = -6; dx <= 6; dx++) if (cres(dx, dy)) crescent.push([dx, dy]);
+  for (let dy = -9; dy <= 9; dy++) {
+    for (let dx = -9; dx <= 9; dx++) {
+      if (cres(dx, dy)) continue;
+      let m = 99;
+      for (const [qx, qy] of crescent)
+        m = Math.min(m, Math.hypot(dx - qx, dy - qy));
+      if (m < 2.8)
+        put(sx + dx, sy + dy, 3.4 + m * 0.1, "moon", 0.2 * (1 - m / 2.8));
+    }
+  }
   for (let k = 0; k < 8; k++) {
     const ang = (k * Math.PI) / 4;
     for (const r of [8.5, 10.5]) {
@@ -623,6 +691,7 @@ export function initPixelTree(
 
   const duration = Math.max(0.8, opts.duration ?? 3);
   const seed = opts.seed ?? 1000 + Math.floor(Math.random() * 9000);
+  console.info(`[pixel-tree] seed ${seed}`);
   const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
   let ink = "#888888";
@@ -741,7 +810,7 @@ export function initPixelTree(
       let k = age >= POP ? 1 : easeOutBack(age / POP);
       if (twinkle && c.kind === "leaf")
         k *= 1 + 0.08 * Math.sin(clock * 1.6 + c.ph);
-      k *= (1 + 0.18 * c.heat) * back;
+      k *= (1 + 0.08 * c.heat) * back;
       const s = cs * 0.8 * k;
       const x = cx - s / 2;
       const y = cy - s / 2;
@@ -749,7 +818,7 @@ export function initPixelTree(
       g.fillStyle = ink;
       if (c.heat > 0.02) {
         // soft halo, same ink color
-        g.globalAlpha = c.heat * 0.14;
+        g.globalAlpha = c.heat * 0.12;
         g.fillRect(x - cs * 0.18, y - cs * 0.18, s + cs * 0.36, s + cs * 0.36);
       }
       // lit squares get more opaque, up to solid
@@ -876,7 +945,7 @@ export function initPixelTree(
       const near =
         pointer && (cx - px) * (cx - px) + (cy - py) * (cy - py) < R * R;
       const al = Math.max(0, 1 - p.fade) * p.a;
-      g.globalAlpha = near ? Math.min(1, al + 0.4) : al;
+      g.globalAlpha = near ? Math.min(1, al + 0.15) : al;
       g.fillStyle = ink;
       g.fillRect(cx - ps / 2, cy - ps / 2, ps, ps);
     }
@@ -907,7 +976,7 @@ export function initPixelTree(
         px = tx;
         py = ty;
       } else {
-        const k = Math.min(1, dt * 7);
+        const k = Math.min(1, dt * 4);
         px += (tx - px) * k;
         py += (ty - py) * k;
       }
