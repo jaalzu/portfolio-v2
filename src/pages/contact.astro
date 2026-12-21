@@ -18,8 +18,8 @@ const email = "javieralzuu@gmail.com";
   <main class="page contact">
     <section class="contact__body">
       <p class="contact__eyebrow">
-        <span class="lang-es">Let's grow something togheter</span>
-        <span class="lang-en">Let's grow something togheter</span>
+        <span class="lang-es">Let's grow something together</span>
+        <span class="lang-en">Let's grow something together</span>
       </p>
 
       <a class="contact__email" href={`mailto:${email}`}>
@@ -110,7 +110,7 @@ const email = "javieralzuu@gmail.com";
     display: flex;
     flex-direction: column;
     min-height: 100svh;
-    padding-top: var(--space-24);
+    padding-top: 12rem;
     /* Sin padding lateral en desktop para que el contenido quede en la misma
        posición que en el home (allí no hay padding a ese ancho). */
     padding-inline: 0;
@@ -124,7 +124,7 @@ const email = "javieralzuu@gmail.com";
     justify-content: flex-start;
     padding-top: clamp(1rem, 4vh, 3rem);
 
-    gap: var(--space-6);
+    gap: var(--space-4);
     padding-bottom: 12vh;
     text-align: center;
   }
@@ -132,8 +132,8 @@ const email = "javieralzuu@gmail.com";
   .contact__eyebrow {
     margin: 0;
     font-family: var(--font-family-mono);
-    font-size: var(--text-xs);
-    letter-spacing: 0.18em;
+    font-size: var(--text-sm);
+    letter-spacing: 0.12em;
     text-transform: uppercase;
     color: var(--color-text-muted);
   }
@@ -172,5 +172,11 @@ const email = "javieralzuu@gmail.com";
       gap: var(--space-5);
       padding-bottom: 16vh;
     }
+  }
+
+  :global(.top-nav) {
+    background: transparent !important;
+    border-color: transparent !important;
+    backdrop-filter: none !important;
   }
 </style>
