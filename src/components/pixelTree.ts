@@ -40,6 +40,8 @@ export interface Cell {
   heat: number;
   /** Clock time when a fallen leaf grows back. 0 when the leaf is in place. */
   gone: number;
+  /** A star in the night sky: it twinkles a little. */
+  star?: boolean;
 }
 
 export interface Cloud {
@@ -78,6 +80,7 @@ const GROUND_ALPHA = 0.5; // the meadow is fainter so the tree stands out
 const HOVER_PX = 80; // radius of the hover glow, in css pixels
 const HEAT_PEAK = 1;
 const HEAT_FADE = 0.35; // per second
+const TREE_DELAY = 1.4; // the tree starts once the ground has finished
 
 function mulberry32(a: number): () => number {
   return function () {
@@ -382,6 +385,7 @@ export function build(
   for (const c of tree.cells) {
     c.x += dx0;
     c.y += dy0;
+    c.t += TREE_DELAY;
     if (c.x < 0 || c.x >= cols || c.y < 0 || c.y >= rows) continue;
     map.set(c.y * cols + c.x, c);
   }
@@ -393,6 +397,7 @@ export function build(
     kind: Kind,
     a: number,
     acc = false,
+    star = false,
   ): void {
     if (x < 0 || x >= cols || y < 0 || y >= rows) return;
     if (kind === "ground" || kind === "decor") a *= GROUND_ALPHA;
@@ -410,6 +415,7 @@ export function build(
         ph: hash(x * 3 + 1, y * 5 + 2) * 6.283,
         heat: 0,
         gone: 0,
+        star,
       });
       return;
     }
@@ -423,11 +429,11 @@ export function build(
     }
   }
 
-  // Gentle hills, flat near the trunk.
+  // Gentle hills, flat near the trunk. Low amplitude so the ground stays even.
   const surf = (x: number): number =>
     ground -
     Math.round(
-      (vnoise(x * 0.04, 7) - 0.5) * 5 * Math.min(1, Math.abs(x - treeCx) / 24),
+      (vnoise(x * 0.04, 7) - 0.5) * 2 * Math.min(1, Math.abs(x - treeCx) / 24),
     );
   const away = (x: number): number => Math.abs(x - treeCx);
   const pickX = (minAway: number): number => {
@@ -438,54 +444,45 @@ export function build(
     return 3 + Math.floor(rnd() * (cols - 6));
   };
 
-  // Meadow: a very thin soil line with dense grass, weeds and flowers on top.
-  // It spreads from the trunk outward and each blade grows upward.
+  // Meadow: spreads from the trunk outward, fast, before the tree grows.
   const lean = (i: number, h: number, dir: number): number =>
     Math.round((i / h) * dir * 1.4);
+  // flowers curve instead of leaning in a straight diagonal
+  const bend = (i: number, h: number, dir: number): number =>
+    Math.round(Math.pow(i / h, 2) * dir * 2);
+  const gT = (x: number): number => (away(x) / Math.max(1, cols / 2)) * 0.6;
+
   for (let x = 0; x < cols; x++) {
     const s = surf(x);
-    const tg = away(x) / 60;
+    const tg = gT(x);
     put(x, s, tg, "ground", 0.3 + 0.15 * hash(x * 5 + 1, 9));
     if (rnd() < 0.3) put(x, s + 1, tg + 0.03, "ground", 0.2);
   }
+  // Only short grass: 1 or 2 squares tall. No tall weeds.
   for (let x = 0; x < cols; x++) {
     if (away(x) < 3) continue;
     const s = surf(x);
-    const tg = away(x) / 60;
+    const tg = gT(x);
     const patch = vnoise(x * 0.12, 21); // some stretches are lusher than others
     if (rnd() > 0.4 + 0.5 * patch) continue;
-    const tall = rnd() < 0.07; // yuyos: tall weeds with a seed head
-    const h = tall
-      ? 7 + Math.floor(rnd() * 7)
-      : 2 + Math.floor(rnd() * (3 + patch * 4));
+    const h = 1 + Math.floor(rnd() * 2);
     const dir = rnd() < 0.5 ? -1 : 1;
     const a = 0.35 + 0.3 * rnd();
     for (let i = 1; i <= h; i++) {
-      put(
-        x + lean(i, h, dir),
-        s - i,
-        tg + 0.2 + i * 0.05 + rnd() * 0.2,
-        "ground",
-        tall ? 0.55 : a,
-      );
-    }
-    if (tall) {
-      const hx = x + lean(h, h, dir);
-      const mid = Math.floor(h * 0.55);
-      const mx = x + lean(mid, h, dir);
-      put(mx - 1, s - mid - 1, tg + 0.2 + mid * 0.05, "ground", 0.5);
-      put(mx + 1, s - mid - 1, tg + 0.2 + mid * 0.05, "ground", 0.5);
-      put(hx, s - h - 1, tg + 0.2 + (h + 1) * 0.05, "ground", 0.9, true);
-      put(hx, s - h - 2, tg + 0.2 + (h + 2) * 0.05, "ground", 0.7);
+      put(x + lean(i, h, dir), s - i, tg + i * 0.04 + rnd() * 0.1, "ground", a);
     }
   }
+
+  // Decoration (mushrooms and flowers) shows up after the tree has finished.
+  const decorT = tree.endT + TREE_DELAY + 0.2;
+  const spread = (x: number): number => (away(x) / Math.max(1, cols / 2)) * 1.0;
 
   // Mushrooms.
   const shrooms = Math.floor(cols / 45) + 1;
   for (let n = 0; n < shrooms; n++) {
     const x0 = pickX(8);
     const s = surf(x0);
-    const t = 3 + rnd() * 2;
+    const t = decorT + rnd() * 1.2;
     put(x0, s - 1, t, "decor", 0.6);
     put(x0, s - 2, t + 0.05, "decor", 0.6);
     for (let dx = -2; dx <= 2; dx++)
@@ -495,33 +492,29 @@ export function build(
     put(x0, s - 4, t + 0.15, "decor", 0.95, true);
   }
 
-  // Wildflowers in four shapes: daisy, tulip, dandelion and a cluster of buds.
+  // Flowers: shorter, curved stems, three shapes (the stiff tulip is gone).
   const flowers = Math.floor(cols / 5);
   for (let n = 0; n < flowers; n++) {
     const x0 = pickX(5);
     const s = surf(x0);
-    const shape = Math.floor(rnd() * 4);
-    const h = 3 + Math.floor(rnd() * 5);
+    const shape = Math.floor(rnd() * 3);
+    const h = 2 + Math.floor(rnd() * 4);
     const dir = rnd() < 0.5 ? -1 : 1;
-    const t = 2.4 + away(x0) / 50 + rnd() * 1.8;
+    const t = decorT + spread(x0) + rnd() * 0.8;
     for (let i = 1; i <= h; i++)
-      put(x0 + lean(i, h, dir), s - i, t + i * 0.05, "decor", 0.55);
-    const hx = x0 + lean(h, h, dir);
+      put(x0 + bend(i, h, dir), s - i, t + i * 0.05, "decor", 0.55);
+    const hx = x0 + bend(h, h, dir);
     const hy = s - h - 1;
     const tt = t + h * 0.05 + 0.3;
     if (shape === 0) {
+      // daisy
       put(hx, hy, tt, "decor", 0.95, true);
       put(hx - 1, hy, tt + 0.02, "decor", 0.8);
       put(hx + 1, hy, tt + 0.02, "decor", 0.8);
       put(hx, hy - 1, tt + 0.04, "decor", 0.8);
       put(hx, hy + 1, tt + 0.04, "decor", 0.8);
     } else if (shape === 1) {
-      put(hx, hy, tt, "decor", 0.95, true);
-      put(hx - 1, hy, tt + 0.02, "decor", 0.8);
-      put(hx + 1, hy, tt + 0.02, "decor", 0.8);
-      put(hx - 1, hy - 1, tt + 0.04, "decor", 0.8);
-      put(hx + 1, hy - 1, tt + 0.04, "decor", 0.8);
-    } else if (shape === 2) {
+      // dandelion
       for (let dy = -2; dy <= 2; dy++) {
         for (let dx = -2; dx <= 2; dx++) {
           if (
@@ -540,6 +533,7 @@ export function build(
       }
       put(hx, hy - 1, tt, "decor", 0.95, true);
     } else {
+      // cluster of buds
       put(hx, hy, tt, "decor", 0.95, true);
       put(hx - 2, hy + 1, tt + 0.05, "decor", 0.95, true);
       put(hx + 2, hy + 1, tt + 0.1, "decor", 0.95, true);
@@ -549,7 +543,7 @@ export function build(
   }
 
   // The sky (sun or moon, stars, clouds) shows up all together, right after
-  // the ground and the tree have finished growing.
+  // the ground, the tree and the decoration have finished.
   let skyT = 0;
   for (const c of map.values()) skyT = Math.max(skyT, c.t);
   skyT += 0.4;
@@ -596,12 +590,17 @@ export function build(
   }
   const skyH = Math.max(6, Math.round(ground * 0.34));
   for (let k = 0; k < Math.round(cols / 8); k++) {
+    // slightly pushed toward the left and right edges
+    const u = rnd() * 2 - 1;
+    const sxn = 0.5 + 0.5 * Math.sign(u) * Math.pow(Math.abs(u), 0.75);
     put(
-      2 + Math.floor(rnd() * (cols - 4)),
+      2 + Math.floor(sxn * (cols - 4)),
       2 + Math.floor(rnd() * skyH),
       skyT + rnd() * 0.15,
       "moon",
       0.35 + 0.3 * rnd(),
+      false,
+      true,
     );
   }
 
@@ -645,7 +644,8 @@ export function build(
   return {
     cells,
     clouds,
-    endT: (last ? last.t : 0) + 0.5,
+    // extra room so the slow fade-in of clouds and butterflies can finish
+    endT: (last ? last.t : 0) + 1.5,
     cols,
     rows,
     ground,
@@ -710,7 +710,8 @@ export function initPixelTree(
   if (!ctx) return () => {};
   const g: CanvasRenderingContext2D = ctx;
 
-  const duration = Math.max(0.8, opts.duration ?? 3);
+  // The scene is longer now (ground, then tree, then the rest), so 5s by default.
+  const duration = Math.max(0.8, opts.duration ?? 5);
   const seed = opts.seed ?? 1000 + Math.floor(Math.random() * 9000);
   console.info(`[pixel-tree] seed ${seed}`);
   const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -722,6 +723,15 @@ export function initPixelTree(
   let leaves: Cell[] = [];
   let flutter: Butterfly[] = [];
   let petals: Petal[] = [];
+  // Shooting star (dark theme only): the first one after ~10 seconds on the page.
+  let shoot: {
+    x: number;
+    y: number;
+    vx: number;
+    vy: number;
+    age: number;
+  } | null = null;
+  let nextShoot = 10;
   let raf = 0;
   let start = 0;
   let lastT = 0;
@@ -816,22 +826,13 @@ export function initPixelTree(
       }
 
       const age = sim - c.t;
+      // Sky and decoration fade in softly; ground and tree pop with a bounce.
+      const soft = c.kind === "decor" || c.kind === "sun" || c.kind === "moon";
+      const fadeIn = soft ? clamp01(age / 1.2) : 1;
       const cx = ox + (c.x + 0.5) * cs;
       const cy = oy + (c.y + 0.5) * cs;
 
-      if (c.heat > 0) c.heat = Math.max(0, c.heat - dt * HEAT_FADE);
-      if (pointer) {
-        const dx = cx - px;
-        const dy = cy - py;
-        const d2 = dx * dx + dy * dy;
-        if (d2 < R * R) {
-          const f = 1 - Math.sqrt(d2) / R;
-          const sm = f * f * f * (f * (f * 6 - 15) + 10);
-          c.heat = Math.max(c.heat, sm * HEAT_PEAK);
-        }
-      }
-
-      let k = age >= POP ? 1 : easeOutBack(age / POP);
+      let k = soft ? 1 : age >= POP ? 1 : easeOutBack(age / POP);
       if (twinkle && c.kind === "leaf")
         k *= 1 + 0.08 * Math.sin(clock * 1.6 + c.ph);
       k *= back;
@@ -840,14 +841,9 @@ export function initPixelTree(
       const y = cy - s / 2;
 
       g.fillStyle = ink;
-      // the square fades out while its digit fades in
-      g.globalAlpha = c.a * (1 - c.heat);
+      g.globalAlpha = c.a * fadeIn;
       if (g.globalAlpha > 0.01) g.fillRect(x, y, s, s);
-      if (c.heat > 0.03) {
-        g.globalAlpha = c.heat * (0.45 + 0.55 * c.a);
-        g.fillText(DIGITS[Math.min(9, Math.floor(c.a * 10))], cx, cy);
-      }
-      if (age < FLASH) {
+      if (!soft && age < FLASH) {
         g.globalAlpha = (1 - age / FLASH) * 0.9;
         g.fillRect(x, y, s, s);
       }
@@ -859,7 +855,7 @@ export function initPixelTree(
   function drawSky(dt: number, sim: number): void {
     if (!scene) return;
     const sc = scene;
-    const k = clamp01((sim - sc.skyT) / 0.6);
+    const k = clamp01((sim - sc.skyT) / 1.5);
     if (k <= 0) return;
     const s = cs * 0.8;
     g.fillStyle = ink;
@@ -957,6 +953,45 @@ export function initPixelTree(
       g.fillRect(cx - ps / 2, cy - ps / 2, ps, ps);
     }
     petals = petals.filter((p) => p.fade < 1);
+
+    // Shooting star: a short diagonal streak with a fading tail.
+    if (dark && !reduce) {
+      if (!shoot && clock >= nextShoot) {
+        const dir = Math.random() < 0.5 ? -1 : 1;
+        shoot = {
+          x:
+            sc.cols *
+            (dir < 0 ? 0.4 + Math.random() * 0.5 : 0.1 + Math.random() * 0.5),
+          y: 3 + Math.random() * sc.ground * 0.14,
+          vx: dir * (34 + Math.random() * 10),
+          vy: 12 + Math.random() * 8,
+          age: 0,
+        };
+      }
+      if (shoot) {
+        const LIFE = 1.1;
+        shoot.age += dt;
+        shoot.x += shoot.vx * dt;
+        shoot.y += shoot.vy * dt;
+        const k = shoot.age / LIFE;
+        if (k >= 1) {
+          shoot = null;
+          nextShoot = clock + 12 + Math.random() * 10;
+        } else {
+          const sp = Math.hypot(shoot.vx, shoot.vy);
+          const ux = shoot.vx / sp;
+          const uy = shoot.vy / sp;
+          const q = cs * 0.8;
+          g.fillStyle = ink;
+          for (let i = 0; i < 10; i++) {
+            g.globalAlpha = 0.9 * (1 - i / 10) * (1 - k);
+            const gx = Math.round(shoot.x - ux * i);
+            const gy = Math.round(shoot.y - uy * i);
+            g.fillRect(ox + (gx + 0.1) * cs, oy + (gy + 0.1) * cs, q, q);
+          }
+        }
+      }
+    }
     g.globalAlpha = 1;
   }
 
@@ -1038,8 +1073,6 @@ export function initPixelTree(
   if (reduce) {
     done = true;
   } else {
-    window.addEventListener("pointermove", onMove, { passive: true });
-    document.documentElement.addEventListener("mouseleave", onLeave);
     raf = requestAnimationFrame(frame);
   }
 
@@ -1047,7 +1080,5 @@ export function initPixelTree(
     cancelAnimationFrame(raf);
     resize.disconnect();
     theme.disconnect();
-    window.removeEventListener("pointermove", onMove);
-    document.documentElement.removeEventListener("mouseleave", onLeave);
   };
 }

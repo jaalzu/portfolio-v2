@@ -13,7 +13,6 @@ const BLOCKS = [
   ".link-card",
   ".cc",
   ".commit-strip",
-  ".site-footer__ascii",
   ".section__title-divider",
 ];
 

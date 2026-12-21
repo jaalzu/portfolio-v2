@@ -65,14 +65,17 @@ html.no-home-intro .reveal {
   align-items: center;
   vertical-align: baseline;
 }
+/* ===== Rotador: difuminado (base) =====
+   1) Reemplazá en hero.css las reglas .hero__rotator, .hero__rotator-item,
+      .hero__rotator-item.is-active y .hero__rotator-item.is-leaving
+      (líneas 69 a 100) por este bloque.
+   2) Reemplazá el bloque @media (prefers-reduced-motion) del rotador por el de abajo. */
 
 .hero__rotator {
   display: inline-grid;
   vertical-align: baseline;
-  overflow: hidden;
-  overflow: clip;
-  overflow-clip-margin: 0.14em;
   color: var(--color-text-heading);
+  /* Sin overflow: clip. Recortaría el borde del difuminado. */
 }
 
 .hero__rotator-item {
@@ -80,23 +83,49 @@ html.no-home-intro .reveal {
   justify-self: start;
   white-space: nowrap;
   opacity: 0;
-  transform: translateY(105%);
+  filter: blur(10px);
+  transform: scale(0.96);
+  transform-origin: 0 50%; /* se achica y crece pegada a la frase estática */
+  will-change: opacity, filter, transform;
+}
+
+/* La transición vive solo en estos dos estados: al quitar is-leaving
+   la palabra vuelve a su estado oculto sin animar y no se ve el salto. */
+.hero__rotator-item.is-active,
+.hero__rotator-item.is-leaving {
   transition:
-    transform 320ms cubic-bezier(0.22, 1, 0.36, 1),
-    opacity 220ms ease;
-  will-change: transform, opacity;
+    opacity 800ms ease,
+    filter 800ms ease,
+    transform 800ms ease;
 }
 
 /* Solo la palabra visible responde al click */
 .hero__rotator-item.is-active {
   opacity: 1;
-  transform: translateY(0);
+  filter: blur(0);
+  transform: none;
   cursor: pointer;
 }
 
 .hero__rotator-item.is-leaving {
-  opacity: 0;
-  transform: translateY(-105%);
+  transform: scale(1.04);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hero__rotator-item {
+    transition: none;
+    filter: none;
+    transform: none;
+  }
+  .hero__rotator-item:not(:first-child) {
+    opacity: 0 !important;
+  }
+  .hero__rotator-item:first-child {
+    opacity: 1;
+  }
+  .hero__pause {
+    display: none;
+  }
 }
 
 /* Botón de pausa (mismo lenguaje visual que el de Keyframes):

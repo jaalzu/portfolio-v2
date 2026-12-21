@@ -18,8 +18,8 @@ const email = "javieralzuu@gmail.com";
   <main class="page contact">
     <section class="contact__body">
       <p class="contact__eyebrow">
-        <span class="lang-es">Let's grow something togheter</span>
-        <span class="lang-en">Let's grow something togheter</span>
+        <span class="lang-es">Let's grow something together</span>
+        <span class="lang-en">Let's grow something together</span>
       </p>
 
       <a class="contact__email" href={`mailto:${email}`}>
@@ -172,5 +172,11 @@ const email = "javieralzuu@gmail.com";
       gap: var(--space-5);
       padding-bottom: 16vh;
     }
+  }
+
+  :global(.top-nav) {
+    background: transparent !important;
+    border-color: transparent !important;
+    backdrop-filter: none !important;
   }
 </style>

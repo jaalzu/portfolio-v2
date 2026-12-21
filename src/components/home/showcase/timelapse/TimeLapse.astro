@@ -16,7 +16,7 @@ const seconds = elapsed % 60;
 const pad = (value: number) => String(value).padStart(2, "0");
 ---
 
-<div class="last-update" data-last-update data-updated-at={updatedAt}>
+<div class="last-update reveal" data-last-update data-updated-at={updatedAt}>
   <span class="last-update__label">last update</span>
   <span
     class="last-update__timer"
@@ -28,14 +28,12 @@ const pad = (value: number) => String(value).padStart(2, "0");
       </span>
       <i>h</i>
     </span>
-    <span class="sep" aria-hidden="true"></span>
     <span class="unit-group">
       <span class="num">
         {pad(minutes)}
       </span>
       <i>m</i>
     </span>
-    <span class="sep" aria-hidden="true"></span>
     <span class="unit-group">
       <span class="num">
         {pad(seconds)}

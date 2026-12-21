@@ -186,7 +186,8 @@ try {
     animation-delay: calc(650ms + var(--i, 0) * 110ms);
   }
 
-  :global(.components-section .cc.reveal) {
+  :global(.components-section .cc.reveal),
+  :global(.components-section .last-update.reveal) {
     opacity: 0;
     animation: revealUp 0.6s cubic-bezier(0.22, 1, 0.36, 1) forwards;
     animation-delay: 1050ms;
@@ -197,14 +198,16 @@ try {
   }
 
   :global(html.no-home-intro) .reveal,
-  :global(html.no-home-intro .components-section .cc.reveal) {
+  :global(html.no-home-intro .components-section .cc.reveal),
+  :global(html.no-home-intro .components-section .last-update.reveal) {
     animation: none !important;
     opacity: 1 !important;
   }
 
   @media (prefers-reduced-motion: reduce) {
     .reveal,
-    :global(.components-section .cc.reveal) {
+    :global(.components-section .cc.reveal),
+    :global(.components-section .last-update.reveal) {
       animation: none;
       opacity: 1;
     }
@@ -228,7 +231,7 @@ try {
     align-self: start;
   }
   :global(.github-card) {
-    margin-top: calc(var(--space-2) * -1 - 3px);
+    margin-top: calc(var(--space-1) - 3px);
   }
   .projects-grid {
     display: grid;
@@ -251,11 +254,15 @@ try {
   .components-grid {
     display: grid;
     grid-template-columns: repeat(4, minmax(0, 1fr));
-    grid-auto-rows: minmax(240px, auto);
+    grid-auto-rows: auto;
     grid-auto-flow: dense;
     gap: var(--space-4);
     margin-top: 0;
     margin-bottom: 0;
+  }
+
+  .components-grid > :global(.cc:not(.github-card)) {
+    min-height: 240px;
   }
 
   /* El celular ocupa 2 filas. A su derecha, el globo mantiene su tamaño
@@ -356,8 +363,9 @@ try {
   }
 
   /* Un poco más de alto para el contenedor del botón. */
-  .components-grid :global(.destruct-card) {
-    min-height: 184px;
+  .components-grid :global(.destruct-card),
+  .components-grid :global(.dotfield-card) {
+    min-height: 193px;
   }
 
   /* Aire extra abajo: el botón tiene sombra y quedaba pegado al borde. */
@@ -392,6 +400,10 @@ try {
       width: 100%;
       height: 140px;
     }
+  }
+  :global(.components-section) {
+    padding-bottom: var(--space-6) !important;
+    margin-bottom: 0;
   }
   :global(.about-section) {
     padding-bottom: 0 !important;
