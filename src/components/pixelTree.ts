@@ -1,12 +1,13 @@
 /**
  * Pixel scene: a tree made of small squares that grows from the ground when
  * the page loads, with a small world around it (hills, grass, flowers,
- * mushrooms, rocks, a sun or moon, clouds, birds and fireflies).
+ * mushrooms, rocks, a sun or moon, clouds and butterflies).
  * Drawn on a fixed, full-viewport canvas, every square the same size.
  *
  * It is black and white (one ink color, squares at different opacities).
- * When the pointer moves over the page, the squares near it light up (they
- * get more opaque and a little bigger) and then fade back. No extra colors.
+ * When the pointer moves over the page, the squares near it turn into small
+ * digits and then fade back. Each digit is the square's own opacity, 0 to 9
+ * (the trunk is a 9, the faint meadow is a 1 or a 2). No extra colors.
  *
  * Color comes from one CSS variable set on the canvas (see PixelTree.astro):
  *   --tree-ink   every square
@@ -35,7 +36,7 @@ export interface Cell {
   acc: boolean;
   /** Phase of the leaf twinkle. */
   ph: number;
-  /** 0 to 1, how much the square is lit by the pointer right now. */
+  /** 0 to 1, how much the pointer has turned the square into a digit. */
   heat: number;
   /** Clock time when a fallen leaf grows back. 0 when the leaf is in place. */
   gone: number;
@@ -56,6 +57,8 @@ export interface Scene {
   cols: number;
   rows: number;
   ground: number;
+  /** Tree-time when the sun or moon, the stars and the clouds appear, all together. */
+  skyT: number;
 }
 
 // The tree is generated on its own small grid, then moved into the scene.
@@ -73,8 +76,8 @@ const POP = 0.6;
 const FLASH = 0.5;
 const GROUND_ALPHA = 0.5; // the meadow is fainter so the tree stands out
 const HOVER_PX = 80; // radius of the hover glow, in css pixels
-const HEAT_PEAK = 0.4;
-const HEAT_FADE = 0.45; // per second
+const HEAT_PEAK = 1;
+const HEAT_FADE = 0.35; // per second
 
 function mulberry32(a: number): () => number {
   return function () {
@@ -545,6 +548,12 @@ export function build(
     }
   }
 
+  // The sky (sun or moon, stars, clouds) shows up all together, right after
+  // the ground and the tree have finished growing.
+  let skyT = 0;
+  for (const c of map.values()) skyT = Math.max(skyT, c.t);
+  skyT += 0.4;
+
   // Sun (light theme) and crescent moon with stars (dark theme), same spot.
   const sx = Math.round(cols * 0.86);
   const sy = Math.round(rows * 0.13);
@@ -552,9 +561,9 @@ export function build(
     for (let dx = -6; dx <= 6; dx++) {
       const d = Math.hypot(dx, dy);
       if (d <= 6)
-        put(sx + dx, sy + dy, 3.2 + d * 0.05, "sun", 0.42 - (d / 6) * 0.14);
+        put(sx + dx, sy + dy, skyT + d * 0.02, "sun", 0.42 - (d / 6) * 0.14);
       if (d <= 6 && Math.hypot(dx - 3, dy + 1.5) > 5.2)
-        put(sx + dx, sy + dy, 3.2 + d * 0.05, "moon", 0.85 - (d / 6) * 0.15);
+        put(sx + dx, sy + dy, skyT + d * 0.02, "moon", 0.85 - (d / 6) * 0.15);
     }
   }
   // A faint halo around the crescent: one ring of squares that fades out.
@@ -570,7 +579,7 @@ export function build(
       for (const [qx, qy] of crescent)
         m = Math.min(m, Math.hypot(dx - qx, dy - qy));
       if (m < 2.8)
-        put(sx + dx, sy + dy, 3.4 + m * 0.1, "moon", 0.2 * (1 - m / 2.8));
+        put(sx + dx, sy + dy, skyT + m * 0.03, "moon", 0.2 * (1 - m / 2.8));
     }
   }
   for (let k = 0; k < 8; k++) {
@@ -579,18 +588,18 @@ export function build(
       put(
         Math.round(sx + Math.cos(ang) * r),
         Math.round(sy + Math.sin(ang) * r),
-        3.4 + r * 0.02,
+        skyT + r * 0.005,
         "sun",
         0.3,
       );
     }
   }
   const skyH = Math.max(6, Math.round(ground * 0.34));
-  for (let k = 0; k < Math.round(cols / 12); k++) {
+  for (let k = 0; k < Math.round(cols / 8); k++) {
     put(
       2 + Math.floor(rnd() * (cols - 4)),
       2 + Math.floor(rnd() * skyH),
-      3.4 + rnd() * 1.2,
+      skyT + rnd() * 0.15,
       "moon",
       0.35 + 0.3 * rnd(),
     );
@@ -633,8 +642,18 @@ export function build(
   const cells = [...map.values()];
   cells.sort((a, b) => a.t - b.t);
   const last = cells[cells.length - 1];
-  return { cells, clouds, endT: (last ? last.t : 0) + 0.5, cols, rows, ground };
+  return {
+    cells,
+    clouds,
+    endT: (last ? last.t : 0) + 0.5,
+    cols,
+    rows,
+    ground,
+    skyT,
+  };
 }
+
+const DIGITS = "0123456789";
 
 const easeOutBack = (t: number): number => {
   const c1 = 1.70158;
@@ -642,19 +661,25 @@ const easeOutBack = (t: number): number => {
   return 1 + c3 * Math.pow(t - 1, 3) + c1 * Math.pow(t - 1, 2);
 };
 
-const WING_UP: [number, number][] = [
-  [-2, 0],
-  [-1, -1],
-  [0, 0],
-  [1, -1],
-  [2, 0],
-];
-const WING_DOWN: [number, number][] = [
+// Tiny pixel butterfly: wings open, then wings folded.
+const BUTTERFLY_OPEN: [number, number][] = [
   [-2, -1],
-  [-1, 0],
-  [0, 1],
-  [1, 0],
+  [-1, -1],
+  [1, -1],
   [2, -1],
+  [-2, 0],
+  [-1, 0],
+  [0, 0],
+  [1, 0],
+  [2, 0],
+  [-1, 1],
+  [1, 1],
+];
+const BUTTERFLY_CLOSED: [number, number][] = [
+  [-1, -1],
+  [1, -1],
+  [0, 0],
+  [0, 1],
 ];
 
 interface Petal {
@@ -667,15 +692,11 @@ interface Petal {
   fade: number;
   landed: boolean;
 }
-interface Bird {
-  x: number;
-  y: number;
-  v: number;
-  ph: number;
-}
-interface Firefly {
-  x: number;
-  y: number;
+interface Butterfly {
+  cx: number;
+  cy: number;
+  amp: number;
+  drift: number;
   ph: number;
   ph2: number;
 }
@@ -699,16 +720,13 @@ export function initPixelTree(
   let scene: Scene | null = null;
   let sceneKey = "";
   let leaves: Cell[] = [];
-  let flies: Firefly[] = [];
+  let flutter: Butterfly[] = [];
   let petals: Petal[] = [];
-  let birds: Bird[] = [];
   let raf = 0;
   let start = 0;
   let lastT = 0;
   let clock = 0;
-  let doneAt = 0;
   let spawn = 0;
-  let birdTimer = 1.5;
   let done = false;
   let cs = 1;
   let ox = 0;
@@ -760,12 +778,14 @@ export function initPixelTree(
         c.y < gr - 14 &&
         !taken.has((c.y + 1) * cols + c.x),
     );
-    const nFlies = Math.min(24, Math.max(8, Math.round(cols / 14)));
-    flies = [];
-    for (let i = 0; i < nFlies; i++) {
-      flies.push({
-        x: Math.random() * cols,
-        y: gr - 4 - Math.random() * 20,
+    const nFly = Math.min(4, Math.max(2, Math.round(cols / 50)));
+    flutter = [];
+    for (let i = 0; i < nFly; i++) {
+      flutter.push({
+        cx: Math.random() * cols,
+        cy: gr - 7 - Math.random() * 6,
+        amp: 6 + Math.random() * 12,
+        drift: (Math.random() < 0.5 ? -1 : 1) * (0.4 + Math.random() * 0.5),
         ph: Math.random() * 6.28,
         ph2: Math.random() * 6.28,
       });
@@ -778,6 +798,9 @@ export function initPixelTree(
     const R = HOVER_PX * dpr;
     const pointer = px > -1e8;
     const twinkle = done && !reduce;
+    g.font = `${Math.max(7 * dpr, cs * 1.15)}px ui-monospace, Menlo, Consolas, monospace`;
+    g.textAlign = "center";
+    g.textBaseline = "middle";
 
     for (let i = 0; i < cells.length; i++) {
       const c = cells[i];
@@ -803,27 +826,27 @@ export function initPixelTree(
         const d2 = dx * dx + dy * dy;
         if (d2 < R * R) {
           const f = 1 - Math.sqrt(d2) / R;
-          c.heat = Math.max(c.heat, f * f * (3 - 2 * f) * HEAT_PEAK);
+          const sm = f * f * f * (f * (f * 6 - 15) + 10);
+          c.heat = Math.max(c.heat, sm * HEAT_PEAK);
         }
       }
 
       let k = age >= POP ? 1 : easeOutBack(age / POP);
       if (twinkle && c.kind === "leaf")
         k *= 1 + 0.08 * Math.sin(clock * 1.6 + c.ph);
-      k *= (1 + 0.08 * c.heat) * back;
+      k *= back;
       const s = cs * 0.8 * k;
       const x = cx - s / 2;
       const y = cy - s / 2;
 
       g.fillStyle = ink;
-      if (c.heat > 0.02) {
-        // soft halo, same ink color
-        g.globalAlpha = c.heat * 0.12;
-        g.fillRect(x - cs * 0.18, y - cs * 0.18, s + cs * 0.36, s + cs * 0.36);
+      // the square fades out while its digit fades in
+      g.globalAlpha = c.a * (1 - c.heat);
+      if (g.globalAlpha > 0.01) g.fillRect(x, y, s, s);
+      if (c.heat > 0.03) {
+        g.globalAlpha = c.heat * (0.45 + 0.55 * c.a);
+        g.fillText(DIGITS[Math.min(9, Math.floor(c.a * 10))], cx, cy);
       }
-      // lit squares get more opaque, up to solid
-      g.globalAlpha = Math.min(1, c.a + c.heat * (1 - c.a));
-      g.fillRect(x, y, s, s);
       if (age < FLASH) {
         g.globalAlpha = (1 - age / FLASH) * 0.9;
         g.fillRect(x, y, s, s);
@@ -832,15 +855,17 @@ export function initPixelTree(
     g.globalAlpha = 1;
   }
 
-  function drawExtras(dt: number): void {
+  /** Clouds and butterflies. They appear together with the sun or moon and the stars. */
+  function drawSky(dt: number, sim: number): void {
     if (!scene) return;
     const sc = scene;
-    const fade = clamp01((clock - doneAt) / 1.5);
+    const k = clamp01((sim - sc.skyT) / 0.6);
+    if (k <= 0) return;
     const s = cs * 0.8;
     g.fillStyle = ink;
 
     // Clouds.
-    g.globalAlpha = 0.16 * fade;
+    g.globalAlpha = 0.16 * k;
     for (const cl of sc.clouds) {
       cl.x += cl.v * dt;
       if (cl.x > sc.cols + 10) cl.x = -cl.w - 10;
@@ -855,57 +880,44 @@ export function initPixelTree(
       }
     }
 
-    // Birds.
-    birdTimer -= dt;
-    if (birdTimer <= 0 && birds.length < 2) {
-      const dir = Math.random() < 0.5 ? -1 : 1;
-      const top = sc.rows * 0.08;
-      birds.push({
-        x: dir > 0 ? -4 : sc.cols + 4,
-        y: Math.round(top + Math.random() * (sc.ground * 0.3 - top)),
-        v: dir * (5 + Math.random() * 3),
-        ph: Math.random() * 6,
-      });
-      birdTimer = 6 + Math.random() * 8;
-    }
-    g.globalAlpha = 0.6 * fade;
-    for (const b of birds) {
-      b.x += b.v * dt;
+    // Butterflies drifting low over the meadow.
+    g.globalAlpha = 0.4 * k;
+    for (const b of flutter) {
+      b.cx += b.drift * dt;
+      if (b.cx > sc.cols + 6) b.cx = -6;
+      else if (b.cx < -6) b.cx = sc.cols + 6;
+      const bx = Math.round(
+        b.cx +
+          Math.sin(clock * 0.35 + b.ph) * b.amp +
+          Math.sin(clock * 0.9 + b.ph2) * 2,
+      );
+      const by = Math.round(
+        b.cy +
+          Math.sin(clock * 0.5 + b.ph2) * 4 +
+          Math.sin(clock * 2.3 + b.ph) * 0.8,
+      );
       const shape =
-        Math.floor(clock * 3.5 + b.ph) % 2 === 0 ? WING_UP : WING_DOWN;
-      const by = Math.round(b.y + Math.sin(b.x * 0.2) * 1.5);
+        Math.floor(clock * 5 + b.ph * 3) % 2 === 0
+          ? BUTTERFLY_OPEN
+          : BUTTERFLY_CLOSED;
       for (const [dx, dy] of shape) {
-        g.fillRect(
-          ox + (Math.round(b.x) + dx + 0.1) * cs,
-          oy + (by + dy + 0.1) * cs,
-          s,
-          s,
-        );
+        g.fillRect(ox + (bx + dx + 0.1) * cs, oy + (by + dy + 0.1) * cs, s, s);
       }
     }
-    birds = birds.filter((b) => b.x > -8 && b.x < sc.cols + 8);
+    g.globalAlpha = 1;
+  }
 
-    // Fireflies.
-    for (const f of flies) {
-      f.x += Math.sin(clock * 0.7 + f.ph) * 0.9 * dt;
-      f.y += Math.cos(clock * 0.5 + f.ph2) * 0.7 * dt;
-      const blink = Math.pow(Math.max(0, Math.sin(clock * 1.4 + f.ph)), 3);
-      g.globalAlpha = blink * 0.9 * fade;
-      const fs = cs * 0.6;
-      g.fillRect(
-        ox + (f.x + 0.5) * cs - fs / 2,
-        oy + (f.y + 0.5) * cs - fs / 2,
-        fs,
-        fs,
-      );
-    }
+  function drawExtras(dt: number): void {
+    if (!scene) return;
+    const sc = scene;
+    g.fillStyle = ink;
 
     // Falling leaves. Each one comes off a real square of the canopy, which
     // disappears and grows back a few seconds later.
     spawn += dt;
-    while (spawn > 0.6) {
-      spawn -= 0.6;
-      if (petals.length >= 20 || !leaves.length) continue;
+    while (spawn > 0.9) {
+      spawn -= 0.9;
+      if (petals.length >= 14 || !leaves.length) continue;
       for (let tries = 0; tries < 6; tries++) {
         const c = leaves[Math.floor(Math.random() * leaves.length)];
         if (c.gone && clock < c.gone + 1) continue;
@@ -923,8 +935,6 @@ export function initPixelTree(
         break;
       }
     }
-    const R = HOVER_PX * dpr;
-    const pointer = px > -1e8;
     const ps = cs * 0.7;
     for (const p of petals) {
       if (!p.landed) {
@@ -942,10 +952,7 @@ export function initPixelTree(
       const gy = Math.round(p.y);
       const cx = ox + (gx + 0.5) * cs;
       const cy = oy + (gy + 0.5) * cs;
-      const near =
-        pointer && (cx - px) * (cx - px) + (cy - py) * (cy - py) < R * R;
-      const al = Math.max(0, 1 - p.fade) * p.a;
-      g.globalAlpha = near ? Math.min(1, al + 0.15) : al;
+      g.globalAlpha = Math.max(0, 1 - p.fade) * p.a;
       g.fillStyle = ink;
       g.fillRect(cx - ps / 2, cy - ps / 2, ps, ps);
     }
@@ -976,7 +983,7 @@ export function initPixelTree(
         px = tx;
         py = ty;
       } else {
-        const k = Math.min(1, dt * 4);
+        const k = Math.min(1, dt * 3);
         px += (tx - px) * k;
         py += (ty - py) * k;
       }
@@ -989,10 +996,11 @@ export function initPixelTree(
       const sim = ((now - start) / 1000 / duration) * scene.endT;
       if (!done && sim >= scene.endT) {
         done = true;
-        doneAt = clock;
       }
       g.clearRect(0, 0, canvas.width, canvas.height);
-      drawCells(done ? Infinity : sim, dt);
+      const at = done ? Infinity : sim;
+      drawCells(at, dt);
+      drawSky(dt, at);
       if (done) drawExtras(dt);
     }
     raf = requestAnimationFrame(frame);
