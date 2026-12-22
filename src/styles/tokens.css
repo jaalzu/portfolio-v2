@@ -10,7 +10,7 @@
 
   /* ---- Typography ---- */
   --font-family-base:
-    "PP Mori", "Geist", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI",
+    "Geist", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI",
     sans-serif;
   --font-family-enfasis: var(--font-family-base);
   --font-family-mono:
