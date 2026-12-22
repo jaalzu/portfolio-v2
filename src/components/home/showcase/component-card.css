@@ -82,7 +82,7 @@
   font-family: var(--font-family-mono);
   font-weight: var(--font-weight-semibold);
   font-size: var(--text-sm);
-  letter-spacing: 0.05em;
+  letter-spacing: calc(0.05em - 1px);
   text-transform: uppercase;
   color: var(--color-text-heading);
   transition: color var(--transition-base);

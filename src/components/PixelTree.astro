@@ -31,8 +31,63 @@ const { align = "center", duration = 3, seed, scale = 1 } = Astro.props;
     height: 100%;
     z-index: 0;
     pointer-events: none;
-    /* Black and white: follows the site theme, including the dark/light toggle. */
+
+    /* Everything without its own tone uses this. In RGB mode, so does the tree. */
     --tree-ink: var(--color-text-heading, #1a1a1a);
+
+    /* Black and white around the tree until each thing is clicked. */
+    --tree-paint: 1;
+
+    /* Dark theme (default). */
+    --tree-grass-1: #2e9e4f;
+    --tree-grass-2: #7ccf3a;
+    --tree-stem: #4cbb5a;
+    --tree-petal-1: #ff5a5f;
+    --tree-petal-2: #b57bff;
+    --tree-petal-3: #3fc5ff;
+    --tree-center: #ffd60a;
+    --tree-cap: #ff453a;
+    --tree-cap-dot: #fff4e6;
+    --tree-stalk: #e8d3b0;
+    --tree-sun: #ffb703;
+    --tree-moon: #ffe9a3;
+    --tree-star: #bfe3ff;
+    --tree-cloud: #8fa8e8;
+    --tree-butterfly-1: #ff9f1c;
+    --tree-butterfly-2: #4cc9f0;
+    --tree-trunk: #b8733f;
+    --tree-branch: #9a5f38;
+    --tree-leaf-1: #159a6c;
+    --tree-leaf-2: #34c759;
+    --tree-leaf-3: #a8e63d;
+    --tree-blossom-1: #ff4fa3;
+    --tree-blossom-2: #ffc2e2;
+  }
+
+  :global(:root[data-theme="light"]) .pixel-tree {
+    --tree-grass-1: #237a3b;
+    --tree-grass-2: #559e1c;
+    --tree-stem: #2b8a3e;
+    --tree-petal-1: #e5383b;
+    --tree-petal-2: #7b3fe4;
+    --tree-petal-3: #0a84d6;
+    --tree-center: #e8a100;
+    --tree-cap: #d62828;
+    --tree-cap-dot: #f4b7a0;
+    --tree-stalk: #b89468;
+    --tree-sun: #ff9e00;
+    --tree-moon: #ffe9a3;
+    --tree-star: #bfe3ff;
+    --tree-cloud: #7db7e8;
+    --tree-butterfly-1: #e85d04;
+    --tree-butterfly-2: #0077b6;
+    --tree-trunk: #8a4f24;
+    --tree-branch: #75431f;
+    --tree-leaf-1: #0b7a53;
+    --tree-leaf-2: #1f9d45;
+    --tree-leaf-3: #6fae0f;
+    --tree-blossom-1: #e0247a;
+    --tree-blossom-2: #ff7ab8;
   }
 </style>
 

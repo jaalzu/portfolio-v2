@@ -30,13 +30,10 @@ html.no-home-intro .reveal {
   }
 }
 
-.hero {
-  padding-top: var(--space-24);
-}
-
 /* ---- hero ---- */
 .hero {
   position: relative;
+  padding-top: var(--space-24);
 }
 
 .hero__title {
@@ -64,13 +61,10 @@ html.no-home-intro .reveal {
   display: inline-flex;
   align-items: center;
   vertical-align: baseline;
+  transform: translateY(1px);
 }
-/* ===== Rotador: difuminado (base) =====
-   1) Reemplazá en hero.css las reglas .hero__rotator, .hero__rotator-item,
-      .hero__rotator-item.is-active y .hero__rotator-item.is-leaving
-      (líneas 69 a 100) por este bloque.
-   2) Reemplazá el bloque @media (prefers-reduced-motion) del rotador por el de abajo. */
 
+/* ===== Rotador: difuminado ===== */
 .hero__rotator {
   display: inline-grid;
   vertical-align: baseline;
@@ -105,6 +99,7 @@ html.no-home-intro .reveal {
   filter: blur(0);
   transform: none;
   cursor: pointer;
+  user-select: none;
 }
 
 .hero__rotator-item.is-leaving {
@@ -128,8 +123,7 @@ html.no-home-intro .reveal {
   }
 }
 
-/* Botón de pausa (mismo lenguaje visual que el de Keyframes):
-   oculto hasta que se clickea la palabra, pegado a su derecha. */
+/* Botón de pausa: oculto hasta que se clickea la palabra, pegado a su derecha. */
 .hero__pause {
   position: absolute;
   top: 50%;
@@ -201,29 +195,8 @@ html.no-home-intro .reveal {
   transform: scale(1);
 }
 
-@media (prefers-reduced-motion: reduce) {
-  .hero__rotator-item {
-    transition: none;
-  }
-  .hero__rotator-item:not(:first-child) {
-    opacity: 0 !important;
-    transform: none;
-  }
-  .hero__rotator-item:first-child {
-    opacity: 1;
-    transform: none;
-  }
-  .hero__pause {
-    display: none;
-  }
-}
-
-.hero-card {
-  margin-top: 5.5rem !important;
-}
-
+/* ---- descripción: fade en las últimas letras, alto fijo ---- */
 .hero__desc {
-  margin: 0;
   max-inline-size: 60ch;
   font-family: var(--font-family-base);
   font-size: var(--text-base);
@@ -231,17 +204,96 @@ html.no-home-intro .reveal {
   line-height: var(--leading-relaxed);
 }
 
+.hero__greeting {
+  margin: 0;
+}
+.hero__greeting-name {
+  color: var(--color-text-heading);
+}
+.hero__desc-stack {
+  display: grid;
+}
+
+.hero__desc-stack > p {
+  grid-area: 1 / 1;
+  margin: 0;
+}
+
+.hero__desc-full,
+.hero__desc.is-expanded .hero__desc-short {
+  visibility: hidden;
+}
+
+.hero__desc.is-expanded .hero__desc-full {
+  visibility: visible;
+}
+
+.hero__desc-tail {
+  background-image: linear-gradient(
+    to right,
+    currentColor,
+    color-mix(in srgb, currentColor 20%, transparent)
+  );
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+
+/* enfoque + cascada */
+.hero__desc-word {
+  display: inline-block;
+}
+
+.hero__desc.is-expanded .hero__desc-word {
+  animation: descWord 0.45s cubic-bezier(0.22, 1, 0.36, 1) both;
+  animation-delay: calc(var(--i) * 14ms); /* ritmo de la cascada */
+}
+
+@keyframes descWord {
+  from {
+    opacity: 0;
+    filter: blur(8px);
+    transform: translateY(8px);
+  }
+}
+
+.hero__desc-toggle {
+  padding: 0;
+  color: var(--color-text-heading);
+  background: transparent;
+  border: 0;
+  margin-left: 2px;
+  font: var(--text-sm) var(--font-family-base);
+  text-decoration: underline;
+  text-decoration-color: color-mix(in srgb, currentColor 30%, transparent);
+  text-underline-offset: 3px;
+  cursor: pointer;
+  transition: text-decoration-color var(--transition-base);
+}
+
+.hero__desc-toggle:hover,
+.hero__desc-toggle:focus-visible {
+  text-decoration-color: currentColor;
+}
+
 .hero__desc-emphasis {
   color: var(--color-text-heading);
 }
 
+@media (prefers-reduced-motion: reduce) {
+  .hero__desc.is-expanded .hero__desc-word {
+    animation: none;
+  }
+}
+
+/* ---- acciones ---- */
 .hero__actions {
   display: flex;
   align-items: center;
   justify-content: space-between;
   flex-wrap: wrap;
   gap: var(--space-3) var(--space-4);
-  margin-top: calc(var(--space-5) + 2.25rem);
+  margin-top: var(--space-5);
 }
 
 .hero__find {
@@ -310,10 +362,10 @@ html.no-home-intro .reveal {
 
 /* ---- hero card: mismo sistema que link-card / showcase ----
    marco exterior pegado al interior (2px) + recuadro interior.
-   Usa solo tokens --color-*, así el tinte (r/g/b) y light/dark
+   Usa solo tokens --color-*, así el tinte y light/dark
    se aplican solos vía colors.css */
 .hero-card {
-  margin: var(--space-12) 0 0;
+  margin: 5.5rem 0 0 !important;
   padding: 1px;
   border: 1px solid var(--color-border-softer);
   border-radius: var(--radius-base);
@@ -328,8 +380,8 @@ html.no-home-intro .reveal {
 .hero-card__inner {
   display: flex;
   flex-direction: column;
-  gap: var(--space-4);
-  padding: var(--space-4);
+  gap: var(--space-3);
+  padding: var(--space-3) var(--space-4);
   border-radius: var(--radius-inner);
   transition: border-color var(--transition-base);
 }

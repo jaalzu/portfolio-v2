@@ -16,10 +16,10 @@ export const defaultGlobeTexts: Record<Lang, GlobeTexts> = {
   es: {
     thousands: ".",
     unavailable: "Soy de Argentina",
-    near: "Soy de Argentina. Parece que estás cerca.",
+    near: "Soy de Argentina. Estás cerca",
     far: {
       before: "Soy de Argentina, a unos ",
-      after: " de vos según tu IP.",
+      after: " de vos según tu IP",
     },
     flagLabel: "Argentina",
     canvasLabel: "Globo con la ruta entre Argentina y el visitante",
@@ -27,10 +27,10 @@ export const defaultGlobeTexts: Record<Lang, GlobeTexts> = {
   en: {
     thousands: ",",
     unavailable: "I'm from Argentina",
-    near: "I'm from Argentina. Looks like you're nearby.",
+    near: "I'm from Argentina. You're nearby",
     far: {
       before: "I'm from Argentina, roughly ",
-      after: " from you, based on your IP.",
+      after: " from you, based on your IP",
     },
     flagLabel: "Argentina",
     canvasLabel: "Globe showing the route between Argentina and the visitor",

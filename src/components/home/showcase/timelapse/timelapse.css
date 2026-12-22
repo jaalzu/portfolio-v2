@@ -103,6 +103,11 @@
   .last-update__timer {
     gap: 3px;
   }
+  .last-update {
+    padding-inline: var(--space-3);
+    border: 0;
+    box-shadow: none;
+  }
   .num {
     font-size: 0.75rem;
     letter-spacing: 0.04em;
