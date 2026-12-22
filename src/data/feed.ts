@@ -47,8 +47,8 @@ export const FEED_CAPTIONS: Record<string, FeedPostCaption> = {
     isAd: true,
   },
   "06-meme2": {
-    es: "-m 'simple refactor'",
-    en: "-m 'simple refactor'",
+    es: "git commit -m 'changing button color'",
+    en: "git commit -m 'changing button color'",
     likes: 431,
   },
   capy: {

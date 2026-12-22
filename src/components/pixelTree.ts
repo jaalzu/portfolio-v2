@@ -1,16 +1,16 @@
 /**
  * Pixel scene: a tree made of small squares that grows from the ground when
  * the page loads, with a small world around it (hills, grass, flowers,
- * mushrooms, rocks, a sun or moon, clouds and butterflies).
- * Drawn on a fixed, full-viewport canvas, every square the same size.
+ * mushrooms, a sun or moon, clouds and butterflies).
+ * Drawn on a fixed, full-viewport canvas.
  *
- * It is black and white (one ink color, squares at different opacities).
- * When the pointer moves over the page, the squares near it turn into small
- * digits and then fade back. Each digit is the square's own opacity, 0 to 9
- * (the trunk is a 9, the faint meadow is a 1 or a 2). No extra colors.
+ * Every color comes from a CSS variable set on the canvas (see PixelTree.astro):
+ * --tree-<tone>, one per entry in TONES. A missing one falls back to --tree-ink.
+ * The variables are re-read while the animation runs, so a site theme or tint
+ * that changes them also recolors the scene.
  *
- * Color comes from one CSS variable set on the canvas (see PixelTree.astro):
- *   --tree-ink   every square
+ * When --tree-ink is itself a color (not black, white or gray), the site is in
+ * its RGB mode and every square, the tree included, uses that one color.
  */
 
 export interface PixelTreeOptions {
@@ -23,6 +23,33 @@ export interface PixelTreeOptions {
   scale?: number;
 }
 
+const TONES = [
+  "trunk",
+  "branch",
+  "leaf-1",
+  "leaf-2",
+  "leaf-3",
+  "blossom-1",
+  "blossom-2",
+  "grass-1",
+  "grass-2",
+  "stem",
+  "petal-1",
+  "petal-2",
+  "petal-3",
+  "center",
+  "cap",
+  "cap-dot",
+  "stalk",
+  "sun",
+  "moon",
+  "star",
+  "cloud",
+  "butterfly-1",
+  "butterfly-2",
+] as const;
+export type Tone = (typeof TONES)[number];
+
 type Kind = "wood" | "twig" | "leaf" | "ground" | "decor" | "sun" | "moon";
 
 export interface Cell {
@@ -30,18 +57,15 @@ export interface Cell {
   y: number;
   t: number;
   kind: Kind;
+  tone: Tone;
   /** Opacity of the square. */
   a: number;
-  /** A solid square (a blossom or a flower center). */
-  acc: boolean;
   /** Phase of the leaf twinkle. */
   ph: number;
-  /** 0 to 1, how much the pointer has turned the square into a digit. */
-  heat: number;
+  /** What a click paints. Tree squares have none: they are always colored. */
+  obj?: string;
   /** Clock time when a fallen leaf grows back. 0 when the leaf is in place. */
   gone: number;
-  /** A star in the night sky: it twinkles a little. */
-  star?: boolean;
 }
 
 export interface Cloud {
@@ -76,10 +100,6 @@ const SPROUT = 0.3;
 const LAT = [0, 2, 2, 0]; // side branches per depth
 const POP = 0.6;
 const FLASH = 0.5;
-const GROUND_ALPHA = 0.5; // the meadow is fainter so the tree stands out
-const HOVER_PX = 80; // radius of the hover glow, in css pixels
-const HEAT_PEAK = 1;
-const HEAT_FADE = 0.35; // per second
 const TREE_DELAY = 1.4; // the tree starts once the ground has finished
 
 function mulberry32(a: number): () => number {
@@ -152,7 +172,8 @@ function buildTree(seed: number): { cells: Cell[]; endT: number } {
     const k = y * COLS + x;
     const e = map.get(k);
     if (!e) {
-      map.set(k, { x, y, t, kind, a: 1, acc: false, ph: 0, heat: 0, gone: 0 });
+      // tone and opacity are set once the whole tree exists
+      map.set(k, { x, y, t, kind, tone: "trunk", a: 1, ph: 0, gone: 0 });
       return;
     }
     if (RANK[kind] > RANK[e.kind]) {
@@ -257,24 +278,17 @@ function buildTree(seed: number): { cells: Cell[]; endT: number } {
         ),
       );
     } else if (depth < MAXD) {
-      grow(
-        x,
-        y,
-        ang - (0.35 + rand() * 0.4),
-        len * (0.55 + rand() * 0.13),
-        r1 * 0.9,
-        depth + 1,
-        tEnd,
-      );
-      grow(
-        x,
-        y,
-        ang + (0.35 + rand() * 0.4),
-        len * (0.55 + rand() * 0.13),
-        r1 * 0.9,
-        depth + 1,
-        tEnd,
-      );
+      for (const dir of [-1, 1]) {
+        grow(
+          x,
+          y,
+          ang + dir * (0.35 + rand() * 0.4),
+          len * (0.55 + rand() * 0.13),
+          r1 * 0.9,
+          depth + 1,
+          tEnd,
+        );
+      }
     } else {
       tips.push({ x, y, t: tEnd, R: 3 + rand() * 2 });
     }
@@ -349,8 +363,10 @@ function buildTree(seed: number): { cells: Cell[]; endT: number } {
     if (c.t > endT) endT = c.t;
     if (c.kind === "wood") {
       c.a = 0.95;
+      c.tone = "trunk";
     } else if (c.kind === "twig") {
       c.a = 0.75;
+      c.tone = "branch";
     } else {
       const h = clamp01((GROUND - c.y - 15) / 65);
       const v =
@@ -359,8 +375,11 @@ function buildTree(seed: number): { cells: Cell[]; endT: number } {
         (0.12 * (CX - c.x)) / CX +
         (j - 0.5) * 0.24;
       c.a = 0.2 + 0.6 * clamp01(v);
-      c.acc = hash(c.x * 11 + 7, c.y * 17 + 3) < 0.05 + 0.13 * h;
-      if (c.acc) c.a = 0.95;
+      c.tone = c.a < 0.42 ? "leaf-1" : c.a < 0.6 ? "leaf-2" : "leaf-3";
+      if (hash(c.x * 11 + 7, c.y * 17 + 3) < 0.05 + 0.13 * h) {
+        c.a = 0.95;
+        c.tone = j < 0.65 ? "blossom-1" : "blossom-2";
+      }
     }
   }
   return { cells, endT };
@@ -390,40 +409,33 @@ export function build(
     map.set(c.y * cols + c.x, c);
   }
 
+  let obj = ""; // the thing being built
+  // The sun and the moon are painted in three parts: top, middle and bottom.
+  const band = (dy: number): number => (dy < -2 ? 0 : dy <= 2 ? 1 : 2);
+
   function put(
     x: number,
     y: number,
     t: number,
     kind: Kind,
     a: number,
-    acc = false,
-    star = false,
+    tone: Tone,
   ): void {
     if (x < 0 || x >= cols || y < 0 || y >= rows) return;
-    if (kind === "ground" || kind === "decor") a *= GROUND_ALPHA;
     // The moon gets its own key space, so it can sit on the same squares as the sun.
     const k = y * cols + x + (kind === "moon" ? cols * rows : 0);
     const e = map.get(k);
     if (!e) {
-      map.set(k, {
-        x,
-        y,
-        t,
-        kind,
-        a,
-        acc,
-        ph: hash(x * 3 + 1, y * 5 + 2) * 6.283,
-        heat: 0,
-        gone: 0,
-        star,
-      });
+      const ph = hash(x * 3 + 1, y * 5 + 2) * 6.283;
+      map.set(k, { x, y, t, kind, tone, a, ph, gone: 0, obj });
       return;
     }
     if (RANK[kind] > RANK[e.kind]) {
       e.kind = kind;
       e.t = t;
       e.a = a;
-      e.acc = acc;
+      e.tone = tone;
+      e.obj = obj;
     } else if (RANK[kind] === RANK[e.kind] && t < e.t) {
       e.t = t;
     }
@@ -451,12 +463,15 @@ export function build(
   const bend = (i: number, h: number, dir: number): number =>
     Math.round(Math.pow(i / h, 2) * dir * 2);
   const gT = (x: number): number => (away(x) / Math.max(1, cols / 2)) * 0.6;
+  const grass = (x: number): Tone =>
+    hash(x * 7, 31) < 0.5 ? "grass-1" : "grass-2";
 
   for (let x = 0; x < cols; x++) {
     const s = surf(x);
     const tg = gT(x);
-    put(x, s, tg, "ground", 0.3 + 0.15 * hash(x * 5 + 1, 9));
-    if (rnd() < 0.3) put(x, s + 1, tg + 0.03, "ground", 0.2);
+    obj = `grass:${Math.floor((x - treeCx) / 8)}`;
+    put(x, s, tg, "ground", 0.6 + 0.3 * hash(x * 5 + 1, 9), grass(x));
+    if (rnd() < 0.3) put(x, s + 1, tg + 0.03, "ground", 0.45, "grass-1");
   }
   // Only short grass: 1 or 2 squares tall. No tall weeds.
   for (let x = 0; x < cols; x++) {
@@ -467,9 +482,11 @@ export function build(
     if (rnd() > 0.4 + 0.5 * patch) continue;
     const h = 1 + Math.floor(rnd() * 2);
     const dir = rnd() < 0.5 ? -1 : 1;
-    const a = 0.35 + 0.3 * rnd();
+    const a = 0.6 + 0.35 * rnd();
+    obj = `grass:${Math.floor((x - treeCx) / 8)}`;
     for (let i = 1; i <= h; i++) {
-      put(x + lean(i, h, dir), s - i, tg + i * 0.04 + rnd() * 0.1, "ground", a);
+      const t = tg + i * 0.04 + rnd() * 0.1;
+      put(x + lean(i, h, dir), s - i, t, "ground", a, grass(x));
     }
   }
 
@@ -481,64 +498,58 @@ export function build(
   const shrooms = Math.floor(cols / 45) + 1;
   for (let n = 0; n < shrooms; n++) {
     const x0 = pickX(8);
+    obj = `mushroom:${n}`;
     const s = surf(x0);
     const t = decorT + rnd() * 1.2;
-    put(x0, s - 1, t, "decor", 0.6);
-    put(x0, s - 2, t + 0.05, "decor", 0.6);
+    put(x0, s - 1, t, "decor", 0.9, "stalk");
+    put(x0, s - 2, t + 0.05, "decor", 0.9, "stalk");
     for (let dx = -2; dx <= 2; dx++)
-      put(x0 + dx, s - 3, t + 0.1, "decor", 0.75);
+      put(x0 + dx, s - 3, t + 0.1, "decor", 1, "cap");
     for (let dx = -1; dx <= 1; dx++)
-      put(x0 + dx, s - 4, t + 0.15, "decor", 0.75);
-    put(x0, s - 4, t + 0.15, "decor", 0.95, true);
+      put(x0 + dx, s - 4, t + 0.15, "decor", 1, dx ? "cap" : "cap-dot");
   }
 
-  // Flowers: shorter, curved stems, three shapes (the stiff tulip is gone).
+  // Flowers: shorter, curved stems, three shapes. Each one picks a petal color.
+  const petalTones: Tone[] = ["petal-1", "petal-2", "petal-3"];
   const flowers = Math.floor(cols / 5);
   for (let n = 0; n < flowers; n++) {
     const x0 = pickX(5);
+    obj = `flower:${n}`;
     const s = surf(x0);
     const shape = Math.floor(rnd() * 3);
     const h = 2 + Math.floor(rnd() * 4);
     const dir = rnd() < 0.5 ? -1 : 1;
     const t = decorT + spread(x0) + rnd() * 0.8;
+    const petal = petalTones[Math.floor(hash(x0, n) * 3)];
     for (let i = 1; i <= h; i++)
-      put(x0 + bend(i, h, dir), s - i, t + i * 0.05, "decor", 0.55);
+      put(x0 + bend(i, h, dir), s - i, t + i * 0.05, "decor", 0.85, "stem");
     const hx = x0 + bend(h, h, dir);
     const hy = s - h - 1;
     const tt = t + h * 0.05 + 0.3;
     if (shape === 0) {
       // daisy
-      put(hx, hy, tt, "decor", 0.95, true);
-      put(hx - 1, hy, tt + 0.02, "decor", 0.8);
-      put(hx + 1, hy, tt + 0.02, "decor", 0.8);
-      put(hx, hy - 1, tt + 0.04, "decor", 0.8);
-      put(hx, hy + 1, tt + 0.04, "decor", 0.8);
+      put(hx, hy, tt, "decor", 1, "center");
+      put(hx - 1, hy, tt + 0.02, "decor", 0.95, petal);
+      put(hx + 1, hy, tt + 0.02, "decor", 0.95, petal);
+      put(hx, hy - 1, tt + 0.04, "decor", 0.95, petal);
+      put(hx, hy + 1, tt + 0.04, "decor", 0.95, petal);
     } else if (shape === 1) {
-      // dandelion
+      // dandelion (the center goes first: a later put cannot repaint a square)
+      put(hx, hy - 1, tt, "decor", 1, "center");
       for (let dy = -2; dy <= 2; dy++) {
         for (let dx = -2; dx <= 2; dx++) {
-          if (
-            Math.abs(dx) + Math.abs(dy) <= 2 &&
-            (dx === 0 && dy === 0 ? true : rnd() < 0.75)
-          ) {
-            put(
-              hx + dx,
-              hy - 1 + dy,
-              tt + 0.02 * (Math.abs(dx) + Math.abs(dy)),
-              "decor",
-              0.45,
-            );
-          }
+          const d = Math.abs(dx) + Math.abs(dy);
+          if (d > 0 && d <= 2 && rnd() < 0.75)
+            put(hx + dx, hy - 1 + dy, tt + 0.02 * d, "decor", 0.8, petal);
         }
       }
-      put(hx, hy - 1, tt, "decor", 0.95, true);
     } else {
       // cluster of buds
-      put(hx, hy, tt, "decor", 0.95, true);
-      put(hx - 2, hy + 1, tt + 0.05, "decor", 0.95, true);
-      put(hx + 2, hy + 1, tt + 0.1, "decor", 0.95, true);
-      put(hx - 1, hy + 2, tt + 0.05, "decor", 0.55);
-      put(hx + 1, hy + 2, tt + 0.1, "decor", 0.55);
+      put(hx, hy, tt, "decor", 1, petal);
+      put(hx - 2, hy + 1, tt + 0.05, "decor", 1, petal);
+      put(hx + 2, hy + 1, tt + 0.1, "decor", 1, petal);
+      put(hx - 1, hy + 2, tt + 0.05, "decor", 0.85, "stem");
+      put(hx + 1, hy + 2, tt + 0.1, "decor", 0.85, "stem");
     }
   }
 
@@ -551,41 +562,43 @@ export function build(
   // Sun (light theme) and crescent moon with stars (dark theme), same spot.
   const sx = Math.round(cols * 0.86);
   const sy = Math.round(rows * 0.13);
-  for (let dy = -6; dy <= 6; dy++) {
-    for (let dx = -6; dx <= 6; dx++) {
-      const d = Math.hypot(dx, dy);
-      if (d <= 6)
-        put(sx + dx, sy + dy, skyT + d * 0.02, "sun", 0.42 - (d / 6) * 0.14);
-      if (d <= 6 && Math.hypot(dx - 3, dy + 1.5) > 5.2)
-        put(sx + dx, sy + dy, skyT + d * 0.02, "moon", 0.85 - (d / 6) * 0.15);
-    }
-  }
-  // A faint halo around the crescent: one ring of squares that fades out.
   const cres = (dx: number, dy: number): boolean =>
     Math.hypot(dx, dy) <= 6 && Math.hypot(dx - 3, dy + 1.5) > 5.2;
   const crescent: [number, number][] = [];
-  for (let dy = -6; dy <= 6; dy++)
-    for (let dx = -6; dx <= 6; dx++) if (cres(dx, dy)) crescent.push([dx, dy]);
+  for (let dy = -6; dy <= 6; dy++) {
+    for (let dx = -6; dx <= 6; dx++) {
+      const d = Math.hypot(dx, dy);
+      obj = `sun:${band(dy)}`;
+      if (d <= 6)
+        put(sx + dx, sy + dy, skyT + d * 0.02, "sun", 1 - d / 24, "sun");
+      if (cres(dx, dy)) {
+        crescent.push([dx, dy]);
+        obj = `moon:${band(dy)}`;
+        put(sx + dx, sy + dy, skyT + d * 0.02, "moon", 0.95 - d / 40, "moon");
+      }
+    }
+  }
+  // A faint halo around the crescent: one ring of squares that fades out.
   for (let dy = -9; dy <= 9; dy++) {
     for (let dx = -9; dx <= 9; dx++) {
       if (cres(dx, dy)) continue;
       let m = 99;
       for (const [qx, qy] of crescent)
         m = Math.min(m, Math.hypot(dx - qx, dy - qy));
-      if (m < 2.8)
-        put(sx + dx, sy + dy, skyT + m * 0.03, "moon", 0.2 * (1 - m / 2.8));
+      if (m < 2.8) {
+        const a = 0.2 * (1 - m / 2.8);
+        obj = `moon:${band(dy)}`;
+        put(sx + dx, sy + dy, skyT + m * 0.03, "moon", a, "moon");
+      }
     }
   }
   for (let k = 0; k < 8; k++) {
     const ang = (k * Math.PI) / 4;
     for (const r of [8.5, 10.5]) {
-      put(
-        Math.round(sx + Math.cos(ang) * r),
-        Math.round(sy + Math.sin(ang) * r),
-        skyT + r * 0.005,
-        "sun",
-        0.3,
-      );
+      const x = Math.round(sx + Math.cos(ang) * r);
+      const y = Math.round(sy + Math.sin(ang) * r);
+      obj = `sun:${band(y - sy)}`;
+      put(x, y, skyT + r * 0.005, "sun", 0.7, "sun");
     }
   }
   const skyH = Math.max(6, Math.round(ground * 0.34));
@@ -593,15 +606,10 @@ export function build(
     // slightly pushed toward the left and right edges
     const u = rnd() * 2 - 1;
     const sxn = 0.5 + 0.5 * Math.sign(u) * Math.pow(Math.abs(u), 0.75);
-    put(
-      2 + Math.floor(sxn * (cols - 4)),
-      2 + Math.floor(rnd() * skyH),
-      skyT + rnd() * 0.15,
-      "moon",
-      0.35 + 0.3 * rnd(),
-      false,
-      true,
-    );
+    const x = 2 + Math.floor(sxn * (cols - 4));
+    const y = 2 + Math.floor(rnd() * skyH);
+    obj = `star:${k}`;
+    put(x, y, skyT + rnd() * 0.15, "moon", 0.5 + 0.4 * rnd(), "star");
   }
 
   // Clouds drift across the sky.
@@ -653,8 +661,6 @@ export function build(
   };
 }
 
-const DIGITS = "0123456789";
-
 const easeOutBack = (t: number): number => {
   const c1 = 1.70158;
   const c3 = c1 + 1;
@@ -688,11 +694,15 @@ interface Petal {
   vx: number;
   vy: number;
   a: number;
+  tone: Tone;
   ph: number;
   fade: number;
   landed: boolean;
 }
 interface Butterfly {
+  /** Where it was last drawn, in cells. */
+  x?: number;
+  y?: number;
   cx: number;
   cy: number;
   amp: number;
@@ -716,8 +726,33 @@ export function initPixelTree(
   console.info(`[pixel-tree] seed ${seed}`);
   const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
-  let ink = "#888888";
+  const colors = {} as Record<Tone, string>;
+  let colorsAt = 0;
   let dark = true;
+  let mono = false;
+  // From --tree-dim: how strong everything around a colored tree is (0 to 1).
+  // 0 means unset: the black and white look.
+  let dim = 0;
+  // From --tree-paint: 1 keeps everything but the tree black and white until
+  // it is clicked or dragged over. Paint stays until the page is reloaded.
+  let paint = false;
+  let ink = "#888888";
+  const painted = new Set<string>();
+  // Which things sit on each square, so painting never has to scan the scene.
+  const things = new Map<number, string[]>();
+  const probe = document.createElement("canvas").getContext("2d", {
+    willReadFrequently: true,
+  });
+
+  /** True when the color is clearly not black, white or gray. */
+  function isColor(css: string): boolean {
+    if (!probe) return false;
+    probe.clearRect(0, 0, 1, 1);
+    probe.fillStyle = css;
+    probe.fillRect(0, 0, 1, 1);
+    const [r, gr, b] = probe.getImageData(0, 0, 1, 1).data;
+    return Math.max(r, gr, b) - Math.min(r, gr, b) > 60;
+  }
   let scene: Scene | null = null;
   let sceneKey = "";
   let leaves: Cell[] = [];
@@ -742,14 +777,21 @@ export function initPixelTree(
   let ox = 0;
   let oy = 0;
   let dpr = 1;
-  let px = -1e9;
-  let py = -1e9;
-  let tx = -1e9;
-  let ty = -1e9;
 
   function readColors(): void {
     const style = getComputedStyle(canvas);
-    ink = style.getPropertyValue("--tree-ink").trim() || ink;
+    // Accepts any CSS color, or bare RGB channels such as "255 90 160".
+    const read = (name: string, fallback: string): string => {
+      const v = style.getPropertyValue(name).trim();
+      if (!v) return fallback;
+      return /^\d+[\s,]+\d+[\s,]+\d+$/.test(v) ? `rgb(${v})` : v;
+    };
+    ink = read("--tree-ink", "#888888");
+    mono = isColor(ink);
+    paint = read("--tree-paint", "0") === "1";
+    dim = mono ? 0 : Number(read("--tree-dim", "0")) || 0;
+    for (const tone of TONES)
+      colors[tone] = mono ? ink : read(`--tree-${tone}`, ink);
     dark = document.documentElement.dataset.theme !== "light";
   }
 
@@ -776,6 +818,12 @@ export function initPixelTree(
     if (key === sceneKey && scene) return;
     sceneKey = key;
     scene = build(seed, cols, rows, treeCx);
+    things.clear();
+    for (const c of scene.cells) {
+      if (!c.obj) continue;
+      const k = c.y * cols + c.x;
+      things.set(k, [...(things.get(k) ?? []), c.obj]);
+    }
     const gr = scene.ground;
     // Leaves that can fall: canopy squares with nothing under them, so they
     // really come off the underside of the tree.
@@ -802,18 +850,11 @@ export function initPixelTree(
     }
   }
 
-  function drawCells(sim: number, dt: number): void {
+  function drawCells(sim: number): void {
     if (!scene) return;
-    const cells = scene.cells;
-    const R = HOVER_PX * dpr;
-    const pointer = px > -1e8;
     const twinkle = done && !reduce;
-    g.font = `${Math.max(7 * dpr, cs * 1.15)}px ui-monospace, Menlo, Consolas, monospace`;
-    g.textAlign = "center";
-    g.textBaseline = "middle";
 
-    for (let i = 0; i < cells.length; i++) {
-      const c = cells[i];
+    for (const c of scene.cells) {
       if (c.t > sim) break;
       if ((c.kind === "sun" && dark) || (c.kind === "moon" && !dark)) continue;
 
@@ -829,19 +870,32 @@ export function initPixelTree(
       // Sky and decoration fade in softly; ground and tree pop with a bounce.
       const soft = c.kind === "decor" || c.kind === "sun" || c.kind === "moon";
       const fadeIn = soft ? clamp01(age / 1.2) : 1;
+      // Colored tree squares are lifted to stay vivid. The meadow and the sun
+      // are faint, so the tree stands out.
+      const tree = c.kind === "wood" || c.kind === "twig" || c.kind === "leaf";
+      const faint =
+        c.kind === "ground" || c.kind === "decor"
+          ? 0.5
+          : c.kind === "sun"
+            ? 0.4
+            : 1;
+      const alpha = tree && !mono ? 0.45 + 0.55 * c.a : c.a * (dim || faint);
+      const isPainted = paint && !!c.obj && painted.has(c.obj);
       const cx = ox + (c.x + 0.5) * cs;
       const cy = oy + (c.y + 0.5) * cs;
 
       let k = soft ? 1 : age >= POP ? 1 : easeOutBack(age / POP);
       if (twinkle && c.kind === "leaf")
         k *= 1 + 0.08 * Math.sin(clock * 1.6 + c.ph);
+      if (twinkle && c.tone === "star")
+        k *= 1 + 0.25 * Math.sin(clock * 2 + c.ph);
       k *= back;
       const s = cs * 0.8 * k;
       const x = cx - s / 2;
       const y = cy - s / 2;
 
-      g.fillStyle = ink;
-      g.globalAlpha = c.a * fadeIn;
+      g.fillStyle = paint && c.obj && !isPainted ? ink : colors[c.tone];
+      g.globalAlpha = (isPainted ? c.a : alpha) * fadeIn;
       if (g.globalAlpha > 0.01) g.fillRect(x, y, s, s);
       if (!soft && age < FLASH) {
         g.globalAlpha = (1 - age / FLASH) * 0.9;
@@ -858,11 +912,12 @@ export function initPixelTree(
     const k = clamp01((sim - sc.skyT) / 1.5);
     if (k <= 0) return;
     const s = cs * 0.8;
-    g.fillStyle = ink;
 
     // Clouds.
-    g.globalAlpha = 0.16 * k;
-    for (const cl of sc.clouds) {
+    sc.clouds.forEach((cl, i) => {
+      const on = paint && painted.has(`cloud:${i}`);
+      g.fillStyle = paint && !on ? ink : colors.cloud;
+      g.globalAlpha = (on ? 0.6 : dim ? 0.35 * dim : 0.16) * k;
       cl.x += cl.v * dt;
       if (cl.x > sc.cols + 10) cl.x = -cl.w - 10;
       const bx = Math.round(cl.x);
@@ -874,11 +929,14 @@ export function initPixelTree(
           s,
         );
       }
-    }
+    });
 
     // Butterflies drifting low over the meadow.
-    g.globalAlpha = 0.4 * k;
-    for (const b of flutter) {
+    flutter.forEach((b, i) => {
+      const on = paint && painted.has(`butterfly:${i}`);
+      const tone = colors[i % 2 ? "butterfly-2" : "butterfly-1"];
+      g.fillStyle = paint && !on ? ink : tone;
+      g.globalAlpha = (on ? 1 : dim ? 0.9 * dim : 0.4) * k;
       b.cx += b.drift * dt;
       if (b.cx > sc.cols + 6) b.cx = -6;
       else if (b.cx < -6) b.cx = sc.cols + 6;
@@ -892,6 +950,8 @@ export function initPixelTree(
           Math.sin(clock * 0.5 + b.ph2) * 4 +
           Math.sin(clock * 2.3 + b.ph) * 0.8,
       );
+      b.x = bx;
+      b.y = by;
       const shape =
         Math.floor(clock * 5 + b.ph * 3) % 2 === 0
           ? BUTTERFLY_OPEN
@@ -899,14 +959,13 @@ export function initPixelTree(
       for (const [dx, dy] of shape) {
         g.fillRect(ox + (bx + dx + 0.1) * cs, oy + (by + dy + 0.1) * cs, s, s);
       }
-    }
+    });
     g.globalAlpha = 1;
   }
 
   function drawExtras(dt: number): void {
     if (!scene) return;
     const sc = scene;
-    g.fillStyle = ink;
 
     // Falling leaves. Each one comes off a real square of the canopy, which
     // disappears and grows back a few seconds later.
@@ -923,7 +982,8 @@ export function initPixelTree(
           y: c.y + 1,
           vx: (Math.random() - 0.4) * 1.5,
           vy: 0.3 + Math.random(),
-          a: Math.max(0.5, c.a),
+          a: Math.max(0.7, c.a),
+          tone: c.tone,
           ph: Math.random() * 6.28,
           fade: 0,
           landed: false,
@@ -944,18 +1004,16 @@ export function initPixelTree(
       } else {
         p.fade += dt / 1.2;
       }
-      const gx = Math.round(p.x);
-      const gy = Math.round(p.y);
-      const cx = ox + (gx + 0.5) * cs;
-      const cy = oy + (gy + 0.5) * cs;
+      const cx = ox + (Math.round(p.x) + 0.5) * cs;
+      const cy = oy + (Math.round(p.y) + 0.5) * cs;
       g.globalAlpha = Math.max(0, 1 - p.fade) * p.a;
-      g.fillStyle = ink;
+      g.fillStyle = colors[p.tone];
       g.fillRect(cx - ps / 2, cy - ps / 2, ps, ps);
     }
     petals = petals.filter((p) => p.fade < 1);
 
     // Shooting star: a short diagonal streak with a fading tail.
-    if (dark && !reduce) {
+    if (dark) {
       if (!shoot && clock >= nextShoot) {
         const dir = Math.random() < 0.5 ? -1 : 1;
         shoot = {
@@ -982,7 +1040,7 @@ export function initPixelTree(
           const ux = shoot.vx / sp;
           const uy = shoot.vy / sp;
           const q = cs * 0.8;
-          g.fillStyle = ink;
+          g.fillStyle = colors.star;
           for (let i = 0; i < 10; i++) {
             g.globalAlpha = 0.9 * (1 - i / 10) * (1 - k);
             const gx = Math.round(shoot.x - ux * i);
@@ -995,15 +1053,132 @@ export function initPixelTree(
     g.globalAlpha = 1;
   }
 
+  const BRUSH = 2.5; // radius in squares; squares are small, so be generous
+
+  /** The names of the things under the brush. */
+  function thingsAt(x: number, y: number): string[] {
+    if (!scene) return [];
+    const { cols, clouds } = scene;
+    const found: string[] = [];
+    const add = (id: string): void => {
+      found.push(id);
+    };
+    for (let gy = Math.floor(y - BRUSH); gy <= y + BRUSH; gy++) {
+      for (let gx = Math.floor(x - BRUSH); gx <= x + BRUSH; gx++) {
+        if (gx < 0 || gx >= cols) continue;
+        const d = Math.hypot(gx + 0.5 - x, gy + 0.5 - y);
+        if (d > BRUSH) continue;
+        for (const id of things.get(gy * cols + gx) ?? []) {
+          const sky = id.startsWith("sun") || id.startsWith("moon");
+          if (id.startsWith(dark ? "sun" : "moon")) continue;
+          // only the square under the pointer, so one click paints one part
+          if (!sky || d < 0.75) add(id);
+        }
+      }
+    }
+    flutter.forEach((f, i) => {
+      if (f.x !== undefined && Math.hypot(f.x + 0.5 - x, f.y! + 0.5 - y) < 4)
+        add(`butterfly:${i}`);
+    });
+    clouds.forEach((cl, i) => {
+      const near = ([dx, dy]: [number, number]): boolean =>
+        Math.hypot(Math.round(cl.x) + dx + 0.5 - x, cl.y + dy + 0.5 - y) <
+        BRUSH;
+      if (cl.cells.some(near)) add(`cloud:${i}`);
+    });
+    return found;
+  }
+
+  /** Paints everything under the brush. True when it touched something. */
+  function paintAt(x: number, y: number): boolean {
+    const found = thingsAt(x, y);
+    for (const id of found) painted.add(id);
+    return found.length > 0;
+  }
+
+  // The canvas ignores the pointer, so the brush is read from the window.
+  let brush: { x: number; y: number; onThing: boolean } | null = null;
+
+  const toGrid = (e: PointerEvent): [number, number] => {
+    const rect = canvas.getBoundingClientRect();
+    return [
+      ((e.clientX - rect.left) * dpr - ox) / cs,
+      ((e.clientY - rect.top) * dpr - oy) / cs,
+    ];
+  };
+
+  // Links, buttons, fields and text keep their normal behavior.
+  const isContent = (el: Element): boolean =>
+    !!el.closest("a, button, input, textarea, select, label") ||
+    [...el.childNodes].some(
+      (n) => n.nodeType === Node.TEXT_NODE && n.textContent?.trim(),
+    );
+  /** A pointing hand over anything that can still be painted. */
+  const setCursor = (on: boolean): void => {
+    const cursor = on ? "pointer" : "";
+    if (document.body.style.cursor !== cursor)
+      document.body.style.cursor = cursor;
+  };
+  const onDown = (e: PointerEvent): void => {
+    const el = e.target as Element;
+    if (!paint || e.button !== 0) return;
+    if (isContent(el)) return;
+    const [x, y] = toGrid(e);
+    brush = { x, y, onThing: paintAt(x, y) };
+    if (reduce) drawStill();
+  };
+  const onMove = (e: PointerEvent): void => {
+    if (!paint) return;
+    const [x, y] = toGrid(e);
+    setCursor(
+      !isContent(e.target as Element) &&
+        thingsAt(x, y).some((id) => !painted.has(id)),
+    );
+    if (!brush) return;
+    // Fill the gap between two events, so a fast drag skips nothing.
+    const steps = Math.ceil(Math.hypot(x - brush.x, y - brush.y) / BRUSH) || 1;
+    for (let i = 1; i <= steps; i++) {
+      paintAt(
+        brush.x + ((x - brush.x) * i) / steps,
+        brush.y + ((y - brush.y) * i) / steps,
+      );
+    }
+    brush.x = x;
+    brush.y = y;
+    if (reduce) drawStill();
+  };
+  const onUp = (): void => {
+    brush = null;
+  };
+  // Dragging must not select the page. On touch screens a drag that starts on a
+  // thing paints; one that starts on empty space still scrolls.
+  const onSelect = (e: Event): void => {
+    if (brush) e.preventDefault();
+  };
+  const onTouchMove = (e: TouchEvent): void => {
+    if (brush?.onThing) e.preventDefault();
+  };
+  const listeners: [string, EventListener][] = [
+    ["pointerdown", onDown as EventListener],
+    ["pointermove", onMove as EventListener],
+    ["pointerup", onUp],
+    ["pointercancel", onUp],
+    ["selectstart", onSelect],
+    ["touchmove", onTouchMove as EventListener],
+  ];
+
+  /** The still picture for people who prefer reduced motion. */
+  function drawStill(): void {
+    g.clearRect(0, 0, canvas.width, canvas.height);
+    drawCells(Infinity);
+  }
+
   function fit(): void {
     const d = Math.min(2, window.devicePixelRatio || 1);
     canvas.width = Math.round(canvas.clientWidth * d);
     canvas.height = Math.round(canvas.clientHeight * d);
     layout();
-    if (reduce && scene) {
-      g.clearRect(0, 0, canvas.width, canvas.height);
-      drawCells(Infinity, 0);
-    }
+    if (reduce) drawStill();
   }
 
   function frame(now: number): void {
@@ -1011,48 +1186,26 @@ export function initPixelTree(
     const dt = Math.min(0.05, lastT ? (now - lastT) / 1000 : 0);
     lastT = now;
     clock += dt;
-
-    // The glow follows the pointer a little behind it, which keeps it calm.
-    if (tx > -1e8) {
-      if (px < -1e8) {
-        px = tx;
-        py = ty;
-      } else {
-        const k = Math.min(1, dt * 3);
-        px += (tx - px) * k;
-        py += (ty - py) * k;
-      }
-    } else {
-      px = -1e9;
-      py = -1e9;
+    // Picks up colors that change without touching an attribute (animated RGB).
+    if (now - colorsAt > 100) {
+      colorsAt = now;
+      readColors();
     }
 
     if (scene) {
       const sim = ((now - start) / 1000 / duration) * scene.endT;
-      if (!done && sim >= scene.endT) {
-        done = true;
-      }
+      if (sim >= scene.endT) done = true;
       g.clearRect(0, 0, canvas.width, canvas.height);
       const at = done ? Infinity : sim;
-      drawCells(at, dt);
+      drawCells(at);
       drawSky(dt, at);
       if (done) drawExtras(dt);
     }
     raf = requestAnimationFrame(frame);
   }
 
-  const onMove = (e: PointerEvent): void => {
-    const rect = canvas.getBoundingClientRect();
-    const d = canvas.width / Math.max(1, canvas.clientWidth);
-    tx = (e.clientX - rect.left) * d;
-    ty = (e.clientY - rect.top) * d;
-  };
-  const onLeave = (): void => {
-    tx = -1e9;
-    ty = -1e9;
-  };
-
   readColors();
+  if (reduce) done = true;
   fit();
 
   const resize = new ResizeObserver(fit);
@@ -1060,25 +1213,24 @@ export function initPixelTree(
   // The theme toggle changes CSS variables through these attributes.
   const theme = new MutationObserver(() => {
     readColors();
-    if (reduce && scene) {
-      g.clearRect(0, 0, canvas.width, canvas.height);
-      drawCells(Infinity, 0);
-    }
+    if (reduce) drawStill();
   });
   theme.observe(document.documentElement, {
     attributes: true,
-    attributeFilter: ["data-theme", "data-theme-pref", "data-tint"],
+    attributeFilter: ["data-theme", "data-theme-pref", "data-tint", "style"],
   });
 
-  if (reduce) {
-    done = true;
-  } else {
-    raf = requestAnimationFrame(frame);
-  }
+  for (const [type, fn] of listeners)
+    window.addEventListener(type, fn, {
+      passive: type !== "touchmove" && type !== "selectstart",
+    });
+  if (!reduce) raf = requestAnimationFrame(frame);
 
   return () => {
     cancelAnimationFrame(raf);
     resize.disconnect();
     theme.disconnect();
+    for (const [type, fn] of listeners) window.removeEventListener(type, fn);
+    setCursor(false);
   };
 }

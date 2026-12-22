@@ -60,7 +60,7 @@
   background: transparent;
   color: var(--color-text);
   font: inherit;
-  font-size: calc(var(--text-sm) + 2px);
+  font-size: var(--text-sm);
   line-height: 1;
   cursor: pointer;
 }

@@ -15,107 +15,135 @@ const rotating = [
 const copy = {
   es: {
     titleLead: "Combinando diseño e ingeniería para crear",
-    desc: "Trabajo en la parte visible de la web, creando y mejorando experiencias que se sienten naturales al usarlas. Me importa profundamente lo que construyo y encaro cada proyecto con pasión y compromiso, desarrollando software confiable respaldado por ingeniería sólida y altos estándares de calidad.",
+    desc: "Trabajo en la parte visible de la web, creando experiencias que se sienten naturales al usarlas. Me importa profundamente lo que construyo y busco mantener altos estándares de calidad en cada proyecto.",
+    descMore:
+      "Trabajo principalmente con React, TypeScript y Next.js, y disfruto aprender nuevas tecnologías a medida que evolucionan los proyectos. Los flujos asistidos por IA son una parte integral de cómo exploro ideas, prototipo y resuelvo problemas técnicos de forma eficiente.",
+    more: "Leer más",
+    less: "Leer menos",
     find: "Encontrame",
     talk: "Hablemos",
     pause: "Pausar",
     resume: "Reanudar",
   },
   en: {
-    titleLead: "Blending design and engineering to create",
-    desc: "I work across the user-facing aspects of the web, creating and improving experiences that feel natural to use. I care deeply about what I build and approach every project with passion and commitment, building reliable software backed by solid engineering and high standards of quality.",
+    titleLead: "Blending design and Engineering to create",
+    desc: "I work on the user-facing side of the web, creating experiences that connect with people. I care deeply about what I build and hold myself to high standards of quality.",
+    descMore:
+      "I work primarily with React, TypeScript, Next.js and CSS, and I'm always open to learning new technologies. I've been using AI throughout my development workflow to explore new possibilities and push boundaries.",
+    more: "Read more",
+    less: "Read less",
     find: "Find me",
     talk: "Let's talk",
     pause: "Pause",
     resume: "Resume",
   },
 } as const;
+
+const langs = ["es", "en"] as const;
+
+const FADE_WORDS = 1; // palabras del final que se desvanecen
+
+// se corta entre palabras: así el formateador no puede partir ninguna
+const splitDesc = (text: string) => {
+  const words = text.replace(/\.$/, "").split(" ");
+  return {
+    head: words.slice(0, -FADE_WORDS).join(" "),
+    tail: words.slice(-FADE_WORDS).join(" "),
+  };
+};
 ---
 
 <TopNav />
 
 <div class="hero">
   <h1 class="hero__title reveal reveal--after" style="--i: 1">
-    <span class="lang-es">
-      <span class="hero__title-static">{copy.es.titleLead}</span>{" "}
-      <span class="hero__rotator-group" data-rotator-group>
-        <span class="hero__rotator" data-rotator aria-hidden="true">
-          {rotating.map((word, i) => (
+    {langs.map((lang) => (
+      <span class={`lang-${lang}`}>
+        <span class="hero__title-static">{copy[lang].titleLead}</span>{" "}
+        <span class="hero__rotator-group" data-rotator-group>
+          <span class="hero__rotator" data-rotator aria-hidden="true">
+            {rotating.map((word, i) => (
+              <span
+                class:list={["hero__rotator-item", i === 0 && "is-active"]}
+                style={`--i:${i}`}
+              >
+                {word}
+              </span>
+            ))}
+          </span>
+          <button
+            class="hero__pause"
+            type="button"
+            data-rotator-pause
+            aria-label={copy[lang].pause}
+            aria-pressed="false"
+            data-label-pause={copy[lang].pause}
+            data-label-resume={copy[lang].resume}
+          >
             <span
-              class:list={["hero__rotator-item", i === 0 && "is-active"]}
-              style={`--i:${i}`}
-            >
-              {word}
-            </span>
-          ))}
-        </span>
-        <button
-          class="hero__pause"
-          type="button"
-          data-rotator-pause
-          aria-label={copy.es.pause}
-          aria-pressed="false"
-          data-label-pause={copy.es.pause}
-          data-label-resume={copy.es.resume}
-        >
-          <span
-            class="hero__pause-icon hero__pause-icon--pause"
-            style="--icon: url('/motion/pause.svg')"
-            aria-hidden="true"
-          ></span>
-          <span
-            class="hero__pause-icon hero__pause-icon--play"
-            style="--icon: url('/motion/play.svg')"
-            aria-hidden="true"
-          ></span>
-        </button>
-      </span>
-      <span class="sr-only">{rotating.join(", ")}</span>
-    </span>
-    <span class="lang-en">
-      <span class="hero__title-static">{copy.en.titleLead}</span>{" "}
-      <span class="hero__rotator-group" data-rotator-group>
-        <span class="hero__rotator" data-rotator aria-hidden="true">
-          {rotating.map((word, i) => (
+              class="hero__pause-icon hero__pause-icon--pause"
+              style="--icon: url('/motion/pause.svg')"
+              aria-hidden="true"
+            ></span>
             <span
-              class:list={["hero__rotator-item", i === 0 && "is-active"]}
-              style={`--i:${i}`}
-            >
-              {word}
-            </span>
-          ))}
+              class="hero__pause-icon hero__pause-icon--play"
+              style="--icon: url('/motion/play.svg')"
+              aria-hidden="true"
+            ></span>
+          </button>
         </span>
-        <button
-          class="hero__pause"
-          type="button"
-          data-rotator-pause
-          aria-label={copy.en.pause}
-          aria-pressed="false"
-          data-label-pause={copy.en.pause}
-          data-label-resume={copy.en.resume}
-        >
-          <span
-            class="hero__pause-icon hero__pause-icon--pause"
-            style="--icon: url('/motion/pause.svg')"
-            aria-hidden="true"
-          ></span>
-          <span
-            class="hero__pause-icon hero__pause-icon--play"
-            style="--icon: url('/motion/play.svg')"
-            aria-hidden="true"
-          ></span>
-        </button>
+        <span class="sr-only">{rotating.join(", ")}</span>
       </span>
-      <span class="sr-only">{rotating.join(", ")}</span>
-    </span>
+    ))}
   </h1>
 
   <div class="hero-card reveal reveal--after" style="--i: 2">
     <div class="hero-card__inner">
-      <p class="hero__desc">
-        <span class="lang-es">{copy.es.desc}</span>
-        <span class="lang-en">{copy.en.desc}</span>
-      </p>
+      <div class="hero__desc" data-desc>
+        {langs.map((lang) => {
+          const { head, tail } = splitDesc(copy[lang].desc);
+          return (
+            <div class={`lang-${lang}`}>
+              <p class="hero__greeting">
+                {lang === "en" ? "Hi, I'm " : "¡Hola, soy "}
+                <span class="hero__greeting-name">Javier</span>!
+              </p>
+              {/* las dos versiones ocupan la misma celda: el alto no cambia */}
+              <div class="hero__desc-stack">
+                <p class="hero__desc-short">
+                  {head} <span class="hero__desc-tail">{tail}…</span>{" "}
+                  <button
+                    class="hero__desc-toggle"
+                    type="button"
+                    aria-expanded="false"
+                  >
+                    {copy[lang].more}
+                  </button>
+                </p>
+                <p class="hero__desc-full">
+                  {copy[lang].desc}
+                  <br class="hero__desc-break" />
+                  {copy[lang].descMore.split(" ").map((word, i) => (
+                    <>
+                      {" "}
+                      <span class="hero__desc-word" style={`--i:${i}`}>
+                        {word}
+                      </span>
+                    </>
+                  ))}{" "}
+                  <button
+                    class="hero__desc-toggle"
+                    type="button"
+                    aria-expanded="true"
+                  >
+                    {copy[lang].less}
+                  </button>
+                </p>
+              </div>
+            </div>
+          );
+        })}
+      </div>
 
       <div class="hero__actions">
         <MagnetButton href="/contact" arrow class="hero__cta">
@@ -159,6 +187,33 @@ const copy = {
     </div>
   </div>
 </div>
+
+<script>
+  const initDescriptionToggle = () => {
+    document.querySelectorAll<HTMLElement>("[data-desc]").forEach((desc) => {
+      if (desc.dataset.ready) return;
+      desc.dataset.ready = "1";
+
+      desc
+        .querySelectorAll<HTMLButtonElement>(".hero__desc-toggle")
+        .forEach((button) => {
+          button.addEventListener("click", () => {
+            const expanded = desc.classList.toggle("is-expanded");
+            // el foco pasa al botón de la versión visible
+            button
+              .closest(".hero__desc-stack")
+              ?.querySelector<HTMLButtonElement>(
+                `button[aria-expanded="${expanded}"]`,
+              )
+              ?.focus({ preventScroll: true });
+          });
+        });
+    });
+  };
+
+  initDescriptionToggle();
+  document.addEventListener("astro:page-load", initDescriptionToggle);
+</script>
 
 <script>
   const initRotator = () => {
@@ -260,6 +315,10 @@ const copy = {
           });
 
         btn.addEventListener("click", toggle);
+
+        positionButton();
+        group.addEventListener("mouseenter", positionButton);
+        window.addEventListener("resize", positionButton);
 
         if (!window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
           start();

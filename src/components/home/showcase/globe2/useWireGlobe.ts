@@ -37,6 +37,13 @@ const ANCHOR: Record<Mark["id"], string> = {
   user: "-50%, -100%",
 };
 
+const isArgentina = (point: { lat: number; lng: number } | null) =>
+  point !== null &&
+  point.lat >= -55 &&
+  point.lat <= -21 &&
+  point.lng >= -74 &&
+  point.lng <= -53;
+
 export function useWireGlobe({
   canvasRef,
   meRef,
@@ -70,7 +77,11 @@ export function useWireGlobe({
     const place = (m: Mark) => {
       const el = els[m.id].current;
       if (!el) return;
-      el.style.transform = `translate(${m.x}px, ${m.y}px) translate(${ANCHOR[m.id]})`;
+      const argentinaNudge =
+        m.id === "user" && isArgentina(latest.current.visitor)
+          ? " translateY(3px)"
+          : "";
+      el.style.transform = `translate(${m.x}px, ${m.y}px) translate(${ANCHOR[m.id]})${argentinaNudge}`;
       el.style.opacity = m.visible ? "1" : "0";
     };
 

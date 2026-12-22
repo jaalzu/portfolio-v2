@@ -146,6 +146,12 @@
   margin-left: auto;
   position: relative;
   top: 1px;
+  padding-top: 7px;
+  padding-bottom: 5px;
+}
+
+.github-panel__follow .github-icon-svg {
+  transform: translateY(-1px);
 }
 
 @media (max-width: 600px) {

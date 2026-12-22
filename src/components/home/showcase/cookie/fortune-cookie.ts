@@ -10,12 +10,12 @@ const I18N = {
   es: {
     label: "Romper la galleta",
     opened: "Galleta abierta",
-    title: "Galleta de la fortuna",
+    title: "Rompé tu galleta de la fortuna",
   },
   en: {
     label: "Crack the cookie",
     opened: "Cookie opened",
-    title: "Fortune cookie",
+    title: "Crack your fortune cookie",
   },
 } as const;
 type Lang = keyof typeof I18N;
