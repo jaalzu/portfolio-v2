@@ -17,7 +17,10 @@ const pad = (value: number) => String(value).padStart(2, "0");
 ---
 
 <div class="last-update reveal" data-last-update data-updated-at={updatedAt}>
-  <span class="last-update__label">last update</span>
+  <span class="last-update__label">
+    <span class="lang-es">última actualización</span>
+    <span class="lang-en">last update</span>
+  </span>
   <span
     class="last-update__timer"
     aria-label={`${hours} hours ${minutes} minutes ${seconds} seconds ago`}
