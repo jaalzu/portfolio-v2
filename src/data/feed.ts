@@ -40,14 +40,14 @@ export const FEED_CAPTIONS: Record<string, FeedPostCaption> = {
     likes: 520,
   },
   "05-sireui-ad": {
-    es: "Try now for free.",
+    es: "Probá ahora gratis",
     en: "Try now for free.",
     likes: 1024,
     user: "sireui",
     isAd: true,
   },
   "06-meme2": {
-    es: "git commit -m 'changing button color'",
+    es: "git commit -m 'cambiando color del botón'",
     en: "git commit -m 'changing button color'",
     likes: 431,
   },
@@ -57,8 +57,8 @@ export const FEED_CAPTIONS: Record<string, FeedPostCaption> = {
     likes: 312,
   },
   lapac: {
-    es: "it's not japan its chaco!",
-    en: "it's not japan its chaco!",
+    es: "¡No es Japón, es Chaco!",
+    en: "It's not Japan, it's Chaco!",
     likes: 289,
   },
 };

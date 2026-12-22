@@ -15,9 +15,9 @@ const rotating = [
 const copy = {
   es: {
     titleLead: "Combinando diseño e ingeniería para crear",
-    desc: "Trabajo en la parte visible de la web, creando experiencias que se sienten naturales al usarlas. Me importa profundamente lo que construyo y busco mantener altos estándares de calidad en cada proyecto.",
+    desc: "Trabajo en el lado visible de la web, creando experiencias que conectan con las personas y se apoyan en sistemas confiables. Me importa profundamente lo que construyo y me exijo altos estándares de calidad.",
     descMore:
-      "Trabajo principalmente con React, TypeScript y Next.js, y disfruto aprender nuevas tecnologías a medida que evolucionan los proyectos. Los flujos asistidos por IA son una parte integral de cómo exploro ideas, prototipo y resuelvo problemas técnicos de forma eficiente.",
+      "Trabajo principalmente con React, TypeScript, Next.js y CSS, y siempre estoy abierto a aprender nuevas tecnologías. Uso IA en todo mi flujo de desarrollo para explorar nuevas posibilidades y superar límites.",
     more: "Leer más",
     less: "Leer menos",
     find: "Encontrame",
@@ -26,8 +26,8 @@ const copy = {
     resume: "Reanudar",
   },
   en: {
-    titleLead: "Blending design and Engineering to create",
-    desc: "I work on the user-facing side of the web, creating experiences that connect with people. I care deeply about what I build and hold myself to high standards of quality.",
+    titleLead: "Blending design and engineering to create",
+    desc: "I work on the user-facing side of the web, creating experiences that connect with people, backed by reliable systems. I care deeply about what I build and hold myself to high standards of quality.",
     descMore:
       "I work primarily with React, TypeScript, Next.js and CSS, and I'm always open to learning new technologies. I've been using AI throughout my development workflow to explore new possibilities and push boundaries.",
     more: "Read more",
@@ -305,14 +305,11 @@ const splitDesc = (text: string) => {
           else pause();
         };
 
-        group
-          .querySelector<HTMLElement>("[data-rotator]")
-          ?.addEventListener("click", (event) => {
-            const target = event.target as HTMLElement;
-            const item = target.closest<HTMLElement>(".hero__rotator-item");
-            if (!item || !item.classList.contains("is-active")) return;
-            toggle();
+        items.forEach((item) => {
+          item.addEventListener("click", () => {
+            if (item.classList.contains("is-active")) toggle();
           });
+        });
 
         btn.addEventListener("click", toggle);
 
@@ -326,5 +323,6 @@ const splitDesc = (text: string) => {
       });
   };
 
+  initRotator();
   document.addEventListener("astro:page-load", initRotator);
 </script>
