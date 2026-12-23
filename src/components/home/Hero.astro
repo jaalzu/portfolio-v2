@@ -29,7 +29,7 @@ const rotating = {
 const copy = {
   es: {
     titleLead: "Combinando diseño e ingeniería para crear",
-    desc: "Soy desarrollador autodidacta especializado en desarrollo frontend, transformando ideas en productos digitales distintivos.",
+    desc: "Soy desarrollador autodidacta especializado en frontend, transformando ideas en productos digitales distintivos.",
     descMore:
       "Me importa profundamente lo que construyo. Desde la experiencia con la que interactúan las personas hasta los sistemas detrás, creo que cada parte merece atención e intención. Quiero que mi trabajo marque la diferencia, no solo a través de los productos que creo sino también en las personas y comunidades de las que formo parte.",
     more: "Leer más",
@@ -41,7 +41,7 @@ const copy = {
   },
   en: {
     titleLead: "Blending design and engineering to create",
-    desc: "I'm a self-taught developer specializing in frontend development, turning ideas into distinctive digital products.",
+    desc: "I'm a self-taught developer specializing in frontend, turning ideas into distinctive digital products.",
     descMore:
       "I care deeply about what I build. From the experience people interact with to the systems behind it, I believe every part deserves attention and intention. I want my work to make a difference, not only through the products I create but also in the people and communities I become part of.",
     more: "Read more",
@@ -134,14 +134,7 @@ const langs = ["es", "en"] as const;
                       {word}
                     </span>
                   </>
-                ))}{" "}
-                <button
-                  class="hero__desc-toggle"
-                  type="button"
-                  aria-expanded="true"
-                >
-                  {copy[lang].less}
-                </button>
+                ))}
               </p>
             </div>
           </div>
