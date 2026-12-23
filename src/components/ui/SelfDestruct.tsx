@@ -12,6 +12,8 @@ const BLOCKS = [
   ".projects-grid",
   ".link-card",
   ".cc",
+  ".last-update",
+  ".playground-divider",
   ".commit-strip",
   ".section__title-divider",
 ];

@@ -158,7 +158,6 @@ try {
           <div class="destruct-row">
             <ComponentCard size="md" class="short-card destruct-card">
               <SelfDestruct client:load />
-              <TimeLapse updatedAt={lastCommitDate} />
             </ComponentCard>
             <div class="primary-slot">
               <ComponentCard size="md" class="short-card dotfield-card">
@@ -166,6 +165,8 @@ try {
               </ComponentCard>
             </div>
           </div>
+
+          <TimeLapse updatedAt={lastCommitDate} />
         </div>
 
         <ComponentCard size="full" class="github-card">
