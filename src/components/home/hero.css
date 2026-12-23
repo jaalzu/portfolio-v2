@@ -98,6 +98,9 @@ html.no-home-intro .reveal {
   opacity: 1;
   filter: blur(0);
   transform: none;
+}
+
+.hero__rotator {
   cursor: pointer;
   user-select: none;
 }
@@ -195,7 +198,7 @@ html.no-home-intro .reveal {
   transform: scale(1);
 }
 
-/* ---- descripción: fade en las últimas letras, alto fijo ---- */
+/* ---- descripción: adelanto difuminado, alto fijo ---- */
 .hero__desc {
   max-inline-size: 60ch;
   font-family: var(--font-family-base);
@@ -214,8 +217,12 @@ html.no-home-intro .reveal {
   display: grid;
 }
 
-.hero__desc-stack > p {
+.hero__desc-stack > * {
   grid-area: 1 / 1;
+  margin: 0;
+}
+
+.hero__desc-short p {
   margin: 0;
 }
 
@@ -228,15 +235,17 @@ html.no-home-intro .reveal {
   visibility: visible;
 }
 
-.hero__desc-tail {
-  background-image: linear-gradient(
-    to right,
-    currentColor,
-    color-mix(in srgb, currentColor 20%, transparent)
+/* una sola línea del segundo párrafo, desvanecida hacia abajo */
+.hero__desc-peek {
+  display: block;
+  height: 1lh;
+  overflow: hidden;
+  -webkit-mask-image: linear-gradient(
+    to bottom,
+    rgb(0 0 0 / 0.6),
+    transparent 85%
   );
-  -webkit-background-clip: text;
-  background-clip: text;
-  -webkit-text-fill-color: transparent;
+  mask-image: linear-gradient(to bottom, rgb(0 0 0 / 0.6), transparent 85%);
 }
 
 /* enfoque + cascada */
@@ -257,6 +266,17 @@ html.no-home-intro .reveal {
   }
 }
 
+/* la línea que ya se veía solo se aclara: no se rearma */
+.hero__desc.is-expanded .hero__desc-word.is-peeked {
+  animation: descReveal 0.3s ease both;
+}
+
+@keyframes descReveal {
+  from {
+    opacity: 0.4;
+  }
+}
+
 .hero__desc-toggle {
   padding: 0;
   color: var(--color-text-heading);
@@ -267,8 +287,16 @@ html.no-home-intro .reveal {
   text-decoration: underline;
   text-decoration-color: color-mix(in srgb, currentColor 30%, transparent);
   text-underline-offset: 3px;
+  opacity: 0.9;
   cursor: pointer;
   transition: text-decoration-color var(--transition-base);
+}
+
+/* a la izquierda, con un poco de aire */
+.hero__desc-toggle--peek {
+  display: block;
+  position: relative;
+  margin: 0.2lh 0 0;
 }
 
 .hero__desc-toggle:hover,
@@ -281,7 +309,8 @@ html.no-home-intro .reveal {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .hero__desc.is-expanded .hero__desc-word {
+  .hero__desc.is-expanded .hero__desc-word,
+  .hero__desc.is-expanded .hero__desc-word.is-peeked {
     animation: none;
   }
 }

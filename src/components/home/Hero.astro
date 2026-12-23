@@ -3,21 +3,35 @@ import MagnetButton from "../ui/MagnetButton.astro";
 import TopNav from "./TopNav.astro";
 import "./hero.css";
 
-const rotating = [
-  "Web Apps",
-  "Interfaces",
-  "Dashboards",
-  "Developer Tools",
-  "Prototypes",
-  "Marketing Websites",
-] as const;
+const rotating = {
+  en: [
+    "Web Apps",
+    "Interfaces",
+    "Design Systems",
+    "SaaS",
+    "Dashboards",
+    "Developer Tools",
+    "Prototypes",
+    "Marketing Websites",
+  ],
+  es: [
+    "Aplicaciones web",
+    "Interfaces",
+    "Sistemas de diseño",
+    "SaaS",
+    "Paneles de control",
+    "DevTools",
+    "Prototipos",
+    "Sitios web",
+  ],
+} as const;
 
 const copy = {
   es: {
     titleLead: "Combinando diseño e ingeniería para crear",
-    desc: "Trabajo en el lado visible de la web, creando experiencias que conectan con las personas y se apoyan en sistemas confiables. Me importa profundamente lo que construyo y me exijo altos estándares de calidad.",
+    desc: "Soy desarrollador autodidacta especializado en desarrollo frontend, transformando ideas en productos digitales distintivos.",
     descMore:
-      "Trabajo principalmente con React, TypeScript, Next.js y CSS, y siempre estoy abierto a aprender nuevas tecnologías. Uso IA en todo mi flujo de desarrollo para explorar nuevas posibilidades y superar límites.",
+      "Me importa profundamente lo que construyo. Desde la experiencia con la que interactúan las personas hasta los sistemas detrás, creo que cada parte merece atención e intención. Quiero que mi trabajo marque la diferencia, no solo a través de los productos que creo sino también en las personas y comunidades de las que formo parte.",
     more: "Leer más",
     less: "Leer menos",
     find: "Encontrame",
@@ -27,9 +41,9 @@ const copy = {
   },
   en: {
     titleLead: "Blending design and engineering to create",
-    desc: "I work on the user-facing side of the web, creating experiences that connect with people, backed by reliable systems. I care deeply about what I build and hold myself to high standards of quality.",
+    desc: "I'm a self-taught developer specializing in frontend development, turning ideas into distinctive digital products.",
     descMore:
-      "I work primarily with React, TypeScript, Next.js and CSS, and I'm always open to learning new technologies. I've been using AI throughout my development workflow to explore new possibilities and push boundaries.",
+      "I care deeply about what I build. From the experience people interact with to the systems behind it, I believe every part deserves attention and intention. I want my work to make a difference, not only through the products I create but also in the people and communities I become part of.",
     more: "Read more",
     less: "Read less",
     find: "Find me",
@@ -40,17 +54,6 @@ const copy = {
 } as const;
 
 const langs = ["es", "en"] as const;
-
-const FADE_WORDS = 1; // palabras del final que se desvanecen
-
-// se corta entre palabras: así el formateador no puede partir ninguna
-const splitDesc = (text: string) => {
-  const words = text.replace(/\.$/, "").split(" ");
-  return {
-    head: words.slice(0, -FADE_WORDS).join(" "),
-    tail: words.slice(-FADE_WORDS).join(" "),
-  };
-};
 ---
 
 <TopNav />
@@ -62,7 +65,7 @@ const splitDesc = (text: string) => {
         <span class="hero__title-static">{copy[lang].titleLead}</span>{" "}
         <span class="hero__rotator-group" data-rotator-group>
           <span class="hero__rotator" data-rotator aria-hidden="true">
-            {rotating.map((word, i) => (
+            {rotating[lang].map((word, i) => (
               <span
                 class:list={["hero__rotator-item", i === 0 && "is-active"]}
                 style={`--i:${i}`}
@@ -92,7 +95,7 @@ const splitDesc = (text: string) => {
             ></span>
           </button>
         </span>
-        <span class="sr-only">{rotating.join(", ")}</span>
+        <span class="sr-only">{rotating[lang].join(", ")}</span>
       </span>
     ))}
   </h1>
@@ -100,49 +103,49 @@ const splitDesc = (text: string) => {
   <div class="hero-card reveal reveal--after" style="--i: 2">
     <div class="hero-card__inner">
       <div class="hero__desc" data-desc>
-        {langs.map((lang) => {
-          const { head, tail } = splitDesc(copy[lang].desc);
-          return (
-            <div class={`lang-${lang}`}>
-              <p class="hero__greeting">
-                {lang === "en" ? "Hi, I'm " : "¡Hola, soy "}
-                <span class="hero__greeting-name">Javier</span>!
-              </p>
-              {/* las dos versiones ocupan la misma celda: el alto no cambia */}
-              <div class="hero__desc-stack">
-                <p class="hero__desc-short">
-                  {head} <span class="hero__desc-tail">{tail}…</span>{" "}
-                  <button
-                    class="hero__desc-toggle"
-                    type="button"
-                    aria-expanded="false"
-                  >
-                    {copy[lang].more}
-                  </button>
-                </p>
-                <p class="hero__desc-full">
-                  {copy[lang].desc}
-                  <br class="hero__desc-break" />
-                  {copy[lang].descMore.split(" ").map((word, i) => (
-                    <>
-                      {" "}
-                      <span class="hero__desc-word" style={`--i:${i}`}>
-                        {word}
-                      </span>
-                    </>
-                  ))}{" "}
-                  <button
-                    class="hero__desc-toggle"
-                    type="button"
-                    aria-expanded="true"
-                  >
-                    {copy[lang].less}
-                  </button>
-                </p>
+        {langs.map((lang) => (
+          <div class={`lang-${lang}`}>
+            <p class="hero__greeting">
+              {lang === "en" ? "Hi, I'm " : "¡Hola, soy "}
+              <span class="hero__greeting-name">Javier</span>!
+            </p>
+            {/* las dos versiones ocupan la misma celda: el alto no cambia */}
+            <div class="hero__desc-stack">
+              <div class="hero__desc-short">
+                <p>{copy[lang].desc}</p>
+                <span class="hero__desc-peek" aria-hidden="true">
+                  {copy[lang].descMore}
+                </span>
+                <button
+                  class="hero__desc-toggle hero__desc-toggle--peek"
+                  type="button"
+                  aria-expanded="false"
+                >
+                  {copy[lang].more}
+                </button>
               </div>
+              <p class="hero__desc-full">
+                {copy[lang].desc}
+                <br class="hero__desc-break" />
+                {copy[lang].descMore.split(" ").map((word, i) => (
+                  <>
+                    {" "}
+                    <span class="hero__desc-word" style={`--i:${i}`}>
+                      {word}
+                    </span>
+                  </>
+                ))}{" "}
+                <button
+                  class="hero__desc-toggle"
+                  type="button"
+                  aria-expanded="true"
+                >
+                  {copy[lang].less}
+                </button>
+              </p>
             </div>
-          );
-        })}
+          </div>
+        ))}
       </div>
 
       <div class="hero__actions">
@@ -198,6 +201,19 @@ const splitDesc = (text: string) => {
         .querySelectorAll<HTMLButtonElement>(".hero__desc-toggle")
         .forEach((button) => {
           button.addEventListener("click", () => {
+            // las palabras de la primera línea ya se veían en el adelanto
+            const words = Array.from(
+              button
+                .closest(".hero__desc-stack")
+                ?.querySelectorAll<HTMLElement>(".hero__desc-word") ?? [],
+            );
+            const firstTop = words[0]?.offsetTop;
+            const peeked = words.filter((w) => w.offsetTop === firstTop).length;
+            words.forEach((word, i) => {
+              word.classList.toggle("is-peeked", i < peeked);
+              word.style.setProperty("--i", `${Math.max(0, i - peeked)}`);
+            });
+
             const expanded = desc.classList.toggle("is-expanded");
             // el foco pasa al botón de la versión visible
             button
@@ -305,11 +321,8 @@ const splitDesc = (text: string) => {
           else pause();
         };
 
-        items.forEach((item) => {
-          item.addEventListener("click", () => {
-            if (item.classList.contains("is-active")) toggle();
-          });
-        });
+        const rotator = group.querySelector<HTMLElement>("[data-rotator]");
+        rotator?.addEventListener("click", toggle);
 
         btn.addEventListener("click", toggle);
 
