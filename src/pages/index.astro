@@ -127,6 +127,11 @@ try {
       </div>
     </Section>
 
+    <div class="playground-divider reveal" style="--i: 1">
+      <span class="playground-divider__label">playground</span>
+      <span class="playground-divider__line" aria-hidden="true"></span>
+    </div>
+
     <Section class="components-section" index={1}>
       <div class="components-grid">
         <ComponentCard size="md" class="phone-card">
@@ -153,6 +158,7 @@ try {
           <div class="destruct-row">
             <ComponentCard size="md" class="short-card destruct-card">
               <SelfDestruct client:load />
+              <TimeLapse updatedAt={lastCommitDate} />
             </ComponentCard>
             <div class="primary-slot">
               <ComponentCard size="md" class="short-card dotfield-card">
@@ -160,8 +166,6 @@ try {
               </ComponentCard>
             </div>
           </div>
-
-          <TimeLapse updatedAt={lastCommitDate} />
         </div>
 
         <ComponentCard size="full" class="github-card">
@@ -249,6 +253,27 @@ try {
 
   :global(:root[data-tint]:not([data-theme="light"])) .projects-grid {
     background: var(--color-surface-1);
+  }
+
+  .playground-divider {
+    display: flex;
+    align-items: center;
+    gap: var(--space-3);
+    margin-block: var(--space-4) var(--space-3);
+  }
+
+  .playground-divider__label {
+    font-size: var(--font-size-xs, 0.75rem);
+    color: var(--color-text-muted);
+    letter-spacing: 0.04em;
+    text-transform: lowercase;
+    white-space: nowrap;
+  }
+
+  .playground-divider__line {
+    flex: 1;
+    height: 1px;
+    background: var(--color-border-softer);
   }
 
   .components-grid {
@@ -383,7 +408,28 @@ try {
   }
 
   @media (max-width: 560px) {
-    .components-grid {
+    .playground-divider {
+    display: flex;
+    align-items: center;
+    gap: var(--space-3);
+    margin-block: var(--space-4) var(--space-3);
+  }
+
+  .playground-divider__label {
+    font-size: var(--font-size-xs, 0.75rem);
+    color: var(--color-text-muted);
+    letter-spacing: 0.04em;
+    text-transform: lowercase;
+    white-space: nowrap;
+  }
+
+  .playground-divider__line {
+    flex: 1;
+    height: 1px;
+    background: var(--color-border-softer);
+  }
+
+  .components-grid {
       grid-template-columns: repeat(2, minmax(0, 1fr));
     }
 
